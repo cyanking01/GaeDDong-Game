@@ -198,7 +198,14 @@
   .app {
     max-width: 960px;
     margin: 0 auto;
-    padding: 12px 12px calc(92px + env(safe-area-inset-bottom));
+    padding: calc(18px + env(safe-area-inset-top)) 12px calc(28px + env(safe-area-inset-bottom));
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  body.panel-open .app {
+    justify-content: flex-start;
   }
 
   /* Retro Double-Border RPG Window */
@@ -3021,10 +3028,12 @@
     document.querySelectorAll(".mini-tab-btn").forEach(b => b.classList.toggle("active", b.dataset.mtab === target));
     document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", target && p.id === "panel-" + target));
     if (target) {
+      document.body.classList.add("panel-open");
       if (hub) hub.classList.add("collapsed");
       if (mini) mini.classList.add("open");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
+      document.body.classList.remove("panel-open");
       if (hub) hub.classList.remove("collapsed");
       if (mini) mini.classList.remove("open");
     }
