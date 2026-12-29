@@ -4,15 +4,6 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>LIFE RPG</title>
-<meta name="theme-color" content="#050507" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="LIFE RPG" />
-<link rel="manifest" href="manifest.json" />
-<link rel="apple-touch-icon" href="icon-192.png" />
-<link rel="preconnect" href="https://cdn.jsdelivr.net" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css" />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" />
 <style>
   /*
    * 3가지 물성 후보:
@@ -486,6 +477,13 @@
   .pos-2 { left: 73%; top: 82%; }
   .pos-3 { left: 27%; top: 82%; }
   .pos-4 { left: 13%; top: 37%; }
+  .hub-core {
+    cursor: pointer;
+    transition: transform 0.14s ease, box-shadow 0.2s ease;
+  }
+  .hub-core:active {
+    transform: translate(-50%, -50%) scale(0.95);
+  }
 
   .hub-title-line {
     text-align: center;
@@ -887,6 +885,10 @@
   .modal {
     width: 100%;
     max-width: 520px;
+    max-height: 88vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    box-sizing: border-box;
     background: var(--win);
     border: 3px solid var(--gold);
     box-shadow: inset 0 0 0 2px #060914, inset 0 0 0 4px #b88a12, 5px 5px 0 0 #060914;
@@ -897,6 +899,12 @@
   .field-label { display: block; font-size: 12px; margin-bottom: 5px; color: #fff; }
   .field-input {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    display: block;
+    box-sizing: border-box;
+    -webkit-appearance: none;
+    appearance: none;
     min-height: 46px;
     border: 2px solid var(--border);
     background: var(--win-dark);
@@ -904,6 +912,11 @@
     font-family: "Galmuri11", monospace;
     font-size: 16px;
     padding: 0 12px;
+    overflow: hidden;
+  }
+  input[type="date"].field-input {
+    line-height: 42px;
+  }
     margin-bottom: 10px;
     border-radius: 0;
   }
@@ -1023,6 +1036,234 @@
     border-color: var(--gold);
   }
 
+  /* 28-day Streak Heatmap */
+  .streak-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .streak-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    background: var(--win-dark);
+    border: 2px solid var(--gold);
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .heatmap-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+  .hm-cell {
+    aspect-ratio: 1 / 1;
+    border: 1px solid var(--border-dim);
+    background: var(--win-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    color: var(--text-muted);
+  }
+  .hm-cell.lv1 { background: rgba(74, 222, 128, 0.28); border-color: rgba(74, 222, 128, 0.55); color: var(--text); }
+  .hm-cell.lv2 { background: rgba(74, 222, 128, 0.58); border-color: #4ade80; color: #050507; font-weight: 700; }
+  .hm-cell.lv3 { background: var(--gold); border-color: var(--border); color: #050507; font-weight: 700; }
+  .hm-cell.today { outline: 2px solid var(--gold); outline-offset: 1px; }
+
+  /* Smooth Roll-up Hub Collapse Animation */
+  .hub-wrap {
+    max-height: 460px;
+    opacity: 1;
+    overflow: hidden;
+    transform-origin: top center;
+    transform: translateY(0) scale(1);
+    transition:
+      max-height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.26s ease,
+      transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      margin-bottom 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      padding 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      border-width 0.36s ease;
+  }
+  .hub-wrap.collapsed {
+    max-height: 0 !important;
+    opacity: 0 !important;
+    transform: translateY(-36px) scale(0.84) !important;
+    margin-bottom: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    border-width: 0 !important;
+    pointer-events: none;
+  }
+  @keyframes panelSlideIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .panel.active {
+    animation: panelSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .mini-hub-bar {
+    display: flex;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    padding: 0 8px;
+    margin-bottom: 0;
+    border-width: 0;
+    align-items: center;
+    gap: 5px;
+    background: var(--win);
+    border-style: solid;
+    border-color: var(--border);
+    box-shadow: 3px 3px 0 0 var(--border-shadow);
+    transform: translateY(-10px);
+    transition:
+      max-height 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.25s ease,
+      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      padding 0.32s ease,
+      margin-bottom 0.32s ease,
+      border-width 0.2s ease;
+    pointer-events: none;
+  }
+  .mini-hub-bar.open {
+    max-height: 64px;
+    opacity: 1;
+    padding: 7px 8px;
+    margin-bottom: 10px;
+    border-width: 2px;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .mini-back {
+    min-height: 36px;
+    padding: 0 9px;
+    background: var(--win-dark);
+    color: var(--gold);
+    border: 2px solid var(--gold);
+    font-family: "Galmuri11", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .mini-tabs {
+    display: flex;
+    flex: 1;
+    gap: 4px;
+    justify-content: space-between;
+  }
+  .mini-tab-btn {
+    flex: 1;
+    min-height: 36px;
+    padding: 0;
+    background: var(--win-dark);
+    border: 2px solid var(--border-dim);
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .mini-tab-btn.active {
+    border-color: var(--gold);
+    background: var(--win-sub);
+    box-shadow: 0 0 8px rgba(255, 216, 77, 0.35);
+  }
+
+  .px-ico {
+    width: 22px;
+    height: 22px;
+    display: inline-block;
+    vertical-align: middle;
+    shape-rendering: crispEdges;
+    image-rendering: pixelated;
+  }
+  .mini-tab-btn .px-ico {
+    width: 19px;
+    height: 19px;
+  }
+
+  /* Enhanced Per-Skin Icon & Texture Formatting */
+  /* Hunter: Neon cyan holographic glow */
+  html[data-skin="hunter"] .px-ico {
+    filter: brightness(1.35) saturate(0.45) hue-rotate(165deg) drop-shadow(0 0 5px rgba(155, 236, 255, 0.95));
+  }
+  html[data-skin="hunter"] .mini-hub-bar,
+  html[data-skin="hunter"] .mini-tab-btn,
+  html[data-skin="hunter"] .mini-back {
+    border-radius: 4px;
+    border-color: rgba(92, 225, 230, 0.72);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.16);
+  }
+  html[data-skin="hunter"] .hub-svg circle,
+  html[data-skin="hunter"] .hub-svg line {
+    stroke: rgba(92, 225, 230, 0.35);
+  }
+
+  /* Modern: Crisp monochrome minimal icons & pill controls */
+  html[data-skin="modern"] .px-ico {
+    filter: grayscale(1) contrast(1.25) brightness(1.18);
+  }
+  html[data-skin="modern"][data-theme="paper"] .px-ico {
+    filter: grayscale(1) contrast(1.5) brightness(0.45);
+  }
+  html[data-skin="modern"] .btn-px,
+  html[data-skin="modern"] .mini-back,
+  html[data-skin="modern"] .cond-btn,
+  html[data-skin="modern"] .season-pill {
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+  }
+  html[data-skin="modern"] .mini-hub-bar {
+    border-radius: 16px;
+    border-width: 1px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  }
+  html[data-skin="modern"] .mini-tab-btn {
+    border-radius: 12px;
+    border-width: 1px;
+  }
+
+  /* Guild: Warm sepia-gold classic emblems & parchment double frame */
+  html[data-skin="guild"] .px-ico {
+    filter: sepia(0.85) hue-rotate(-12deg) saturate(1.85) brightness(0.95);
+  }
+  html[data-skin="guild"] .mini-hub-bar {
+    border-radius: 4px 12px 4px 12px;
+    border: 2px solid var(--gold);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(255, 216, 77, 0.22);
+  }
+  html[data-skin="guild"] .mini-tab-btn,
+  html[data-skin="guild"] .mini-back {
+    border-radius: 4px 8px 4px 8px;
+    border-width: 1.5px;
+  }
+  html[data-skin="guild"] .hub-svg circle,
+  html[data-skin="guild"] .hub-svg line {
+    stroke: rgba(212, 168, 67, 0.38);
+  }
+
+  .hub-patch-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 6;
+    min-height: 30px;
+    padding: 3px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    background: var(--win-dark);
+    color: var(--gold);
+    border: 2px solid var(--border);
+    box-shadow: 2px 2px 0 0 var(--border-shadow);
+    cursor: pointer;
+    font-family: "Galmuri11", monospace;
+  }
+  .hub-patch-btn:active { transform: translate(1px, 1px); box-shadow: none; }
+
   /* Toast */
   .toast {
     position: fixed;
@@ -1074,27 +1315,71 @@
     box-shadow: 2px 2px 0 0 #060914;
   }
   /* UI STYLE SKINS (switched via html[data-skin]) */
+  /* 1. Hunter System Window — Solo Leveling Blue Hologram */
   html[data-skin="hunter"] body {
     font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    background-color: #07192f !important;
     background-image:
-      radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.16) 0%, transparent 55%),
-      linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
-    background-size: 100% 100%, 28px 28px, 28px 28px;
+      radial-gradient(ellipse at 50% 18%, rgba(44, 152, 240, 0.42) 0%, rgba(11, 48, 96, 0.55) 45%, rgba(4, 16, 34, 0.96) 100%),
+      linear-gradient(rgba(120, 210, 255, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(120, 210, 255, 0.05) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 26px 26px, 26px 26px !important;
+    color: #f4faff;
   }
   html[data-skin="hunter"] .win,
   html[data-skin="hunter"] .modal {
-    border-radius: 6px;
-    border: 1.5px solid rgba(92, 225, 230, 0.72);
-    box-shadow: 0 0 18px rgba(56, 189, 248, 0.18), inset 0 0 14px rgba(56, 189, 248, 0.08);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    position: relative;
+    background: linear-gradient(160deg, rgba(18, 72, 134, 0.86) 0%, rgba(9, 41, 84, 0.90) 60%, rgba(6, 29, 62, 0.92) 100%) !important;
+    border-radius: 3px;
+    border: 1.5px solid rgba(132, 224, 255, 0.85) !important;
+    box-shadow:
+      0 0 22px rgba(56, 180, 255, 0.34),
+      0 0 6px rgba(140, 232, 255, 0.5),
+      inset 0 0 26px rgba(64, 178, 255, 0.24) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
-  html[data-skin="hunter"] .win::before { display: none; }
+  html[data-skin="hunter"] .win::before {
+    display: block;
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 1px solid rgba(132, 224, 255, 0.28);
+    pointer-events: none;
+  }
+  html[data-skin="hunter"] .sec-head {
+    border-bottom: 1px solid rgba(170, 234, 255, 0.72) !important;
+    box-shadow: 0 1px 8px rgba(92, 210, 255, 0.35);
+    padding-bottom: 8px;
+  }
+  html[data-skin="hunter"] .sec-title,
+  html[data-skin="hunter"] h1,
+  html[data-skin="hunter"] h2,
+  html[data-skin="hunter"] h3,
+  html[data-skin="hunter"] .player-name,
+  html[data-skin="hunter"] .hs-v,
+  html[data-skin="hunter"] .quest-title,
+  html[data-skin="hunter"] .skill-name,
+  html[data-skin="hunter"] .skill-pct,
+  html[data-skin="hunter"] .shop-name,
+  html[data-skin="hunter"] .substat-val,
+  html[data-skin="hunter"] .streak-badge,
+  html[data-skin="hunter"] .field-label {
+    color: #f4faff !important;
+    text-shadow: 0 0 4px rgba(130, 220, 255, 0.38) !important;
+  }
+  html[data-skin="hunter"] .sec-sub,
+  html[data-skin="hunter"] .shop-sub,
+  html[data-skin="hunter"] .quest-desc,
+  html[data-skin="hunter"] .rule-note,
+  html[data-skin="hunter"] .modal p {
+    color: rgba(214, 240, 255, 0.88) !important;
+    text-shadow: none;
+  }
   html[data-skin="hunter"] .hub-core {
-    border-width: 2px;
-    border-color: #5ce1e6;
-    box-shadow: 0 0 28px rgba(92, 225, 230, 0.35), inset 0 0 24px rgba(56, 189, 248, 0.2);
+    background: radial-gradient(circle at 50% 35%, rgba(28, 108, 188, 0.92) 0%, rgba(10, 44, 92, 0.94) 85%) !important;
+    border: 2px solid rgba(152, 232, 255, 0.92) !important;
+    box-shadow: 0 0 32px rgba(70, 194, 255, 0.55), inset 0 0 26px rgba(100, 210, 255, 0.3) !important;
   }
   html[data-skin="hunter"] .orbit-btn,
   html[data-skin="hunter"] .btn-px,
@@ -1103,14 +1388,36 @@
   html[data-skin="hunter"] .shop-card,
   html[data-skin="hunter"] .title-card,
   html[data-skin="hunter"] .ach-chip,
-  html[data-skin="hunter"] .sk-q-box {
-    border-radius: 6px;
-    box-shadow: 0 0 10px rgba(56, 189, 248, 0.12);
-    border-width: 1px;
+  html[data-skin="hunter"] .sk-q-box,
+  html[data-skin="hunter"] .theme-opt,
+  html[data-skin="hunter"] .field-input {
+    background: rgba(11, 52, 102, 0.72) !important;
+    border: 1px solid rgba(140, 226, 255, 0.78) !important;
+    border-radius: 3px;
+    color: #f4faff !important;
+    text-shadow: 0 0 3px rgba(130, 220, 255, 0.3);
+    box-shadow: 0 0 10px rgba(64, 182, 255, 0.18), inset 0 0 8px rgba(96, 206, 255, 0.1) !important;
+  }
+  html[data-skin="hunter"] .btn-gold,
+  html[data-skin="hunter"] .theme-opt.active,
+  html[data-skin="hunter"] .orbit-btn.active {
+    background: linear-gradient(180deg, rgba(62, 168, 245, 0.82) 0%, rgba(28, 106, 188, 0.9) 100%) !important;
+    border-color: #cdefff !important;
+    color: #ffffff !important;
+    text-shadow: 0 0 4px rgba(180, 236, 255, 0.42) !important;
+    box-shadow: 0 0 12px rgba(96, 218, 255, 0.35) !important;
+  }
+  html[data-skin="hunter"] .unlock-banner,
+  html[data-skin="hunter"] .season-bar,
+  html[data-skin="hunter"] .season-pill {
+    background: rgba(16, 70, 132, 0.8) !important;
+    border-color: rgba(154, 232, 255, 0.82) !important;
+    color: #f4faff !important;
+    text-shadow: 0 0 4px rgba(130, 220, 255, 0.38);
   }
   html[data-skin="hunter"] .px-en {
     font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.08em;
     font-weight: 800;
   }
 
@@ -1184,8 +1491,67 @@
     font-weight: 700;
   }
 </style>
+  <meta name="theme-color" content="#050507">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LIFE RPG">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
 </head>
 <body>
+<!-- Inline Pixel SVG Icon Sprite -->
+<svg style="display:none;" aria-hidden="true">
+  <symbol id="px-status" viewBox="0 0 12 12">
+    <rect x="1" y="10" width="10" height="1" fill="#f2f2f5"/>
+    <rect x="2" y="6" width="2" height="4" fill="#5ce1e6"/>
+    <rect x="5" y="4" width="2" height="6" fill="#ffd84d"/>
+    <rect x="8" y="2" width="2" height="8" fill="#4ade80"/>
+  </symbol>
+  <symbol id="px-quests" viewBox="0 0 12 12">
+    <rect x="2" y="1" width="8" height="2" fill="#d9c396"/>
+    <rect x="3" y="3" width="6" height="6" fill="#f5e6c4"/>
+    <rect x="2" y="9" width="8" height="2" fill="#d9c396"/>
+    <rect x="4" y="4" width="4" height="1" fill="#5c4728"/>
+    <rect x="4" y="6" width="3" height="1" fill="#5c4728"/>
+    <rect x="7" y="7" width="2" height="2" fill="#ff6b6b"/>
+  </symbol>
+  <symbol id="px-streak" viewBox="0 0 12 12">
+    <rect x="5" y="1" width="2" height="2" fill="#ff6b6b"/>
+    <rect x="4" y="3" width="4" height="2" fill="#ff6b6b"/>
+    <rect x="3" y="5" width="6" height="4" fill="#ff6b6b"/>
+    <rect x="4" y="9" width="4" height="2" fill="#ff6b6b"/>
+    <rect x="4" y="5" width="4" height="4" fill="#fb923c"/>
+    <rect x="5" y="7" width="2" height="3" fill="#ffd84d"/>
+  </symbol>
+  <symbol id="px-shop" viewBox="0 0 12 12">
+    <rect x="3" y="2" width="6" height="8" fill="#ffd84d"/>
+    <rect x="2" y="3" width="8" height="6" fill="#ffd84d"/>
+    <rect x="4" y="3" width="4" height="6" fill="#f59e0b"/>
+    <rect x="5" y="4" width="2" height="4" fill="#fff5a5"/>
+    <rect x="3" y="2" width="6" height="1" fill="#fff5a5"/>
+  </symbol>
+  <symbol id="px-titles" viewBox="0 0 12 12">
+    <rect x="1" y="4" width="2" height="5" fill="#ffd84d"/>
+    <rect x="5" y="2" width="2" height="7" fill="#ffd84d"/>
+    <rect x="9" y="4" width="2" height="5" fill="#ffd84d"/>
+    <rect x="2" y="6" width="8" height="3" fill="#ffd84d"/>
+    <rect x="1" y="9" width="10" height="2" fill="#b45309"/>
+    <rect x="5" y="5" width="2" height="2" fill="#5ce1e6"/>
+    <rect x="2" y="7" width="1" height="1" fill="#ff6b6b"/>
+    <rect x="9" y="7" width="1" height="1" fill="#ff6b6b"/>
+  </symbol>
+  <symbol id="px-logs" viewBox="0 0 12 12">
+    <rect x="5" y="1" width="2" height="10" fill="#cbd5e1"/>
+    <rect x="1" y="5" width="10" height="2" fill="#cbd5e1"/>
+    <rect x="3" y="3" width="6" height="6" fill="#94a3b8"/>
+    <rect x="4" y="4" width="4" height="4" fill="#f2f2f5"/>
+    <rect x="5" y="5" width="2" height="2" fill="#111216"/>
+  </symbol>
+</svg>
 <div class="app">
 
   <!-- Season banner -->
@@ -1195,7 +1561,8 @@
   </div>
 
   <!-- Central Radial Command Hub -->
-  <section class="win hub-wrap" aria-label="캐릭터 개요 및 링 커맨드 메뉴">
+  <section class="win hub-wrap" aria-label="캐릭터 개요 및 링 커맨드 메뉴" style="position:relative;">
+    <button type="button" class="hub-patch-btn" id="btnPatchNote">📋 패치노트</button>
     <div class="hub-stage">
       <svg class="hub-svg" viewBox="0 0 360 330" aria-hidden="true">
         <circle cx="180" cy="165" r="126" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="2" stroke-dasharray="6 6"/>
@@ -1210,21 +1577,7 @@
       <!-- Center Character Core -->
       <div class="hub-core">
         <div class="sprite-frame" aria-hidden="true">
-          <svg width="34" height="34" viewBox="0 0 16 16" shape-rendering="crispEdges">
-            <rect x="5" y="1" width="6" height="1" fill="#ffd84d"/>
-            <rect x="4" y="2" width="8" height="2" fill="#38bdf8"/>
-            <rect x="5" y="4" width="6" height="4" fill="#ffdfc4"/>
-            <rect x="6" y="5" width="1" height="1" fill="#0b1024"/>
-            <rect x="9" y="5" width="1" height="1" fill="#0b1024"/>
-            <rect x="4" y="8" width="8" height="4" fill="#2563eb"/>
-            <rect x="5" y="8" width="6" height="1" fill="#ffd84d"/>
-            <rect x="3" y="8" width="1" height="3" fill="#ffdfc4"/>
-            <rect x="12" y="8" width="1" height="3" fill="#ffdfc4"/>
-            <rect x="13" y="4" width="1" height="6" fill="#cbd5e1"/>
-            <rect x="12" y="8" width="3" height="1" fill="#ffd84d"/>
-            <rect x="5" y="12" width="2" height="3" fill="#1e293b"/>
-            <rect x="9" y="12" width="2" height="3" fill="#1e293b"/>
-          </svg>
+          <svg id="heroAvatarSvg" width="34" height="34" viewBox="0 0 16 16" shape-rendering="crispEdges"></svg>
         </div>
         <span class="lv-chip px-en" id="heroLv">LV.1</span>
         <h1 class="player-name px-en">Cyan Kim</h1>
@@ -1233,21 +1586,21 @@
         <div class="hub-core-sub" id="heroExpText">0/100 (0%)</div>
       </div>
 
-      <!-- 5 Orbiting Menu Tabs -->
-      <button class="orbit-btn pos-0 tab-btn active" data-tab="status" role="tab">
-        <span class="ob-ico">📊</span><span>상태창</span>
+      <!-- 5 Orbiting Menu Tabs (Pentagon; center core opens Titles & Achievements!) -->
+      <button class="orbit-btn pos-0 tab-btn" data-tab="status" role="tab">
+        <span class="ob-ico"><svg class="px-ico"><use href="#px-status"/></svg></span><span>상태창</span>
       </button>
       <button class="orbit-btn pos-1 tab-btn" data-tab="quests" role="tab">
-        <span class="ob-ico">📜</span><span>퀘스트</span>
+        <span class="ob-ico"><svg class="px-ico"><use href="#px-quests"/></svg></span><span>퀘스트</span>
       </button>
-      <button class="orbit-btn pos-2 tab-btn" data-tab="shop" role="tab">
-        <span class="ob-ico">🛒</span><span>상점</span>
+      <button class="orbit-btn pos-2 tab-btn" data-tab="logs" role="tab">
+        <span class="ob-ico"><svg class="px-ico"><use href="#px-logs"/></svg></span><span>설정</span>
       </button>
-      <button class="orbit-btn pos-3 tab-btn" data-tab="titles" role="tab">
-        <span class="ob-ico">👑</span><span>칭호·업적</span>
+      <button class="orbit-btn pos-3 tab-btn" data-tab="shop" role="tab">
+        <span class="ob-ico"><svg class="px-ico"><use href="#px-shop"/></svg></span><span>상점</span>
       </button>
-      <button class="orbit-btn pos-4 tab-btn" data-tab="logs" role="tab">
-        <span class="ob-ico">⚙️</span><span>로그·설정</span>
+      <button class="orbit-btn pos-4 tab-btn" data-tab="streak" role="tab">
+        <span class="ob-ico"><svg class="px-ico"><use href="#px-streak"/></svg></span><span>스트릭</span>
       </button>
     </div>
 
@@ -1255,10 +1608,22 @@
     <div class="hero-stats-strip" id="heroStatsStrip"></div>
   </section>
 
+  <!-- Collapsed Top Mini Hub Bar (shown when a menu is open) -->
+  <div class="mini-hub-bar" id="miniHubBar">
+    <button class="mini-back" id="btnBackHub" type="button">◀ 허브</button>
+    <div class="mini-tabs">
+      <button class="mini-tab-btn" data-mtab="status" type="button" aria-label="상태창"><svg class="px-ico"><use href="#px-status"/></svg></button>
+      <button class="mini-tab-btn" data-mtab="quests" type="button" aria-label="퀘스트"><svg class="px-ico"><use href="#px-quests"/></svg></button>
+      <button class="mini-tab-btn" data-mtab="streak" type="button" aria-label="스트릭"><svg class="px-ico"><use href="#px-streak"/></svg></button>
+      <button class="mini-tab-btn" data-mtab="shop" type="button" aria-label="상점"><svg class="px-ico"><use href="#px-shop"/></svg></button>
+      <button class="mini-tab-btn" data-mtab="titles" type="button" aria-label="프로필·칭호·로그"><svg class="px-ico"><use href="#px-titles"/></svg></button>
+      <button class="mini-tab-btn" data-mtab="logs" type="button" aria-label="설정"><svg class="px-ico"><use href="#px-logs"/></svg></button>
+    </div>
+  </div>
+
   <!-- TAB 1: STATUS -->
-  <section class="panel active" id="panel-status">
-    <div class="grid-2">
-      <div class="win">
+  <section class="panel" id="panel-status">
+    <div class="win">
         <div class="sec-head">
           <h2 class="sec-title">▣ 5대 능력치 차트</h2>
           <span class="sec-sub" id="totalStatLabel">합계 50</span>
@@ -1266,34 +1631,31 @@
         <div class="radar-box">
           <svg class="radar-svg" id="radarSvg" viewBox="0 0 280 250" aria-label="5대 능력치 레이더 차트"></svg>
         </div>
-      </div>
-
-      <div class="win">
-        <div class="sec-head">
-          <h2 class="sec-title">▣ 컨디션 상태</h2>
-          <span class="sec-sub">자동 저장</span>
-        </div>
-        <div class="cond-row">
-          <button class="cond-btn" data-cond="최상">최상</button>
-          <button class="cond-btn" data-cond="양호">양호</button>
-          <button class="cond-btn" data-cond="보통">보통</button>
-          <button class="cond-btn" data-cond="피로">피로</button>
-          <button class="cond-btn" data-cond="수면부족">수면부족</button>
-          <button class="cond-btn" data-cond="회복필요">회복필요</button>
-        </div>
-        <div class="rule-note">
-          <strong>[NEWBIE START · 총 스탯 50]</strong><br>
-          초기 배치(248)의 강점·약점 비율을 그대로 0.2배로 낮춘 하드코어 시작 상태입니다. (2026-12-30 플레이어 합의 반영)
-        </div>
-      </div>
+        <details class="reserve-fold" id="subStatFold" style="margin-top:8px;border-top:2px dashed rgba(255,255,255,0.16);padding-top:8px;">
+          <summary id="subStatFoldSummary" style="display:flex;justify-content:space-between;align-items:center;">
+            <span>▸ 세부 능력치 보기 (19종)</span>
+            <span style="font-size:10px;color:var(--text-muted);font-weight:400;">탭해서 펼치기</span>
+          </summary>
+          <div id="statBreakdown" style="margin-top:10px;"></div>
+        </details>
     </div>
+  </section>
 
+  <!-- TAB 3: STREAK -->
+  <section class="panel" id="panel-streak">
     <div class="win">
       <div class="sec-head">
-        <h2 class="sec-title">▣ 세부 능력치 (19종)</h2>
-        <span class="sec-sub">평균 반올림 · 100 초과 가능</span>
+        <h2 class="sec-title">▣ 연속 달성 & 28일 달력</h2>
+        <span class="streak-badge" id="streakBadge">🔥 연속 0일</span>
       </div>
-      <div id="statBreakdown"></div>
+      <div class="heatmap-grid" id="heatmapGrid"></div>
+      <div style="display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:10px;font-size:10px;color:var(--text-muted);">
+        <span><span style="display:inline-block;width:10px;height:10px;background:var(--win-dark);border:1px solid var(--border-dim);vertical-align:middle;margin-right:3px;"></span>0건</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:rgba(74,222,128,0.28);border:1px solid rgba(74,222,128,0.55);vertical-align:middle;margin-right:3px;"></span>1건</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:rgba(74,222,128,0.58);border:1px solid #4ade80;vertical-align:middle;margin-right:3px;"></span>2건</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:var(--gold);border:1px solid var(--border);vertical-align:middle;margin-right:3px;"></span>3건↑</span>
+      </div>
+      <div class="rule-note" id="profileMetaNote">퀘스트 완료를 할 때마다 오늘 칸이 자동으로 채워집니다!</div>
     </div>
   </section>
 
@@ -1325,7 +1687,6 @@
       <div class="rule-note">
         <strong>[정산 공식]</strong> 활동 1시간 = 20 EXP (소수점 버림) + 등급 보너스 EXP + 등급 골드(보너스의 20%). 조건 100% 달성 후 <strong>GM 검증</strong> 시 마스터 처리됩니다.
       </div>
-      <button class="btn-px" id="btnPreviewFx" style="width:100%;margin-top:8px;">✨ 해금 이펙트 미리보기 (세이브 미반영)</button>
     </div>
   </section>
 
@@ -1359,6 +1720,24 @@
 
   <!-- TAB 5: TITLES & ACHIEVEMENTS -->
   <section class="panel" id="panel-titles">
+    <div class="win">
+      <div class="sec-head">
+        <h2 class="sec-title">▣ 캐릭터 커스터마이징</h2>
+        <span class="sec-sub">자동 저장</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div class="sprite-frame" style="width:66px;height:66px;flex-shrink:0;">
+          <svg id="avatarPreviewSvg" width="52" height="52" viewBox="0 0 16 16" shape-rendering="crispEdges"></svg>
+        </div>
+        <div style="flex:1;min-width:0;">
+          <div class="field-label" style="margin:0 0 5px;">클래스</div>
+          <div id="avClassRow" style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;"></div>
+          <div class="field-label" style="margin:0 0 5px;">컬러</div>
+          <div id="avColorRow" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        </div>
+      </div>
+    </div>
+
     <div class="win">
       <div class="sec-head">
         <h2 class="sec-title">▣ 보유 칭호 (6개)</h2>
@@ -1407,23 +1786,6 @@
       </div>
       <div class="ach-chip"><strong>가족의 지원</strong><span>개인 수익력과 별도 기록</span></div>
     </div>
-  </section>
-
-  <!-- TAB 6: LOGS & SETTINGS -->
-  <section class="panel" id="panel-logs">
-    <div class="win">
-      <div class="sec-head">
-        <h2 class="sec-title">▣ UI 스타일 & 배경 테마</h2>
-        <span class="sec-sub">자동 저장</span>
-      </div>
-      <div class="field-label" style="margin-top:2px;">UI 스타일 스킨</div>
-      <div id="skinOptListInline" style="margin-bottom:12px;"></div>
-      <div class="field-label">배경 색상 테마</div>
-      <div id="themeOptListInline"></div>
-      <div style="margin-top:12px;padding-top:10px;border-top:2px dashed rgba(255,255,255,0.16);display:flex;gap:8px;">
-        <button class="btn-px" id="btnEditProfile" style="flex:1;">프로필 다시 설정</button>
-      </div>
-    </div>
 
     <div class="grid-2">
       <div class="win">
@@ -1450,25 +1812,27 @@
 
     <div class="win">
       <div class="sec-head">
-        <h2 class="sec-title">▣ 세이브 백업 / 복구</h2>
-        <span class="sec-sub">JSON 파일</span>
-      </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button class="btn-px btn-gold" id="btnExportSave" style="flex:1;">세이브 내보내기</button>
-        <label class="btn-px" style="flex:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">
-          세이브 불러오기
-          <input type="file" id="fileImportSave" accept="application/json,.json" style="display:none;" />
-        </label>
-      </div>
-      <div class="rule-note">Safari 데이터 삭제·기기 변경 전에 꼭 백업해 두세요!</div>
-    </div>
-
-    <div class="win">
-      <div class="sec-head">
         <h2 class="sec-title">▣ 정산·구매 로그</h2>
         <span class="sec-sub">중복 방지 ID</span>
       </div>
       <div id="logList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 6: SETTINGS ONLY -->
+  <section class="panel" id="panel-logs">
+    <div class="win">
+      <div class="sec-head">
+        <h2 class="sec-title">▣ UI 스타일 & 배경 테마</h2>
+        <span class="sec-sub">자동 저장</span>
+      </div>
+      <div class="field-label" style="margin-top:2px;">UI 스타일 스킨</div>
+      <div id="skinOptListInline" style="margin-bottom:12px;"></div>
+      <div class="field-label">배경 색상 테마</div>
+      <div id="themeOptListInline"></div>
+      <div style="margin-top:12px;padding-top:10px;border-top:2px dashed rgba(255,255,255,0.16);display:flex;gap:8px;">
+        <button class="btn-px" id="btnEditProfile" style="width:100%;">프로필 설정</button>
+      </div>
     </div>
   </section>
 
@@ -1548,22 +1912,52 @@
   </div>
 </div>
 
-<!-- First-time Onboarding Modal -->
+<!-- First-time Onboarding Modal (3-step streamlined) -->
 <div class="modal-backdrop" id="onboardModal">
   <div class="modal">
-    <div class="unlock-banner px-en">★ NEW PLAYER ★</div>
-    <h3>LIFE RPG 시작 설정</h3>
-    <p>처음 오신 모험가님, 기본 프로필을 설정하고 시즌을 시작하세요!</p>
-    <label class="field-label" for="obName">플레이어 이름</label>
-    <input class="field-input" id="obName" type="text" maxlength="20" placeholder="예: 홍길동" />
-    <label class="field-label" for="obStartDate">시즌 1 시작일</label>
-    <input class="field-input" id="obStartDate" type="date" />
-    <label class="field-label">UI 스타일 스킨</label>
-    <div id="obSkinRow" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;"></div>
-    <label class="field-label">배경 색상 테마</label>
-    <div id="obThemeRow" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"></div>
-    <div class="modal-actions">
-      <button class="btn-px btn-gold" id="obStartBtn" style="width:100%;">▶ 모험 시작하기</button>
+    <div class="unlock-banner px-en" id="obBanner">★ STEP 1 / 3 ★</div>
+    <h3 id="obTitle">기본 정보</h3>
+    <p id="obDesc">이름, 나이, 현재 직업을 입력해 주세요.</p>
+
+    <div id="obStep1">
+      <label class="field-label" for="obName">이름 (닉네임)</label>
+      <input class="field-input" id="obName" type="text" maxlength="20" placeholder="예: 홍길동" />
+      <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:10px;">
+        <div>
+          <label class="field-label" for="obAge">나이</label>
+          <input class="field-input" id="obAge" type="number" min="10" max="99" placeholder="예: 25" />
+        </div>
+        <div>
+          <label class="field-label" for="obJob">직업</label>
+          <select class="field-input" id="obJob">
+            <option value="취준생">취준생</option>
+            <option value="학생">학생</option>
+            <option value="직장인">직장인</option>
+            <option value="프리랜서·창업">프리랜서·창업</option>
+            <option value="기타">기타</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="obStep2" style="display:none;">
+      <div class="field-label">나만의 주 스탯 (3~6개 선택) <span id="obStatCount" style="color:var(--gold);">5/6</span></div>
+      <div id="obStatRow" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;"></div>
+    </div>
+
+    <div id="obStep3" style="display:none;">
+      <div class="field-label">주 스탯별 세부 항목 선택</div>
+      <div id="obSubStatArea" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+
+    <div id="obStep4" style="display:none;">
+      <div class="field-label">맞춤 추천 퀘스트 선택 (3~6개) <span id="obQuestCount" style="color:var(--gold);">0/6</span></div>
+      <div id="obQuestArea" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+
+    <div class="modal-actions" style="display:flex;gap:8px;">
+      <button class="btn-px" id="obPrevBtn" style="flex:1;display:none;">이전</button>
+      <button class="btn-px btn-gold" id="obStartBtn" style="flex:2;">다음</button>
     </div>
   </div>
 </div>
@@ -1595,10 +1989,27 @@
   </div>
 </div>
 
+<!-- Patch Notes Modal -->
+<div class="modal-backdrop" id="patchModal">
+  <div class="modal" style="max-height:84vh;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;">📋 패치노트</h3>
+      <button type="button" class="btn-px" id="btnClosePatch" style="min-height:30px;padding:2px 8px;font-size:11px;">닫기</button>
+    </div>
+
+    <div id="patchLogBody" style="font-size:11.5px;line-height:1.7;">
+      <div style="padding:12px;background:var(--win-dark);border:1px solid var(--border-dim);text-align:center;color:var(--text-muted);">
+        <div style="color:var(--gold);font-weight:700;margin-bottom:4px;">v1.0.0</div>
+        아직 등록된 패치노트가 없습니다.
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <div class="gm-bar">
-  <button class="gm-link" type="button" id="btnQuickQuest" style="cursor:pointer;">▶ 오늘의 퀘스트 열기</button>
+  <a class="gm-link" href="prompt:LIFE RPG 미니앱 상태 확인하고 GM 리포트나 다음 퀘스트 안내해 줘">▶ 개똥이 GM에게 보고하기</a>
 </div>
 
 <script>
@@ -1848,7 +2259,7 @@
   function renderRadar(groups) {
     const svg = document.getElementById("radarSvg");
     const cx = 140, cy = 128, R = 84;
-    const maxStat = Math.max(20, Math.ceil(Math.max(...groups.map(g => g.avg)) / 5) * 5 + 5);
+    const maxStat = Math.max(100, Math.ceil(Math.max(...groups.map(g => g.avg)) / 20) * 20);
     const angles = groups.map((_, i) => -Math.PI / 2 + (i * 2 * Math.PI) / groups.length);
     const pt = (ang, ratio) => [cx + Math.cos(ang)*R*ratio, cy + Math.sin(ang)*R*ratio];
     const polyPts = r => angles.map(a => pt(a, r).map(n => n.toFixed(1)).join(",")).join(" ");
@@ -1880,7 +2291,7 @@
 
   function renderStatBreakdown() {
     const { groups } = getGroupStats();
-    const maxSub = Math.max(25, Math.ceil(Math.max(...groups.flatMap(g => g.subs.map(s => s.val))) / 10) * 10);
+    const maxSub = Math.max(100, Math.ceil(Math.max(...groups.flatMap(g => g.subs.map(s => s.val))) / 20) * 20);
     document.getElementById("statBreakdown").innerHTML = groups.map(g => `
       <div class="stat-group">
         <div class="stat-group-head">
@@ -2015,9 +2426,30 @@
       return def;
     });
   };
+  const getActiveFixedQuests = () => {
+    const chosenIds = getJSON("lrpg_chosen_quests", []);
+    if (getStr("lrpg_onboarded", "") === "1" && Array.isArray(chosenIds) && chosenIds.length > 0) {
+      const flat = [];
+      Object.keys(OB_QUEST_BANK).forEach(sk => {
+        (OB_QUEST_BANK[sk] || []).forEach(q => {
+          flat.push({
+            id: q.id,
+            title: q.title,
+            rank: "E",
+            est: "15분",
+            desc: `${q.desc} (${sk} · ${q.sub})`
+          });
+        });
+      });
+      const picked = chosenIds.map(id => flat.find(x => x.id === id)).filter(Boolean);
+      if (picked.length > 0) return picked;
+    }
+    return FIXED_QUESTS;
+  };
+
   const getAllQuestPool = () => {
     const extra = [...RESERVE_SKILL_DEFS, ...UNLOCK_SKILL_DEFS].map(s => s.quest).filter(Boolean);
-    return [...FIXED_QUESTS, ...SKILL_QUESTS, ...extra];
+    return [...getActiveFixedQuests(), ...FIXED_QUESTS, ...SKILL_QUESTS, ...extra];
   };
 
   const getEffectiveQuest = (baseQ) => {
@@ -2047,14 +2479,15 @@
             <div style="display:flex;gap:6px;">
               ${doneData ? "" : `<button class="btn-px" style="padding:0 10px;" data-qedit="${q.id}">변경</button>`}
               <button class="btn-px ${doneData ? "btn-ok" : "btn-gold"}" data-qid="${q.id}" ${doneData ? "disabled" : ""}>
-                ${doneData ? "완료됨" : "완료 보고"}
+                ${doneData ? "완료됨" : "완료"}
               </button>
             </div>
           </div>
         </div>`;
     };
-    document.getElementById("fixedQuestList").innerHTML = FIXED_QUESTS.map(makeFixedCard).join("");
-    document.getElementById("dailyProgressLabel").textContent = `${fixedDone} / ${FIXED_QUESTS.length}`;
+    const curFixed = getActiveFixedQuests();
+    document.getElementById("fixedQuestList").innerHTML = curFixed.map(makeFixedCard).join("");
+    document.getElementById("dailyProgressLabel").textContent = `${fixedDone} / ${curFixed.length}`;
 
     // Accordion Skill Growth Quests (with live slot swap!)
     const activeSkills = getEquippedSkills();
@@ -2084,7 +2517,7 @@
               <div style="display:flex;gap:6px;">
                 ${doneData ? "" : `<button class="btn-px" style="padding:0 10px;" data-qedit="${q.id}">변경</button>`}
                 <button class="btn-px ${doneData ? "btn-ok" : "btn-gold"}" data-qid="${q.id}" ${doneData ? "disabled" : ""}>
-                  ${doneData ? "완료됨" : "완료 보고"}
+                  ${doneData ? "완료됨" : "완료"}
                 </button>
               </div>
             </div>
@@ -2235,29 +2668,51 @@
     });
   }
 
+  let pendingTitleId = null;
   function renderTitles() {
     const eq = getEquippedTitle();
     const canChange = getTitleLastChanged() !== TODAY;
-    document.getElementById("titleChangeInfo").textContent = canChange ? "오늘 교체 가능" : "오늘 교체 완료";
+    if (!canChange) pendingTitleId = null;
+    const selectedId = (pendingTitleId && pendingTitleId !== eq) ? pendingTitleId : null;
+    const selObj = selectedId ? TITLES.find(t => t.id === selectedId) : null;
+    document.getElementById("titleChangeInfo").textContent = canChange ? "오늘 교체 가능" : "자정 이후 교체 가능";
+    const lockNote = canChange
+      ? (selObj
+        ? `<div class="rule-note" style="margin-top:10px;border-color:var(--gold);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span>선택: <strong style="color:var(--gold);">${selObj.name}</strong><br><span style="font-size:10px;color:var(--text-muted);">적용 시 오늘 자정(00:00)까지 변경 불가</span></span>
+            <button class="btn-px btn-gold" id="btnApplyTitle" type="button">적용하기</button>
+          </div>`
+        : `<div class="rule-note" style="margin-top:8px;">바꿀 칭호를 먼저 <strong>선택</strong>한 뒤, 아래 <strong>적용하기</strong>를 눌러야 확정됩니다.</div>`)
+      : `<div class="rule-note" style="margin-top:8px;border-color:var(--gold);color:var(--gold);">🔒 오늘 이미 칭호를 교체했어요. <strong>오늘 자정(00:00) 지나고</strong> 다시 수정할 수 있습니다.</div>`;
     document.getElementById("titleList").innerHTML = TITLES.map(t => {
       const isEq = t.id === eq;
-      return `<div class="title-card ${isEq ? "equipped" : ""}">
+      const isSel = t.id === selectedId;
+      return `<div class="title-card ${isEq ? "equipped" : ""}" style="${isSel ? "border-color:var(--gold);box-shadow:0 0 10px rgba(255,216,77,0.28);" : ""}">
         <div>
           <div style="font-weight:700;color:#fff;font-size:13px;">${t.name} <span class="soft-tag">${t.rarity}</span></div>
           <div class="shop-sub" style="margin-top:3px;">${t.effect}</div>
         </div>
-        <button class="btn-px ${isEq ? "btn-gold" : ""}" data-title="${t.id}" ${isEq || !canChange ? "disabled" : ""}>${isEq ? "장착중" : "장착"}</button>
+        <button class="btn-px ${isEq || isSel ? "btn-gold" : ""}" data-title="${t.id}" ${isEq || !canChange ? "disabled" : ""}>${isEq ? "장착중" : (isSel ? "선택됨" : "선택")}</button>
       </div>`;
-    }).join("");
+    }).join("") + lockNote;
     document.querySelectorAll("[data-title]").forEach(btn => {
       btn.addEventListener("click", () => {
         if (getTitleLastChanged() === TODAY) return;
-        localStorage.setItem("lrpg_title_eq", btn.dataset.title);
-        localStorage.setItem("lrpg_title_changed_date", TODAY);
-        renderAll();
-        showToast("칭호 장착 완료!");
+        pendingTitleId = (pendingTitleId === btn.dataset.title) ? null : btn.dataset.title;
+        renderTitles();
       });
     });
+    const applyBtn = document.getElementById("btnApplyTitle");
+    if (applyBtn && selectedId) {
+      applyBtn.addEventListener("click", () => {
+        if (getTitleLastChanged() === TODAY) return;
+        localStorage.setItem("lrpg_title_eq", selectedId);
+        localStorage.setItem("lrpg_title_changed_date", TODAY);
+        pendingTitleId = null;
+        renderAll();
+        showToast("칭호 적용 완료! 오늘 자정(00:00) 지나고 다시 변경 가능해요.");
+      });
+    }
   }
 
   function renderLogs() {
@@ -2533,31 +2988,6 @@
     document.getElementById("unlockModal").classList.remove("open");
   });
 
-  const previewBtn = document.getElementById("btnPreviewFx");
-  if (previewBtn) {
-    previewBtn.addEventListener("click", () => {
-      playUnlockFx("★ SKILL MASTER! ★");
-      const sample = INITIAL_SKILLS[0]; // 무역 실무 I
-      const choices = UNLOCK_SKILL_DEFS.filter(u => u.parent === sample.id);
-      document.getElementById("unBanner").textContent = `★ PREVIEW · ${sample.name} MASTER! ★`;
-      document.getElementById("unTitle").textContent = `해금 이펙트 미리보기 (미저장)`;
-      document.getElementById("unDesc").textContent = `실제 마스터 시 이렇게 보상 정산과 함께 다음 단계 후보 3개가 열립니다! (현재는 미리보기라 저장되지 않아요)`;
-      document.getElementById("unList").innerHTML = choices.map((c, idx) => `
-        <div class="unlock-opt">
-          <div>
-            <div style="font-weight:700;color:#fff;font-size:13px;">
-              ${idx === 0 ? "★ " : ""}${c.name} <span class="soft-tag">${c.rank}급 · ${c.days}일</span>
-            </div>
-            <div class="shop-sub" style="margin-top:3px;">${c.cond}</div>
-            <div class="shop-sub" style="color:var(--gold);margin-top:2px;">보상 ${c.rewardExp} EXP / ${c.rewardGold} G</div>
-          </div>
-          <span class="soft-tag">예시</span>
-        </div>
-      `).join("");
-      setTimeout(() => document.getElementById("unlockModal").classList.add("open"), 460);
-    });
-  }
-
   let pendingSkill = null;
   function openSkillModal(sk) {
     pendingSkill = sk;
@@ -2588,14 +3018,41 @@
     setTimeout(() => openUnlockModal(sk, targetSlot, expGain, goldGain), 460);
   });
 
+  function openHubTab(target) {
+    const hub = document.querySelector(".hub-wrap");
+    const mini = document.getElementById("miniHubBar");
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === target));
+    document.querySelectorAll(".mini-tab-btn").forEach(b => b.classList.toggle("active", b.dataset.mtab === target));
+    document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", target && p.id === "panel-" + target));
+    if (target) {
+      if (hub) hub.classList.add("collapsed");
+      if (mini) mini.classList.add("open");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      if (hub) hub.classList.remove("collapsed");
+      if (mini) mini.classList.remove("open");
+    }
+  }
   document.querySelectorAll(".tab-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-      btn.classList.add("active");
-      document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+      openHubTab(btn.dataset.tab);
     });
   });
+  document.querySelectorAll(".mini-tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      openHubTab(btn.dataset.mtab);
+    });
+  });
+  const backHubBtn = document.getElementById("btnBackHub");
+  if (backHubBtn) {
+    backHubBtn.addEventListener("click", () => openHubTab(null));
+  }
+  const coreEl = document.querySelector(".hub-core");
+  if (coreEl) {
+    coreEl.setAttribute("role", "button");
+    coreEl.setAttribute("aria-label", "칭호 및 업적 열기");
+    coreEl.addEventListener("click", () => openHubTab("titles"));
+  }
   document.querySelectorAll(".cond-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       localStorage.setItem("lrpg_cond:" + TODAY, btn.dataset.cond);
@@ -2617,10 +3074,15 @@
     { id: "crimson", name: "크림슨 보스", color: "#281016" },
     { id: "paper", name: "라이트 양피지", color: "#efe8d8" }
   ];
-  function applySkin(sid) {
+  function applySkin(sid, autoPairTheme) {
     const valid = SKINS.find(s => s.id === sid) ? sid : "pixel";
     document.documentElement.setAttribute("data-skin", valid);
     localStorage.setItem("lrpg_skin", valid);
+    if (autoPairTheme) {
+      if (valid === "guild") applyTheme("paper");
+      else if (valid === "hunter") applyTheme("blue");
+      else if (valid === "modern" && getStr("lrpg_theme", "") === "paper") applyTheme("paper");
+    }
   }
   function applyTheme(tid) {
     const valid = THEMES.find(t => t.id === tid) ? tid : "black";
@@ -2686,7 +3148,7 @@
       `).join("");
       sEl.querySelectorAll("[data-pickskin-in]").forEach(btn => {
         btn.addEventListener("click", () => {
-          applySkin(btn.dataset.pickskinIn);
+          applySkin(btn.dataset.pickskinIn, true);
           renderSettingsInline();
           const name = (SKINS.find(x => x.id === btn.dataset.pickskinIn) || {}).name;
           showToast(`스타일 변경 · ${name}`);
@@ -2711,9 +3173,175 @@
     }
   }
 
+  function renderStreakHeatmap() {
+    const grid = document.getElementById("heatmapGrid");
+    const badge = document.getElementById("streakBadge");
+    const note = document.getElementById("profileMetaNote");
+    if (!grid || !badge) return;
+
+    const counts = {};
+    const logs = getJSON("lrpg_logs", []);
+    logs.forEach(l => {
+      if (l && l.date && (l.type === "quest" || l.type === "master")) {
+        counts[l.date] = (counts[l.date] || 0) + 1;
+      }
+    });
+
+    const fmtDate = (dt) => {
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, "0");
+      const d = String(dt.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    };
+
+    const todayDt = new Date();
+    const todayKey = fmtDate(todayDt);
+
+    let streak = 0;
+    const cursor = new Date(todayDt.getFullYear(), todayDt.getMonth(), todayDt.getDate());
+    if (!counts[fmtDate(cursor)]) cursor.setDate(cursor.getDate() - 1);
+    while (counts[fmtDate(cursor)]) {
+      streak++;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    badge.textContent = `🔥 연속 ${streak}일`;
+
+    const cells = [];
+    for (let i = 27; i >= 0; i--) {
+      const d = new Date(todayDt.getFullYear(), todayDt.getMonth(), todayDt.getDate() - i);
+      const k = fmtDate(d);
+      const cnt = counts[k] || 0;
+      const lv = cnt >= 3 ? "lv3" : cnt === 2 ? "lv2" : cnt === 1 ? "lv1" : "";
+      const isT = k === todayKey ? "today" : "";
+      cells.push(`<div class="hm-cell ${lv} ${isT}" title="${k} (${cnt}건)">${d.getDate()}</div>`);
+    }
+    grid.innerHTML = cells.join("");
+
+    if (note) {
+      const age = getStr("lrpg_player_age", "");
+      const job = getStr("lrpg_player_job", "");
+      const ms = getJSON("lrpg_main_stats", []);
+      const prof = (age || job) ? `${job}${age ? " · " + age + "세" : ""}${ms.length ? " · 주 스탯 " + ms.length + "개" : ""}` : "";
+      note.textContent = prof
+        ? `[프로필] ${prof} — 완료 시 오늘 칸이 채워집니다.`
+        : "퀘스트 완료를 할 때마다 오늘 칸이 자동으로 채워집니다!";
+    }
+  }
+
+  const AVATAR_CLASSES = [
+    { id: "warrior", name: "전사" },
+    { id: "mage", name: "마법사" },
+    { id: "archer", name: "궁수" },
+    { id: "rogue", name: "도적" }
+  ];
+  const AVATAR_COLORS = [
+    { id: "blue", name: "블루", hair: "#38bdf8", body: "#2563eb", trim: "#ffd84d" },
+    { id: "gold", name: "골드", hair: "#fde047", body: "#b45309", trim: "#fef08a" },
+    { id: "green", name: "그린", hair: "#4ade80", body: "#15803d", trim: "#ffd84d" },
+    { id: "red", name: "레드", hair: "#f87171", body: "#991b1b", trim: "#ffd84d" },
+    { id: "purple", name: "퍼플", hair: "#c084fc", body: "#6b21a8", trim: "#5ce1e6" }
+  ];
+  function buildAvatarSVG(cls, colId) {
+    const c = AVATAR_COLORS.find(x => x.id === colId) || AVATAR_COLORS[0];
+    const headBase =
+      `<rect x="5" y="4" width="6" height="4" fill="#ffdfc4"/>` +
+      `<rect x="6" y="5" width="1" height="1" fill="#0b1024"/>` +
+      `<rect x="9" y="5" width="1" height="1" fill="#0b1024"/>`;
+    const legs =
+      `<rect x="5" y="12" width="2" height="3" fill="#1e293b"/>` +
+      `<rect x="9" y="12" width="2" height="3" fill="#1e293b"/>`;
+    if (cls === "mage") {
+      return `<rect x="6" y="0" width="4" height="2" fill="${c.body}"/>` +
+        `<rect x="4" y="2" width="8" height="1" fill="${c.body}"/>` +
+        `<rect x="2" y="3" width="12" height="1" fill="${c.trim}"/>` +
+        headBase +
+        `<rect x="4" y="8" width="8" height="4" fill="${c.body}"/>` +
+        `<rect x="6" y="8" width="4" height="1" fill="${c.trim}"/>` +
+        `<rect x="3" y="8" width="1" height="3" fill="#ffdfc4"/>` +
+        `<rect x="12" y="8" width="1" height="3" fill="#ffdfc4"/>` +
+        `<rect x="13" y="3" width="1" height="10" fill="#a16207"/>` +
+        `<rect x="12" y="2" width="3" height="2" fill="#5ce1e6"/>` + legs;
+    }
+    if (cls === "archer") {
+      return `<rect x="4" y="1" width="8" height="3" fill="${c.body}"/>` +
+        `<rect x="5" y="1" width="6" height="1" fill="${c.trim}"/>` +
+        headBase +
+        `<rect x="4" y="8" width="8" height="4" fill="${c.body}"/>` +
+        `<rect x="4" y="9" width="8" height="1" fill="#78350f"/>` +
+        `<rect x="3" y="8" width="1" height="3" fill="#ffdfc4"/>` +
+        `<rect x="12" y="8" width="1" height="3" fill="#ffdfc4"/>` +
+        `<rect x="14" y="4" width="1" height="8" fill="#a16207"/>` +
+        `<rect x="13" y="5" width="1" height="6" fill="#e5e7eb"/>` + legs;
+    }
+    if (cls === "rogue") {
+      return `<rect x="4" y="2" width="8" height="2" fill="${c.hair}"/>` +
+        `<rect x="5" y="1" width="6" height="1" fill="#1e293b"/>` +
+        `<rect x="5" y="4" width="6" height="2" fill="#ffdfc4"/>` +
+        `<rect x="6" y="5" width="1" height="1" fill="#0b1024"/>` +
+        `<rect x="9" y="5" width="1" height="1" fill="#0b1024"/>` +
+        `<rect x="4" y="6" width="8" height="2" fill="#334155"/>` +
+        `<rect x="4" y="8" width="8" height="4" fill="${c.body}"/>` +
+        `<rect x="5" y="8" width="6" height="1" fill="${c.trim}"/>` +
+        `<rect x="3" y="8" width="1" height="3" fill="#ffdfc4"/>` +
+        `<rect x="12" y="8" width="1" height="3" fill="#ffdfc4"/>` +
+        `<rect x="13" y="7" width="1" height="4" fill="#cbd5e1"/>` +
+        `<rect x="12" y="10" width="3" height="1" fill="${c.trim}"/>` + legs;
+    }
+    // warrior (default)
+    return `<rect x="5" y="1" width="6" height="1" fill="${c.trim}"/>` +
+      `<rect x="4" y="2" width="8" height="2" fill="${c.hair}"/>` +
+      headBase +
+      `<rect x="4" y="8" width="8" height="4" fill="${c.body}"/>` +
+      `<rect x="5" y="8" width="6" height="1" fill="${c.trim}"/>` +
+      `<rect x="3" y="8" width="1" height="3" fill="#ffdfc4"/>` +
+      `<rect x="12" y="8" width="1" height="3" fill="#ffdfc4"/>` +
+      `<rect x="13" y="4" width="1" height="6" fill="#cbd5e1"/>` +
+      `<rect x="12" y="8" width="3" height="1" fill="${c.trim}"/>` + legs;
+  }
+  function renderAvatarCustom() {
+    const cls = getStr("lrpg_avatar_class", "warrior");
+    const col = getStr("lrpg_avatar_color", "blue");
+    const markup = buildAvatarSVG(cls, col);
+    const hero = document.getElementById("heroAvatarSvg");
+    const prev = document.getElementById("avatarPreviewSvg");
+    if (hero) hero.innerHTML = markup;
+    if (prev) prev.innerHTML = markup;
+    const cRow = document.getElementById("avClassRow");
+    if (cRow) {
+      cRow.innerHTML = AVATAR_CLASSES.map(x =>
+        `<button type="button" class="btn-px ${x.id === cls ? "btn-gold" : ""}" style="min-height:32px;padding:3px 9px;font-size:11px;" data-avcls="${x.id}">${x.name}</button>`
+      ).join("");
+      cRow.querySelectorAll("[data-avcls]").forEach(b => b.addEventListener("click", () => {
+        localStorage.setItem("lrpg_avatar_class", b.dataset.avcls);
+        renderAvatarCustom();
+      }));
+    }
+    const colRow = document.getElementById("avColorRow");
+    if (colRow) {
+      colRow.innerHTML = AVATAR_COLORS.map(x =>
+        `<button type="button" class="btn-px ${x.id === col ? "btn-gold" : ""}" style="min-height:32px;padding:3px 8px;font-size:11px;" data-avcol="${x.id}"><span style="display:inline-block;width:9px;height:9px;background:${x.hair};border:1px solid #fff;vertical-align:middle;margin-right:4px;"></span>${x.name}</button>`
+      ).join("");
+      colRow.querySelectorAll("[data-avcol]").forEach(b => b.addEventListener("click", () => {
+        localStorage.setItem("lrpg_avatar_color", b.dataset.avcol);
+        renderAvatarCustom();
+      }));
+    }
+  }
+
+  const btnPatch = document.getElementById("btnPatchNote");
+  const patchModal = document.getElementById("patchModal");
+  const btnClosePatch = document.getElementById("btnClosePatch");
+  if (btnPatch && patchModal) {
+    btnPatch.addEventListener("click", () => patchModal.classList.add("open"));
+    if (btnClosePatch) btnClosePatch.addEventListener("click", () => patchModal.classList.remove("open"));
+    patchModal.addEventListener("click", (e) => { if (e.target === patchModal) patchModal.classList.remove("open"); });
+  }
+
   function renderAll() {
     renderSettingsInline();
+    renderAvatarCustom();
     renderSeason();
+    renderStreakHeatmap();
     renderHero();
     renderCondition();
     renderStatBreakdown();
@@ -2723,105 +3351,264 @@
     renderTitles();
     renderLogs();
   }
-  function openOnboardModal(isEdit) {
-    document.getElementById("obName").value = getStr("lrpg_player_name", isEdit ? getPlayerName() : "");
-    document.getElementById("obStartDate").value = getStr("lrpg_season_start", "2027-01-01");
-    let pickSkin = getStr("lrpg_skin", "pixel");
-    let pickTheme = getStr("lrpg_theme", "black");
+  const MAIN_STAT_POOL = [
+    { key: "INT", name: "📚 지식 (INT)", desc: "학습·직무·언어", subs: ["직무능력", "사고력", "언어력", "교양", "독서"] },
+    { key: "PHY", name: "💪 신체 (PHY)", desc: "운동·체력·건강", subs: ["근력", "지구력", "전투력", "건강관리", "유연성"] },
+    { key: "SPI", name: "🙏 신앙 (SPI)", desc: "말씀·기도·절제", subs: ["신앙지식", "묵상력", "절제력", "회복력", "신앙독서"] },
+    { key: "MND", name: "🧠 멘탈 (MND)", desc: "마음·명상·회복", subs: ["감정조절", "집중력", "회복탄력성", "명상습관", "독서"] },
+    { key: "ECO", name: "💰 경제 (ECO)", desc: "커리어·투자·자산", subs: ["수익력", "투자력", "자산관리", "절약습관", "독서"] },
+    { key: "CHA", name: "✨ 매력 (CHA)", desc: "외모·화술·관계", subs: ["외적관리", "스타일", "화술", "사회성", "독서"] },
+    { key: "CRT", name: "🎨 창작 (CRT)", desc: "취미·글·콘텐츠", subs: ["글쓰기", "디자인·영상", "아이디어", "완성력", "독서"] },
+    { key: "LIF", name: "🏠 생활 (LIF)", desc: "루틴·정돈·수면", subs: ["기상·수면", "공간정돈", "시간관리", "식단습관"] }
+  ];
 
-    const drawPickers = () => {
-      document.getElementById("obSkinRow").innerHTML = SKINS.map(s => `
-        <button type="button" class="btn-px ${s.id === pickSkin ? "btn-gold" : ""}" style="font-size:11px;min-height:38px;padding:4px 6px;" data-obskin="${s.id}">${s.name.split(" (")[0]}</button>
-      `).join("");
-      document.getElementById("obThemeRow").innerHTML = THEMES.map(t => `
-        <button type="button" class="btn-px ${t.id === pickTheme ? "btn-gold" : ""}" style="font-size:11px;min-height:34px;padding:4px 8px;" data-obtheme="${t.id}">
-          <span style="display:inline-block;width:10px;height:10px;background:${t.color};border:1px solid #fff;margin-right:4px;vertical-align:middle;"></span>${t.name.split(" ")[0]}
-        </button>
-      `).join("");
-      document.querySelectorAll("[data-obskin]").forEach(b => b.addEventListener("click", () => {
-        pickSkin = b.dataset.obskin; applySkin(pickSkin); drawPickers();
-      }));
-      document.querySelectorAll("[data-obtheme]").forEach(b => b.addEventListener("click", () => {
-        pickTheme = b.dataset.obtheme; applyTheme(pickTheme); drawPickers();
+  const OB_QUEST_BANK = {
+    INT: [
+      { id: "oq_int_job", title: "직무·공고 3건 분석", desc: "공고 3건 스크랩 + 지원 1건 또는 자소서 3줄", sub: "직무능력" },
+      { id: "oq_int_term", title: "전공·직무 용어 5개 정리", desc: "핵심 용어 5개 뜻·예문 메모", sub: "사고력" },
+      { id: "oq_int_lang", title: "외국어 15분 말하기·듣기", desc: "섀도잉 또는 영문 표현 3개 암기", sub: "언어력" },
+      { id: "oq_int_read", title: "지식·교양 독서 20분", desc: "책 20분 읽고 핵심 1줄 기록", sub: "독서" }
+    ],
+    PHY: [
+      { id: "oq_phy_gym", title: "근력 운동 1회 완료", desc: "종목별 3세트 이상 수행·기록", sub: "근력" },
+      { id: "oq_phy_cardio", title: "유산소·러닝 30분", desc: "걷기·조깅·싸이클 30분 연속", sub: "지구력" },
+      { id: "oq_phy_stretch", title: "스트레칭·체형 교정 10분", desc: "어깨·허리·하체 10분 풀기", sub: "유연성" },
+      { id: "oq_phy_box", title: "복싱·전신 훈련 1타임", desc: "줄넘기·샌드백 3라운드 완료", sub: "전투력" }
+    ],
+    SPI: [
+      { id: "oq_spi_bible", title: "성경 4장 일독", desc: "4장 완독 후 적용점 한 줄 체크", sub: "신앙지식" },
+      { id: "oq_spi_pray", title: "집중 기도 10분", desc: "타이머 10분 맞추고 기도 1회", sub: "묵상력" },
+      { id: "oq_spi_read", title: "신앙 서적 독서 15분", desc: "15분 읽고 와닿은 문장 1개 메모", sub: "신앙독서" },
+      { id: "oq_spi_ctrl", title: "유혹 절제·루틴 점검", desc: "숏폼·야식 등 오늘 목표 1개 지키기", sub: "절제력" }
+    ],
+    MND: [
+      { id: "oq_mnd_med", title: "명상·호흡 5분", desc: "눈 감고 천천히 호흡 5분 완료", sub: "명상습관" },
+      { id: "oq_mnd_diary", title: "감정·감사 일기 3줄", desc: "오늘 감정과 감사한 일 3줄 쓰기", sub: "감정조절" },
+      { id: "oq_mnd_read", title: "심리·마음 독서 15분", desc: "책 15분 읽고 한 줄 인사이트", sub: "독서" },
+      { id: "oq_mnd_focus", title: "폰 끄고 30분 몰입", desc: "알림 끄고 한 가지 일 30분 집중", sub: "집중력" }
+    ],
+    ECO: [
+      { id: "oq_eco_ledger", title: "가계부 전 건 기록", desc: "지출 전 건 기록(없으면 무지출 표시)", sub: "자산관리" },
+      { id: "oq_eco_inv", title: "관심·보유 종목 1건 분석", desc: "이유·리스크·목표 3줄 메모", sub: "투자력" },
+      { id: "oq_eco_read", title: "경제·투자 독서 15분", desc: "경제 기사·책 15분 읽고 요약 1줄", sub: "독서" },
+      { id: "oq_eco_save", title: "불필요 지출 0건 체크", desc: "충동소비 방어 성공 여부 기록", sub: "절약습관" }
+    ],
+    CHA: [
+      { id: "oq_cha_groom", title: "피부·헤어 루틴", desc: "세안→보습 + 머리 감기·드라이", sub: "외적관리" },
+      { id: "oq_cha_speech", title: "1분 화술·스피치 연습", desc: "주제 1개 골라 1분 말하기 녹음", sub: "화술" },
+      { id: "oq_cha_read", title: "화술·인간관계 독서 15분", desc: "대화법·심리 책 15분 읽기", sub: "독서" },
+      { id: "oq_cha_msg", title: "지인에게 먼저 안부 연락", desc: "1명에게 안부·감사 메시지 1통", sub: "사회성" }
+    ],
+    CRT: [
+      { id: "oq_crt_write", title: "글쓰기·기록 15분", desc: "블로그·아이디어·초안 5줄 작성", sub: "글쓰기" },
+      { id: "oq_crt_read", title: "창작·기획 독서 15분", desc: "레퍼런스·책 15분 읽고 아이디어 1개", sub: "독서" },
+      { id: "oq_crt_make", title: "콘텐츠·작업 30분 진행", desc: "만들고 있는 결과물 한 조각 완성", sub: "완성력" }
+    ],
+    LIF: [
+      { id: "oq_lif_sleep", title: "취침·기상 시각 기록", desc: "어젯밤 취침·오늘 기상 체크", sub: "기상·수면" },
+      { id: "oq_lif_clean", title: "책상·방 10분 정돈", desc: "물건 제자리·쓰레기 비우기", sub: "공간정돈" },
+      { id: "oq_lif_diet", title: "식단 3끼 한 줄 기록", desc: "아침·점심·저녁 먹은 메뉴 적기", sub: "식단습관" },
+      { id: "oq_lif_plan", title: "내일 할 일 TOP 3 작성", desc: "중요도순 핵심 3개 미리 적기", sub: "시간관리" }
+    ]
+  };
+
+  let obIsPreview = false;
+  let obStep = 1;
+  let obSelectedStats = ["INT", "PHY", "SPI", "ECO", "CHA"];
+  let obSelectedSubs = {};
+  let obSelectedQuests = [];
+  const obMeta = {
+    1: { banner: "★ STEP 1 / 4 ★", title: "기본 정보", desc: "이름, 나이, 현재 직업을 입력해 주세요." },
+    2: { banner: "★ STEP 2 / 4 ★", title: "주 스탯 고르기", desc: "키우고 싶은 핵심 능력 3~6개를 골라 주세요!" },
+    3: { banner: "★ STEP 3 / 4 ★", title: "세부 스탯 고르기", desc: "고른 주 스탯별로 추적할 세부 항목을 체크하세요." },
+    4: { banner: "★ STEP 4 / 4 ★", title: "추천 퀘스트 선택", desc: "선택하신 스탯 맞춤 퀘스트 3~6개를 골라 시작하세요!" }
+  };
+  function syncObStep() {
+    document.getElementById("obBanner").textContent = obMeta[obStep].banner;
+    document.getElementById("obTitle").textContent = obMeta[obStep].title;
+    document.getElementById("obDesc").textContent = obMeta[obStep].desc;
+    document.getElementById("obStep1").style.display = obStep === 1 ? "block" : "none";
+    document.getElementById("obStep2").style.display = obStep === 2 ? "block" : "none";
+    document.getElementById("obStep3").style.display = obStep === 3 ? "block" : "none";
+    document.getElementById("obStep4").style.display = obStep === 4 ? "block" : "none";
+    document.getElementById("obPrevBtn").style.display = obStep > 1 ? "inline-flex" : "none";
+    document.getElementById("obStartBtn").textContent = obStep < 4
+      ? "다음"
+      : (obIsPreview ? "미리보기 닫기 (미저장)" : "▶ 모험 시작하기");
+  }
+  function openOnboardModal(isEdit, isPreview) {
+    obIsPreview = Boolean(isPreview);
+    obStep = 1;
+    obSelectedStats = getJSON("lrpg_main_stats", ["INT", "PHY", "SPI", "ECO", "CHA"]);
+    obSelectedSubs = getJSON("lrpg_sub_stats", {});
+    obSelectedQuests = getJSON("lrpg_chosen_quests", []);
+    MAIN_STAT_POOL.forEach(st => {
+      if (!Array.isArray(obSelectedSubs[st.key]) || obSelectedSubs[st.key].length === 0) {
+        obSelectedSubs[st.key] = st.subs.slice(0, 3);
+      }
+    });
+    document.getElementById("obName").value = obIsPreview ? "" : getStr("lrpg_player_name", isEdit ? getPlayerName() : "");
+    document.getElementById("obAge").value = obIsPreview ? "" : getStr("lrpg_player_age", "25");
+    document.getElementById("obJob").value = obIsPreview ? "취준생" : getStr("lrpg_player_job", "취준생");
+
+    const drawStep2 = () => {
+      const sc = document.getElementById("obStatCount");
+      if (sc) sc.textContent = `${obSelectedStats.length}/6`;
+      document.getElementById("obStatRow").innerHTML = MAIN_STAT_POOL.map(st => {
+        const on = obSelectedStats.includes(st.key);
+        return `<button type="button" class="btn-px ${on ? "btn-gold" : ""}" style="display:block;text-align:left;min-height:50px;padding:6px 8px;line-height:1.25;" data-obstat="${st.key}">
+          <div style="font-size:12px;font-weight:700;">${st.name}</div>
+          <div style="font-size:10px;opacity:0.8;">${st.desc}</div>
+        </button>`;
+      }).join("");
+      document.querySelectorAll("[data-obstat]").forEach(b => b.addEventListener("click", () => {
+        const k = b.dataset.obstat;
+        if (obSelectedStats.includes(k)) {
+          if (obSelectedStats.length <= 3) { showToast("최소 3개는 선택해야 해요!"); return; }
+          obSelectedStats = obSelectedStats.filter(x => x !== k);
+        } else {
+          if (obSelectedStats.length >= 6) { showToast("최대 6개까지 선택할 수 있어요!"); return; }
+          obSelectedStats = [...obSelectedStats, k];
+        }
+        drawStep2();
       }));
     };
-    drawPickers();
+
+    const drawStep3 = () => {
+      const chosen = MAIN_STAT_POOL.filter(st => obSelectedStats.includes(st.key));
+      document.getElementById("obSubStatArea").innerHTML = chosen.map(st => {
+        const picked = obSelectedSubs[st.key] || [];
+        return `<div style="padding:8px;background:var(--win-dark);border:1px solid var(--border-dim);">
+          <div style="font-size:12px;font-weight:700;color:var(--gold);margin-bottom:6px;">${st.name}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${st.subs.map(sub => {
+              const on = picked.includes(sub);
+              return `<button type="button" class="btn-px ${on ? "btn-gold" : ""}" style="min-height:34px;padding:4px 9px;font-size:11px;" data-obsub="${st.key}:${sub}">${sub}</button>`;
+            }).join("")}
+          </div>
+        </div>`;
+      }).join("");
+      document.querySelectorAll("[data-obsub]").forEach(b => b.addEventListener("click", () => {
+        const [sk, sub] = b.dataset.obsub.split(":");
+        const cur = obSelectedSubs[sk] || [];
+        if (cur.includes(sub)) {
+          if (cur.length <= 1) { showToast("세부 항목은 최소 1개 필요해요!"); return; }
+          obSelectedSubs[sk] = cur.filter(x => x !== sub);
+        } else {
+          obSelectedSubs[sk] = [...cur, sub];
+        }
+        drawStep3();
+      }));
+    };
+
+    const drawStep4 = () => {
+      const recs = [];
+      obSelectedStats.forEach(sk => {
+        const list = OB_QUEST_BANK[sk] || [];
+        const pickedSubs = obSelectedSubs[sk] || [];
+        list.forEach(q => {
+          const matchSub = pickedSubs.includes(q.sub);
+          if (matchSub) recs.push({ ...q, sk, matched: true });
+        });
+      });
+      if (recs.length === 0) {
+        obSelectedStats.forEach(sk => (OB_QUEST_BANK[sk] || []).slice(0, 1).forEach(q => recs.push({ ...q, sk })));
+      }
+      const validIds = new Set(recs.map(r => r.id));
+      obSelectedQuests = obSelectedQuests.filter(id => validIds.has(id));
+      if (obSelectedQuests.length === 0) {
+        obSelectedQuests = recs.slice(0, Math.min(4, recs.length)).map(r => r.id);
+      }
+      const qc = document.getElementById("obQuestCount");
+      if (qc) qc.textContent = `${obSelectedQuests.length}/6`;
+      document.getElementById("obQuestArea").innerHTML = recs.map(q => {
+        const on = obSelectedQuests.includes(q.id);
+        return `<button type="button" class="btn-px ${on ? "btn-gold" : ""}" style="display:block;text-align:left;padding:8px 10px;line-height:1.3;" data-obq="${q.id}">
+          <div style="font-size:12px;font-weight:700;">${on ? "✔ " : ""}[${q.sk} · ${q.sub}] ${q.title}</div>
+          <div style="font-size:10px;opacity:0.82;">${q.desc}</div>
+        </button>`;
+      }).join("");
+      document.querySelectorAll("[data-obq]").forEach(b => b.addEventListener("click", () => {
+        const id = b.dataset.obq;
+        if (obSelectedQuests.includes(id)) {
+          if (obSelectedQuests.length <= 1) { showToast("최소 1개는 선택해 주세요!"); return; }
+          obSelectedQuests = obSelectedQuests.filter(x => x !== id);
+        } else {
+          if (obSelectedQuests.length >= 6) { showToast("최대 6개까지 고를 수 있어요!"); return; }
+          obSelectedQuests = [...obSelectedQuests, id];
+        }
+        drawStep4();
+      }));
+    };
+
+    drawStep2();
+    drawStep3();
+    drawStep4();
+    syncObStep();
+    window._obDrawStep3 = drawStep3;
+    window._obDrawStep4 = drawStep4;
     document.getElementById("onboardModal").classList.add("open");
+  }
+  const obPrevBtn = document.getElementById("obPrevBtn");
+  if (obPrevBtn) {
+    obPrevBtn.addEventListener("click", () => {
+      if (obStep > 1) { obStep--; syncObStep(); }
+    });
   }
   const obStartBtn = document.getElementById("obStartBtn");
   if (obStartBtn) {
     obStartBtn.addEventListener("click", () => {
+      if (obStep < 4) {
+        obStep++;
+        if (obStep === 3 && window._obDrawStep3) window._obDrawStep3();
+        if (obStep === 4 && window._obDrawStep4) window._obDrawStep4();
+        syncObStep();
+        return;
+      }
+      if (obIsPreview) {
+        document.getElementById("onboardModal").classList.remove("open");
+        obIsPreview = false;
+        showToast("온보딩 미리보기를 닫았어요.");
+        return;
+      }
       const nm = document.getElementById("obName").value.trim() || "모험가";
-      const sd = document.getElementById("obStartDate").value || "2027-01-01";
+      const age = document.getElementById("obAge").value.trim() || "";
+      const job = document.getElementById("obJob").value || "기타";
       localStorage.setItem("lrpg_player_name", nm);
-      localStorage.setItem("lrpg_season_start", sd);
+      localStorage.setItem("lrpg_player_age", age);
+      localStorage.setItem("lrpg_player_job", job);
+      localStorage.setItem("lrpg_main_stats", JSON.stringify(obSelectedStats));
+      localStorage.setItem("lrpg_sub_stats", JSON.stringify(obSelectedSubs));
+      localStorage.setItem("lrpg_chosen_quests", JSON.stringify(obSelectedQuests));
       localStorage.setItem("lrpg_onboarded", "1");
       document.getElementById("onboardModal").classList.remove("open");
       renderAll();
-      showToast(`환영합니다, ${nm}님!`);
+      showToast(`환영합니다, ${nm}님! (퀘스트 ${obSelectedQuests.length}개 설정)`);
     });
   }
   const editProfBtn = document.getElementById("btnEditProfile");
-  if (editProfBtn) editProfBtn.addEventListener("click", () => openOnboardModal(true));
-
-  
-  const qq = document.getElementById("btnQuickQuest");
-  if (qq) {
-    qq.addEventListener("click", () => {
-      const btn = document.querySelector("[data-tab=quests]");
-      if (btn) btn.click();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-  }
-  const expBtn = document.getElementById("btnExportSave");
-  if (expBtn) {
-    expBtn.addEventListener("click", () => {
-      const data = {};
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith("lrpg_")) data[k] = localStorage.getItem(k);
-      }
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "life-rpg-save-" + TODAY + ".json";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast("세이브 파일 저장 완료!");
-    });
-  }
-  const impInput = document.getElementById("fileImportSave");
-  if (impInput) {
-    impInput.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const obj = JSON.parse(String(reader.result));
-          Object.keys(obj).forEach(k => {
-            if (k.startsWith("lrpg_")) localStorage.setItem(k, String(obj[k]));
-          });
-          renderAll();
-          showToast("세이브 복구 완료!");
-        } catch (err) {
-          showToast("올바른 JSON 파일이 아닙니다.");
-        }
-      };
-      reader.readAsText(file);
-    });
-  }
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+  if (editProfBtn) editProfBtn.addEventListener("click", () => openOnboardModal(true, false));
+  const ssFold = document.getElementById("subStatFold");
+  const ssSum = document.getElementById("subStatFoldSummary");
+  if (ssFold && ssSum) {
+    ssFold.addEventListener("toggle", () => {
+      ssSum.innerHTML = ssFold.open
+        ? `<span>▾ 세부 능력치 접기 (19종)</span><span style="font-size:10px;color:var(--text-muted);font-weight:400;">탭해서 접기</span>`
+        : `<span>▸ 세부 능력치 보기 (19종)</span><span style="font-size:10px;color:var(--text-muted);font-weight:400;">탭해서 펼치기</span>`;
     });
   }
 
   renderAll();
   const hasExisting = getStr("lrpg_onboarded", "") === "1" || getStr("lrpg_skin", "") !== "" || getStr("lrpg_theme", "") !== "" || getTotalExp() > 0;
-  if (!hasExisting) openOnboardModal(false);
+  if (!hasExisting) openOnboardModal(false, false);
 })();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
 </script>
 </body>
 </html>
