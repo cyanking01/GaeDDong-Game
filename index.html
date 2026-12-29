@@ -1981,8 +1981,9 @@
 
 <!-- First-time Onboarding Modal (3-step streamlined) -->
 <div class="modal-backdrop" id="onboardModal">
-  <div class="modal">
-    <div class="unlock-banner px-en" id="obBanner">★ STEP 1 / 3 ★</div>
+  <div class="modal" style="position:relative;">
+    <button type="button" class="btn-px" id="obCancelBtn" style="display:none;position:absolute;top:12px;right:12px;min-height:28px;padding:2px 8px;font-size:10px;z-index:2;">취소</button>
+    <div class="unlock-banner px-en" id="obBanner">★ STEP 1 / 4 ★</div>
     <h3 id="obTitle">기본 정보</h3>
     <p id="obDesc">이름, 나이, 현재 직업을 입력해 주세요.</p>
 
@@ -3506,6 +3507,7 @@
   };
 
   let obIsPreview = false;
+  let obIsEdit = false;
   let obStep = 1;
   let obSelectedStats = ["INT", "PHY", "SPI", "ECO", "CHA"];
   let obSelectedSubs = {};
@@ -3530,7 +3532,10 @@
       : (obIsPreview ? "미리보기 닫기 (미저장)" : "▶ 모험 시작하기");
   }
   function openOnboardModal(isEdit, isPreview) {
+    obIsEdit = Boolean(isEdit);
     obIsPreview = Boolean(isPreview);
+    const cb = document.getElementById("obCancelBtn");
+    if (cb) cb.style.display = (obIsEdit || obIsPreview) ? "inline-flex" : "none";
     obStep = 1;
     obSelectedStats = getJSON("lrpg_main_stats", ["INT", "PHY", "SPI", "ECO", "CHA"]);
     obSelectedSubs = getJSON("lrpg_sub_stats", {});
@@ -3653,6 +3658,24 @@
     window._obDrawStep3 = drawStep3;
     window._obDrawStep4 = drawStep4;
     document.getElementById("onboardModal").classList.add("open");
+  }
+  const obCancelBtn = document.getElementById("obCancelBtn");
+  if (obCancelBtn) {
+    obCancelBtn.addEventListener("click", () => {
+      document.getElementById("onboardModal").classList.remove("open");
+      obIsPreview = false;
+      obIsEdit = false;
+    });
+  }
+  const obModalEl = document.getElementById("onboardModal");
+  if (obModalEl) {
+    obModalEl.addEventListener("click", (e) => {
+      if (e.target === obModalEl && (obIsEdit || obIsPreview)) {
+        obModalEl.classList.remove("open");
+        obIsPreview = false;
+        obIsEdit = false;
+      }
+    });
   }
   const obPrevBtn = document.getElementById("obPrevBtn");
   if (obPrevBtn) {
