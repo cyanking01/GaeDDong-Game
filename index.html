@@ -1271,6 +1271,60 @@
   }
   .hub-patch-btn:active { transform: translate(1px, 1px); box-shadow: none; }
 
+  /* Retro Boot Splash Loader */
+  #bootSplash {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #050507;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 24px;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+    cursor: pointer;
+  }
+  #bootSplash.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .boot-title {
+    font-family: "Press Start 2P", "Galmuri11", monospace;
+    font-size: 26px;
+    color: var(--gold);
+    letter-spacing: 0.08em;
+    text-shadow: 0 0 18px rgba(255, 216, 77, 0.55), 3px 3px 0 #78350f;
+  }
+  .boot-sub {
+    font-family: "Press Start 2P", "Galmuri11", monospace;
+    font-size: 10px;
+    color: rgba(242, 242, 245, 0.78);
+    letter-spacing: 0.14em;
+  }
+  .boot-bar-wrap {
+    width: min(260px, 74vw);
+    height: 16px;
+    border: 2px solid #f2f2f5;
+    padding: 2px;
+    background: #0d0e14;
+    box-shadow: 3px 3px 0 0 rgba(255, 216, 77, 0.35);
+  }
+  .boot-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ffd84d 0%, #fbbf24 55%, #4ade80 100%);
+    transition: width 0.08s linear;
+  }
+  .boot-msg {
+    font-family: "Galmuri11", monospace;
+    font-size: 11px;
+    color: var(--gold);
+    min-height: 16px;
+  }
+
   /* Toast */
   .toast {
     position: fixed;
@@ -1510,6 +1564,13 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
 </head>
 <body>
+<!-- Retro Boot Splash Loader -->
+<div id="bootSplash" aria-label="LIFE RPG 로딩 화면">
+  <div class="boot-title">LIFE RPG</div>
+  <div class="boot-sub">SEASON 01</div>
+  <div class="boot-bar-wrap"><div class="boot-bar-fill" id="bootBarFill"></div></div>
+  <div class="boot-msg" id="bootMsg">LOADING WORLD...</div>
+</div>
 <!-- Inline Pixel SVG Icon Sprite -->
 <svg style="display:none;" aria-hidden="true">
   <symbol id="px-status" viewBox="0 0 12 12">
@@ -3340,6 +3401,35 @@
     btnPatch.addEventListener("click", () => patchModal.classList.add("open"));
     if (btnClosePatch) btnClosePatch.addEventListener("click", () => patchModal.classList.remove("open"));
     patchModal.addEventListener("click", (e) => { if (e.target === patchModal) patchModal.classList.remove("open"); });
+  }
+
+  // Boot splash animation (1.15s, tap anywhere to skip)
+  const bootEl = document.getElementById("bootSplash");
+  const bootFill = document.getElementById("bootBarFill");
+  const bootMsg = document.getElementById("bootMsg");
+  if (bootEl && bootFill && bootMsg) {
+    let pct = 0;
+    let done = false;
+    const closeBoot = () => {
+      if (done) return;
+      done = true;
+      bootFill.style.width = "100%";
+      bootMsg.textContent = "READY!";
+      setTimeout(() => bootEl.classList.add("hide"), 140);
+    };
+    bootEl.addEventListener("click", closeBoot);
+    const timer = setInterval(() => {
+      if (done) { clearInterval(timer); return; }
+      pct = Math.min(100, pct + Math.floor(Math.random() * 14) + 8);
+      bootFill.style.width = pct + "%";
+      if (pct >= 72) bootMsg.textContent = "SYNCING STATS...";
+      else if (pct >= 36) bootMsg.textContent = "LOADING QUESTS...";
+      if (pct >= 100) {
+        clearInterval(timer);
+        closeBoot();
+      }
+    }, 95);
+    setTimeout(() => { clearInterval(timer); closeBoot(); }, 1600);
   }
 
   function renderAll() {
