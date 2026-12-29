@@ -1271,8 +1271,9 @@
   }
   .hub-patch-btn:active { transform: translate(1px, 1px); box-shadow: none; }
 
-  /* Retro Boot Splash Loader */
+  /* Retro Boot Splash Loader (disabled during dev; re-enable at official launch) */
   #bootSplash {
+    display: none !important;
     position: fixed;
     inset: 0;
     z-index: 9999;
@@ -1735,16 +1736,8 @@
 
     <div class="win">
       <div class="sec-head">
-        <h2 class="sec-title">▣ 고정 일일 퀘스트</h2>
-        <span class="sec-sub" id="dailyProgressLabel">0 / 5</span>
-      </div>
-      <div id="fixedQuestList"></div>
-    </div>
-
-    <div class="win">
-      <div class="sec-head">
-        <h2 class="sec-title">▣ 스킬 성장 퀘스트</h2>
-        <span class="sec-sub">스킬 눌러서 펼치기</span>
+        <h2 class="sec-title">▣ 일일 퀘스트 (스킬 성장)</h2>
+        <span class="sec-sub" id="dailyProgressLabel">0 / 0</span>
       </div>
       <div id="skillQuestAccordion"></div>
       <details class="reserve-fold" style="margin-top:10px;">
@@ -1981,8 +1974,10 @@
 
 <!-- First-time Onboarding Modal (3-step streamlined) -->
 <div class="modal-backdrop" id="onboardModal">
-  <div class="modal" style="position:relative;">
-    <button type="button" class="btn-px" id="obCancelBtn" style="display:none;position:absolute;top:12px;right:12px;min-height:28px;padding:2px 8px;font-size:10px;z-index:2;">취소</button>
+  <div class="modal">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:6px;">
+      <button type="button" class="btn-px" id="obCancelBtn" style="display:none;min-height:28px;padding:2px 9px;font-size:10px;">취소</button>
+    </div>
     <div class="unlock-banner px-en" id="obBanner">★ STEP 1 / 4 ★</div>
     <h3 id="obTitle">기본 정보</h3>
     <p id="obDesc">이름, 나이, 현재 직업을 입력해 주세요.</p>
@@ -2019,7 +2014,7 @@
     </div>
 
     <div id="obStep4" style="display:none;">
-      <div class="field-label">맞춤 추천 퀘스트 선택 (3~6개) <span id="obQuestCount" style="color:var(--gold);">0/6</span></div>
+      <div class="field-label">주 스탯별 추천 퀘스트 (각 최대 2개) <span id="obQuestCount" style="color:var(--gold);">0개</span></div>
       <div id="obQuestArea" style="display:flex;flex-direction:column;gap:6px;"></div>
     </div>
 
@@ -2549,20 +2544,83 @@
           </div>
         </div>`;
     };
-    const curFixed = getActiveFixedQuests();
-    document.getElementById("fixedQuestList").innerHTML = curFixed.map(makeFixedCard).join("");
-    document.getElementById("dailyProgressLabel").textContent = `${fixedDone} / ${curFixed.length}`;
-
-    // Accordion Skill Growth Quests (with live slot swap!)
+    // Group chosen onboarding quests by main stat so they appear INSIDE each stat accordion!
+    const chosenIds = getJSON("lrpg_chosen_quests", []);
+    const chosenByStat = {};
     const activeSkills = getEquippedSkills();
-    const allBaseQ = getAllQuestPool();
-    const allQ = allBaseQ.map(getEffectiveQuest);
     const slotOrder = ["INT", "PHY", "SPI", "ECO", "CHA", "FLEX"];
+    const slotSkillMap = {};
+    activeSkills.forEach((sk, idx) => { slotSkillMap[slotOrder[idx] || sk.slot] = sk; });
+    if (getStr("lrpg_onboarded", "") === "1" && Array.isArray(chosenIds) && chosenIds.length > 0) {
+      Object.keys(OB_QUEST_BANK).forEach(skKey => {
+        const ownerSkill = slotSkillMap[skKey];
+        if (!ownerSkill || !INITIAL_SKILLS.some(def => def.id === ownerSkill.id)) return;
+        const crits = (ownerSkill.criteria && ownerSkill.criteria.length > 0)
+          ? ownerSkill.criteria
+          : [{ key: "c1" }];
+        let pickedIdx = 0;
+        (OB_QUEST_BANK[skKey] || []).forEach(q => {
+          if (chosenIds.includes(q.id)) {
+            if (!chosenByStat[skKey]) chosenByStat[skKey] = [];
+            const targetCrit = crits[pickedIdx % crits.length];
+            pickedIdx++;
+            chosenByStat[skKey].push({
+              id: q.id,
+              title: q.title,
+              rank: "E",
+              est: "15분",
+              desc: `${q.desc} (${q.sub})`,
+              linkSkill: ownerSkill ? ownerSkill.id : "",
+              linkCrit: targetCrit.key,
+              critDelta: 1
+            });
+          }
+        });
+      });
+    }
+
+    const dp = document.getElementById("dailyProgressLabel");
+    if (dp) {
+      const totalPick = Object.values(chosenByStat).reduce((a, arr) => a + arr.length, 0);
+      dp.textContent = totalPick > 0 ? `선택 ${totalPick}개 · 스탯별 통합` : "스탯 눌러서 펼치기";
+    }
+
+    // Accordion Skill Growth Quests (with live slot swap + chosen onboarding quests nested per stat!)
+    const allBaseQ = getAllQuestPool();
+    const enrichedChosen = Object.values(chosenByStat).flat();
+    const allQ = allBaseQ.map(q => {
+      const ov = enrichedChosen.find(c => c.id === q.id);
+      return getEffectiveQuest(ov || q);
+    });
+    // Ensure every equipped evolved/unlocked skill gets 1 quest per mastery criterion in allQ!
+    activeSkills.forEach(sk => {
+      const existing = allQ.filter(q => q.linkSkill === sk.id);
+      const isInitial = INITIAL_SKILLS.some(def => def.id === sk.id);
+      if (!isInitial && existing.length === 0) {
+        const crits = (sk.criteria && sk.criteria.length > 0) ? sk.criteria : [{ key: "c1", label: sk.name, target: 1, unit: "회" }];
+        crits.forEach((c, ci) => {
+          allQ.push(getEffectiveQuest({
+            id: `auto_${sk.id}_${c.key || ci}`,
+            title: `${sk.name} · ${c.label}`,
+            rank: sk.rank || "D",
+            est: "20분",
+            desc: `목표 달성: ${c.label} (${c.target}${c.unit || "회"})`,
+            linkSkill: sk.id,
+            linkCrit: c.key || "c1",
+            critDelta: 1
+          }));
+        });
+      }
+    });
     document.getElementById("skillQuestAccordion").innerHTML = activeSkills.map((sk, idx) => {
       const displaySlot = slotOrder[idx] || sk.slot;
       const st = getSkillState(sk);
       const isOpen = openSkillIds.has(sk.id);
-      const linkedQuests = allQ.filter(q => q.linkSkill === sk.id);
+      const skillLinked = allQ.filter(q => q.linkSkill === sk.id);
+      const isInitialSlotSkill = INITIAL_SKILLS.some(def => def.id === sk.id);
+      const pickedForThisStat = isInitialSlotSkill ? (chosenByStat[displaySlot] || []).map(getEffectiveQuest) : [];
+      const fallbackLinked = (pickedForThisStat.length === 0 && skillLinked.length === 0) ? allQ.filter(q => q.linkSkill === sk.id) : [];
+      const linkedQuests = pickedForThisStat.length > 0 ? pickedForThisStat : (skillLinked.length > 0 ? skillLinked : fallbackLinked);
       const doneCount = linkedQuests.filter(q => Boolean(getJSON(`lrpg_qdone:${TODAY}:${q.id}`, null))).length;
 
       const qBoxes = linkedQuests.map(q => {
@@ -2588,7 +2646,17 @@
           </div>`;
       }).join("");
 
-      const critHtml = sk.criteria.map(c => {
+      const condPairs = (isInitialSlotSkill && pickedForThisStat.length > 0)
+        ? sk.criteria.map((c, ci) => {
+            const matchedQ = pickedForThisStat[ci];
+            return { ...c, label: matchedQ ? matchedQ.title : c.label };
+          })
+        : sk.criteria;
+      const condSummaryText = (isInitialSlotSkill && pickedForThisStat.length > 0)
+        ? pickedForThisStat.map(q => q.title).join(" · ")
+        : sk.cond;
+
+      const critHtml = condPairs.map(c => {
         const cur = Math.min(c.target, Math.max(0, Number(st.crit[c.key]) || 0));
         const cpct = Math.round((cur / c.target) * 100);
         return `<div class="crit-row" style="display:block;">
@@ -2600,13 +2668,22 @@
         </div>`;
       }).join("");
 
+      const genericTitleMap = {
+        INT: "지식·직무 I", PHY: "체력·건강 I", SPI: "정신·신앙 I",
+        MND: "멘탈·회복 I", ECO: "경제·자산 I", CHA: "매력·표현 I",
+        CRT: "창작·표현 I", LIF: "생활·루틴 I", FLEX: "자유 루틴 I"
+      };
+      const displaySkillName = (isInitialSlotSkill && pickedForThisStat.length > 0 && genericTitleMap[displaySlot])
+        ? genericTitleMap[displaySlot]
+        : sk.name;
+
       return `
         <div class="sk-acc ${isOpen ? "open" : ""}" data-acc="${sk.id}">
           <button class="sk-acc-head" type="button" data-toggle="${sk.id}">
             <div class="skill-top">
               <div>
                 <span class="slot-tag" style="background:${displaySlot === "FLEX" ? "var(--flex)" : sk.color}">${displaySlot} · ${sk.rank}급</span>
-                <h3 class="skill-name">${sk.name}</h3>
+                <h3 class="skill-name">${displaySkillName}</h3>
                 <div class="shop-sub" style="margin-top:2px;">오늘 연동 퀘스트 ${linkedQuests.length}건${doneCount ? ` (${doneCount} 완료)` : ""}</div>
               </div>
               <div style="text-align:right;">
@@ -2621,7 +2698,7 @@
           <div class="sk-acc-body">
             ${qBoxes}
             <div style="margin-top:10px;">
-              <div class="shop-sub" style="margin-bottom:4px;color:var(--gold);">[마스터 조건 진행] ${sk.cond}</div>
+              <div class="shop-sub" style="margin-bottom:4px;color:var(--gold);">[마스터 조건 진행] ${condSummaryText}</div>
               ${critHtml}
             </div>
             <div class="skill-foot" style="margin-top:8px;">
@@ -3403,11 +3480,12 @@
     patchModal.addEventListener("click", (e) => { if (e.target === patchModal) patchModal.classList.remove("open"); });
   }
 
-  // Boot splash animation (1.15s, tap anywhere to skip)
+  // Boot splash disabled during dev (set ENABLE_BOOT_SPLASH = true at official launch)
+  const ENABLE_BOOT_SPLASH = false;
   const bootEl = document.getElementById("bootSplash");
   const bootFill = document.getElementById("bootBarFill");
   const bootMsg = document.getElementById("bootMsg");
-  if (bootEl && bootFill && bootMsg) {
+  if (ENABLE_BOOT_SPLASH && bootEl && bootFill && bootMsg) {
     let pct = 0;
     let done = false;
     const closeBoot = () => {
@@ -3516,7 +3594,7 @@
     1: { banner: "★ STEP 1 / 4 ★", title: "기본 정보", desc: "이름, 나이, 현재 직업을 입력해 주세요." },
     2: { banner: "★ STEP 2 / 4 ★", title: "주 스탯 고르기", desc: "키우고 싶은 핵심 능력 3~6개를 골라 주세요!" },
     3: { banner: "★ STEP 3 / 4 ★", title: "세부 스탯 고르기", desc: "고른 주 스탯별로 추적할 세부 항목을 체크하세요." },
-    4: { banner: "★ STEP 4 / 4 ★", title: "추천 퀘스트 선택", desc: "선택하신 스탯 맞춤 퀘스트 3~6개를 골라 시작하세요!" }
+    4: { banner: "★ STEP 4 / 4 ★", title: "추천 퀘스트 선택", desc: "주 스탯별로 최대 2개씩 골라 시작하세요!" }
   };
   function syncObStep() {
     document.getElementById("obBanner").textContent = obMeta[obStep].banner;
@@ -3620,18 +3698,19 @@
         byStat.forEach(g => { if (g.items[0] && auto.length < 4) auto.push(g.items[0].id); });
         obSelectedQuests = auto.length ? auto : allRecs.slice(0, 4).map(r => r.id);
       }
+      const maxTotal = obSelectedStats.length * 2;
       const qc = document.getElementById("obQuestCount");
-      if (qc) qc.textContent = `${obSelectedQuests.length}/6`;
+      if (qc) qc.textContent = `${obSelectedQuests.length}/${maxTotal}`;
       document.getElementById("obQuestArea").innerHTML = byStat.map(g => {
         const pickedCnt = g.items.filter(q => obSelectedQuests.includes(q.id)).length;
         return `<div style="padding:8px;background:var(--win-dark);border:1px solid var(--border-dim);display:flex;flex-direction:column;gap:6px;">
           <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--gold);padding-bottom:4px;border-bottom:1px dashed rgba(255,255,255,0.16);">
             <span>${g.meta.name}</span>
-            <span style="font-size:10px;color:${pickedCnt > 0 ? "var(--gold)" : "var(--text-muted)"};">${pickedCnt}/${g.items.length} 선택</span>
+            <span style="font-size:10px;color:${pickedCnt > 0 ? "var(--gold)" : "var(--text-muted)"};">${pickedCnt}/2 선택</span>
           </div>
           ${g.items.map(q => {
             const on = obSelectedQuests.includes(q.id);
-            return `<button type="button" class="btn-px ${on ? "btn-gold" : ""}" style="display:block;text-align:left;padding:7px 9px;line-height:1.3;" data-obq="${q.id}">
+            return `<button type="button" class="btn-px ${on ? "btn-gold" : ""}" style="display:block;text-align:left;padding:7px 9px;line-height:1.3;" data-obq="${q.id}" data-obqstat="${g.meta.key}">
               <div style="font-size:12px;font-weight:700;">${on ? "✔ " : ""}${q.title} <span style="font-size:10px;opacity:0.75;">(${q.sub})</span></div>
               <div style="font-size:10px;opacity:0.82;">${q.desc}</div>
             </button>`;
@@ -3640,11 +3719,14 @@
       }).join("");
       document.querySelectorAll("[data-obq]").forEach(b => b.addEventListener("click", () => {
         const id = b.dataset.obq;
+        const sk = b.dataset.obqstat;
         if (obSelectedQuests.includes(id)) {
           if (obSelectedQuests.length <= 1) { showToast("최소 1개는 선택해 주세요!"); return; }
           obSelectedQuests = obSelectedQuests.filter(x => x !== id);
         } else {
-          if (obSelectedQuests.length >= 6) { showToast("최대 6개까지 고를 수 있어요!"); return; }
+          const statGroup = byStat.find(g => g.meta.key === sk);
+          const statPicked = statGroup ? statGroup.items.filter(q => obSelectedQuests.includes(q.id)).length : 0;
+          if (statPicked >= 2) { showToast("이 주 스탯은 최대 2개까지 고를 수 있어요!"); return; }
           obSelectedQuests = [...obSelectedQuests, id];
         }
         drawStep4();
