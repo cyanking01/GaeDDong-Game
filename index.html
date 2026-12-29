@@ -1284,7 +1284,6 @@
     gap: 16px;
     padding: 24px;
     transition: opacity 0.35s ease, visibility 0.35s ease;
-    cursor: pointer;
   }
   #bootSplash.hide {
     opacity: 0;
@@ -3417,7 +3416,6 @@
       bootMsg.textContent = "READY!";
       setTimeout(() => bootEl.classList.add("hide"), 140);
     };
-    bootEl.addEventListener("click", closeBoot);
     const timer = setInterval(() => {
       if (done) { clearInterval(timer); return; }
       pct = Math.min(100, pct + Math.floor(Math.random() * 14) + 8);
