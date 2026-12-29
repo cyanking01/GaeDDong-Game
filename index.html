@@ -1,0 +1,2384 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>LIFE RPG</title>
+<meta name="theme-color" content="#050507" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="LIFE RPG" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" />
+<style>
+  /*
+   * 3가지 물성 후보:
+   * 1. 오래된 양피지 모험가 수첩 (크림 아이보리 + 잉크)
+   * 2. 클래식 16비트 콘솔 RPG 메뉴창 (딥 블루 윈도우 + 이중 화이트 픽셀 테두리 + 도트 폰트)
+   * 3. 딥 블랙·시안 네온 홀로그램 시스템 창
+   *
+   * 선택: 2번 — 클래식 16비트 레트로 픽셀 RPG 상태창.
+   * 시안님이 직접 선택한 방향. 드래곤퀘스트·파이널판타지·스타듀밸리처럼
+   * 둥근 모서리를 모두 없애고, 이중 픽셀 프레임·세그먼트 게이지·도트 캐릭터·
+   * 눌리는 손맛이 있는 버튼으로 진짜 RPG 게임 안에 들어온 느낌을 준다.
+   */
+
+  :root {
+    --bg: #050507;
+    --bg-grid: rgba(255, 255, 255, 0.045);
+    --win: #111216;
+    --win-dark: #0a0b0e;
+    --win-sub: #1c1e24;
+    --border: #f2f2f5;
+    --border-dim: #5d616b;
+    --border-shadow: #000000;
+    --text: #f5f5f7;
+    --text-muted: #b0b3bd;
+    --text-dim: #7c808c;
+    --gold: #ffd84d;
+    --gold-dark: #705000;
+    --int: #5ce1e6;
+    --phy: #ff6b6b;
+    --spi: #c084fc;
+    --eco: #4ade80;
+    --cha: #ff85c0;
+    --flex: #94a3b8;
+    --exp: #38bdf8;
+    --ok: #4ade80;
+    --ok-bg: #0f2618;
+    --warn: #fb923c;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+    background-size: 16px 16px;
+    color: var(--text);
+    font-family: "Galmuri11", "Pretendard", monospace;
+    font-size: 13px;
+    line-height: 1.5;
+    -webkit-font-smoothing: none;
+  }
+
+  .px-en {
+    font-family: "Press Start 2P", "Galmuri11", monospace;
+    letter-spacing: 0.02em;
+  }
+
+  .app {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 12px 12px calc(92px + env(safe-area-inset-bottom));
+  }
+
+  /* Retro Double-Border RPG Window */
+  .win {
+    background: var(--win);
+    border: 3px solid var(--border);
+    box-shadow:
+      inset 0 0 0 2px var(--border-shadow),
+      inset 0 0 0 4px var(--border-dim),
+      4px 4px 0 0 var(--border-shadow);
+    padding: 12px;
+    margin-bottom: 14px;
+    border-radius: 0;
+  }
+
+  .win-gold {
+    background: #17150e;
+    border-color: var(--gold);
+    box-shadow:
+      inset 0 0 0 2px var(--border-shadow),
+      inset 0 0 0 4px #b88a12,
+      4px 4px 0 0 var(--border-shadow);
+  }
+
+  /* Season bar */
+  .season-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+  .season-bar strong { color: var(--gold); }
+  .season-pill {
+    background: var(--gold);
+    color: #141820;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border: 2px solid #060914;
+    white-space: nowrap;
+  }
+
+  /* Hero status window */
+  .hero-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .sprite-frame {
+    width: 68px;
+    height: 68px;
+    flex-shrink: 0;
+    background: var(--win-dark);
+    border: 2px solid var(--border);
+    box-shadow: inset 0 0 0 2px var(--border-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hero-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .hero-name-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .lv-chip {
+    background: var(--gold);
+    color: #111622;
+    padding: 2px 7px;
+    font-size: 10px;
+    font-weight: 700;
+    border: 2px solid #060914;
+  }
+  .player-name {
+    margin: 0;
+    font-size: 18px;
+    color: #ffffff;
+    text-shadow: 2px 2px 0 #060914;
+  }
+  .hero-title {
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--gold);
+  }
+  .hero-meta-line {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .hero-money-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 2px dashed rgba(173, 192, 235, 0.35);
+  }
+  .hm-box {
+    background: var(--win-dark);
+    border: 2px solid var(--border-dim);
+    padding: 6px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .hm-k { font-size: 11px; color: var(--text-muted); }
+  .hm-v { font-size: 14px; font-weight: 700; color: var(--gold); }
+
+  /* Segmented EXP Bar */
+  .exp-wrap { margin-top: 12px; }
+  .exp-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    margin-bottom: 5px;
+    color: var(--text-muted);
+  }
+  .exp-row strong { color: var(--exp); }
+  .bar-track {
+    width: 100%;
+    height: 16px;
+    background: #090e20;
+    border: 2px solid var(--border);
+    padding: 2px;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    background-color: var(--exp);
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(255,255,255,0.22) 0px,
+      rgba(255,255,255,0.22) 6px,
+      rgba(0,0,0,0.25) 6px,
+      rgba(0,0,0,0.25) 8px
+    );
+    transition: width 0.25s steps(12, end);
+  }
+
+  /* ── Radial Command Ring Hub ── */
+  .hub-wrap {
+    margin-bottom: 14px;
+    padding: 12px 10px 14px;
+  }
+  .hub-stage {
+    position: relative;
+    width: 100%;
+    max-width: 360px;
+    height: 330px;
+    margin: 0 auto;
+  }
+  .hub-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .hub-core {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 162px;
+    height: 162px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 35%, #23252c 0%, #09090c 82%);
+    border: 3px solid var(--gold);
+    box-shadow:
+      0 0 0 3px #060914,
+      0 0 0 5px var(--border-dim),
+      0 0 22px rgba(255, 216, 77, 0.22);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 10px 12px;
+    z-index: 3;
+  }
+  .hub-core .sprite-frame {
+    width: 44px;
+    height: 44px;
+    border: 2px solid var(--border);
+    box-shadow: none;
+    margin-bottom: 3px;
+  }
+  .hub-core .lv-chip {
+    font-size: 9px;
+    padding: 1px 5px;
+    margin-bottom: 2px;
+  }
+  .hub-core .player-name {
+    font-size: 12px;
+    line-height: 1.2;
+    margin: 0;
+    white-space: nowrap;
+  }
+  .hub-core-meta {
+    font-size: 10px;
+    color: var(--gold);
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+  .hub-core-exp {
+    width: 96px;
+    height: 8px;
+    background: #060914;
+    border: 1.5px solid var(--border);
+    margin-top: 4px;
+    padding: 1px;
+  }
+  .hub-core-exp-fill {
+    height: 100%;
+    background: var(--exp);
+    transition: width 0.25s steps(10, end);
+  }
+  .hub-core-sub {
+    font-size: 9px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+  }
+
+  /* Orbit tab nodes */
+  .orbit-btn {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    min-width: 78px;
+    min-height: 46px;
+    padding: 5px 8px;
+    background: var(--win-dark);
+    color: var(--text);
+    border: 2px solid var(--border-dim);
+    box-shadow: 3px 3px 0 0 #060914;
+    font-family: "Galmuri11", monospace;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.25;
+    cursor: pointer;
+    z-index: 4;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border-radius: 0;
+  }
+  .orbit-btn .ob-ico {
+    font-size: 13px;
+    line-height: 1;
+  }
+  .orbit-btn.active {
+    background: var(--win);
+    color: var(--gold);
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px #060914, 0 0 14px rgba(255, 216, 77, 0.45);
+    z-index: 5;
+  }
+  .orbit-btn:active {
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+
+  /* Pentagon positions around center (72 deg apart, starting top 12 o'clock) */
+  .pos-0 { left: 50%; top: 10%; }
+  .pos-1 { left: 87%; top: 37%; }
+  .pos-2 { left: 73%; top: 82%; }
+  .pos-3 { left: 27%; top: 82%; }
+  .pos-4 { left: 13%; top: 37%; }
+
+  .hub-title-line {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+  .hub-title-line strong { color: var(--gold); }
+
+  /* 5 stats strip */
+  .hero-stats-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    margin-top: 10px;
+  }
+  .hs-item {
+    background: var(--win-dark);
+    border: 2px solid var(--border-dim);
+    text-align: center;
+    padding: 6px 2px;
+  }
+  .hs-k { font-size: 9px; display: block; margin-bottom: 3px; }
+  .hs-v { font-size: 15px; font-weight: 700; color: #fff; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+    border-bottom: 2px solid rgba(240, 244, 255, 0.25);
+  }
+  .sec-title {
+    margin: 0;
+    font-size: 14px;
+    color: var(--gold);
+    text-shadow: 1px 1px 0 #060914;
+  }
+  .sec-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 720px) {
+    .grid-2 { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* Radar */
+  .radar-box {
+    display: flex;
+    justify-content: center;
+    padding: 4px 0;
+  }
+  .radar-svg { width: 100%; max-width: 280px; height: auto; }
+
+  /* Condition buttons */
+  .cond-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .cond-btn {
+    min-height: 44px;
+    padding: 0 6px;
+    background: var(--win-dark);
+    color: var(--text);
+    border: 2px solid var(--border-dim);
+    font-family: "Galmuri11", monospace;
+    font-size: 12px;
+    cursor: pointer;
+    box-shadow: 2px 2px 0 0 var(--border-shadow);
+  }
+  .cond-btn.active {
+    background: var(--win-sub);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  /* Stat breakdown */
+  .stat-group {
+    padding-top: 10px;
+    margin-top: 10px;
+    border-top: 2px dashed rgba(173, 192, 235, 0.25);
+  }
+  .stat-group:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+  .stat-group-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .substat-row {
+    display: grid;
+    grid-template-columns: 82px 1fr 36px;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+  }
+  .substat-name { font-size: 12px; color: var(--text); }
+  .substat-track {
+    height: 12px;
+    background: #090e20;
+    border: 2px solid var(--border-dim);
+    padding: 1px;
+  }
+  .substat-fill {
+    height: 100%;
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(255,255,255,0.2) 0px,
+      rgba(255,255,255,0.2) 5px,
+      rgba(0,0,0,0.25) 5px,
+      rgba(0,0,0,0.25) 7px
+    );
+  }
+  .substat-val { text-align: right; font-weight: 700; font-size: 12.5px; color: #fff; }
+
+  /* Retro buttons */
+  .btn-px {
+    min-height: 44px;
+    padding: 0 12px;
+    background: var(--win-sub);
+    color: var(--text);
+    border: 2px solid var(--border);
+    box-shadow: 3px 3px 0 0 var(--border-shadow);
+    font-family: "Galmuri11", monospace;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    border-radius: 0;
+  }
+  .btn-px:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 0 var(--border-shadow);
+  }
+  .btn-gold {
+    background: var(--gold);
+    color: #111622;
+    border-color: #fff6c2;
+  }
+  .btn-ok {
+    background: var(--ok);
+    color: #0b1f12;
+    border-color: #bbf7d0;
+  }
+  .btn-px:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* Quest item */
+  .quest-item {
+    background: var(--win-dark);
+    border: 2px solid var(--border-dim);
+    padding: 11px;
+    margin-bottom: 10px;
+    box-shadow: 3px 3px 0 0 var(--border-shadow);
+  }
+  .quest-item.done {
+    background: var(--ok-bg);
+    border-color: var(--ok);
+  }
+  .badges {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-bottom: 5px;
+  }
+  .rank-tag {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border: 1px solid #060914;
+    color: #fff;
+  }
+  .rank-D { background: #2563eb; }
+  .rank-E { background: #0d9488; }
+  .rank-F { background: #64748b; }
+  .rank-C { background: #7c3aed; }
+  .soft-tag {
+    font-size: 10.5px;
+    padding: 2px 6px;
+    background: var(--win-sub);
+    color: var(--text-muted);
+    border: 1px solid var(--border-dim);
+  }
+  .quest-title { margin: 0; font-size: 14px; color: #fff; }
+  .quest-desc { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
+  .quest-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 2px dashed rgba(173, 192, 235, 0.25);
+  }
+  .quest-reward { font-size: 11.5px; color: var(--gold); font-weight: 700; }
+
+  /* Expandable Skill-Quest Accordion */
+  .sk-acc {
+    background: var(--win-dark);
+    border: 2px solid var(--border-dim);
+    margin-bottom: 10px;
+    box-shadow: 3px 3px 0 0 var(--border-shadow);
+  }
+  .sk-acc.open {
+    border-color: var(--gold);
+  }
+  .sk-acc-head {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    padding: 12px;
+    cursor: pointer;
+    font-family: "Galmuri11", monospace;
+    display: block;
+  }
+  .sk-acc-body {
+    display: none;
+    padding: 0 12px 12px;
+    border-top: 2px dashed rgba(255, 255, 255, 0.16);
+  }
+  .sk-acc.open .sk-acc-body {
+    display: block;
+  }
+  .sk-q-box {
+    margin-top: 10px;
+    padding: 10px;
+    background: #14161c;
+    border: 2px solid var(--border-dim);
+  }
+  .sk-q-box.done {
+    background: var(--ok-bg);
+    border-color: var(--ok);
+  }
+  details.reserve-fold summary {
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold);
+    padding: 4px 0;
+    list-style: none;
+  }
+  details.reserve-fold summary::-webkit-details-marker { display: none; }
+
+  /* Skill card */
+  .skill-card {
+    background: var(--win-dark);
+    border: 2px solid var(--border-dim);
+    padding: 12px;
+    margin-bottom: 10px;
+    box-shadow: 3px 3px 0 0 var(--border-shadow);
+  }
+  .skill-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .slot-tag {
+    font-size: 10px;
+    padding: 2px 6px;
+    color: #0b1024;
+    font-weight: 700;
+    display: inline-block;
+    margin-bottom: 4px;
+    border: 1px solid #060914;
+  }
+  .skill-name { margin: 0; font-size: 14.5px; color: #fff; }
+  .skill-pct { font-size: 14px; color: var(--gold); font-weight: 700; white-space: nowrap; }
+  .skill-cond { font-size: 11.5px; color: var(--text-muted); margin: 4px 0 8px; }
+  .skill-track {
+    height: 14px;
+    background: #090e20;
+    border: 2px solid var(--border);
+    padding: 2px;
+    margin-bottom: 8px;
+  }
+  .skill-fill {
+    height: 100%;
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(255,255,255,0.22) 0px,
+      rgba(255,255,255,0.22) 6px,
+      rgba(0,0,0,0.25) 6px,
+      rgba(0,0,0,0.25) 8px
+    );
+  }
+  .crit-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-top: 2px dashed rgba(173, 192, 235, 0.2);
+    font-size: 12px;
+  }
+  .skill-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 2px solid rgba(173, 192, 235, 0.2);
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  /* Shop & inventory */
+  .shop-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 0;
+    border-bottom: 2px dashed rgba(173, 192, 235, 0.2);
+  }
+  .shop-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .shop-name { font-size: 13px; color: #fff; font-weight: 700; }
+  .shop-sub { font-size: 11px; color: var(--text-muted); }
+
+  /* Titles & achievements */
+  .title-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    background: var(--win-dark);
+    border: 2px solid var(--border-dim);
+    margin-bottom: 8px;
+  }
+  .title-card.equipped {
+    border-color: var(--gold);
+    background: #1d1a10;
+  }
+  .ach-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 8px;
+  }
+  .ach-chip {
+    background: var(--win-dark);
+    border: 2px solid var(--border-dim);
+    padding: 9px 10px;
+  }
+  .ach-chip strong { display: block; font-size: 12px; color: #fff; }
+  .ach-chip span { font-size: 10.5px; color: var(--text-muted); }
+
+  /* Logs */
+  .log-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 2px dashed rgba(173, 192, 235, 0.2);
+    font-size: 12px;
+  }
+  .log-row:last-child { border-bottom: none; }
+  .log-gain { color: var(--ok); font-weight: 700; white-space: nowrap; text-align: right; }
+
+  .rule-note {
+    font-size: 11.5px;
+    line-height: 1.6;
+    padding: 9px 10px;
+    background: var(--win-dark);
+    border: 2px solid var(--border-dim);
+    color: var(--text-muted);
+    margin-top: 10px;
+  }
+  .rule-note strong { color: var(--gold); }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(5, 8, 20, 0.78);
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 520px;
+    background: var(--win);
+    border: 3px solid var(--gold);
+    box-shadow: inset 0 0 0 2px #060914, inset 0 0 0 4px #b88a12, 5px 5px 0 0 #060914;
+    padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
+  }
+  .modal h3 { margin: 0 0 6px; font-size: 15px; color: var(--gold); }
+  .modal p { margin: 0 0 10px; font-size: 12px; color: var(--text-muted); }
+  .field-label { display: block; font-size: 12px; margin-bottom: 5px; color: #fff; }
+  .field-input {
+    width: 100%;
+    min-height: 46px;
+    border: 2px solid var(--border);
+    background: var(--win-dark);
+    color: var(--gold);
+    font-family: "Galmuri11", monospace;
+    font-size: 16px;
+    padding: 0 12px;
+    margin-bottom: 10px;
+    border-radius: 0;
+  }
+  .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .modal-actions button { flex: 1; }
+
+  /* Master Unlock FX (Mega Explosion) */
+  @keyframes fxShake {
+    0%, 100% { transform: translate(0, 0); }
+    15% { transform: translate(-6px, 4px); }
+    30% { transform: translate(6px, -5px); }
+    45% { transform: translate(-5px, -4px); }
+    60% { transform: translate(5px, 3px); }
+    75% { transform: translate(-3px, 2px); }
+  }
+  .fx-shake {
+    animation: fxShake 0.42s linear;
+  }
+  .fx-flash {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle, rgba(255, 240, 140, 0.92) 0%, rgba(255, 200, 40, 0.48) 38%, rgba(255, 216, 77, 0) 78%);
+    z-index: 95;
+    pointer-events: none;
+    animation: fxFlashAnim 0.85s steps(10, end) forwards;
+  }
+  @keyframes fxFlashAnim {
+    0% { opacity: 0; }
+    12% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  .fx-ring {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    border: 6px solid #ffd84d;
+    border-radius: 50%;
+    box-shadow: 0 0 24px rgba(255, 216, 77, 0.85);
+    z-index: 96;
+    pointer-events: none;
+    animation: fxRingAnim 0.72s ease-out forwards;
+  }
+  .fx-ring.delay {
+    border-color: #5ce1e6;
+    border-width: 4px;
+    animation-delay: 0.14s;
+  }
+  @keyframes fxRingAnim {
+    0% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(22); opacity: 0; }
+  }
+  .fx-spark {
+    position: fixed;
+    z-index: 97;
+    pointer-events: none;
+    border: 2px solid #000;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.55);
+    animation: fxSparkAnim 1.05s cubic-bezier(0.16, 0.85, 0.25, 1) forwards;
+  }
+  @keyframes fxSparkAnim {
+    0% { transform: translate(0, 0) scale(1.2) rotate(0deg); opacity: 1; }
+    75% { opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(0.15) rotate(220deg); opacity: 0; }
+  }
+  .fx-pop-banner {
+    position: fixed;
+    left: 50%;
+    top: 38%;
+    transform: translate(-50%, -50%) scale(0.4);
+    z-index: 98;
+    pointer-events: none;
+    padding: 12px 20px;
+    background: #0a0b0e;
+    border: 4px solid #ffd84d;
+    box-shadow: 0 0 0 4px #000, 0 0 36px rgba(255, 216, 77, 0.9);
+    color: #ffd84d;
+    font-size: 16px;
+    text-shadow: 2px 2px 0 #000;
+    white-space: nowrap;
+    animation: fxBannerSlam 1.05s cubic-bezier(0.2, 1.3, 0.35, 1) forwards;
+  }
+  @keyframes fxBannerSlam {
+    0% { transform: translate(-50%, -50%) scale(0.35); opacity: 0; }
+    18% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+    72% { transform: translate(-50%, -50%) scale(1.0); opacity: 1; }
+    100% { transform: translate(-50%, -62%) scale(0.95); opacity: 0; }
+  }
+  .unlock-banner {
+    text-align: center;
+    padding: 10px;
+    margin-bottom: 10px;
+    background: #1c1808;
+    border: 2px solid var(--gold);
+    color: var(--gold);
+    font-size: 13px;
+    font-weight: 700;
+    animation: unlockPulse 0.9s steps(4, end) infinite;
+  }
+  @keyframes unlockPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255,216,77,0.45); }
+    50% { box-shadow: 0 0 16px 2px rgba(255,216,77,0.75); }
+  }
+  .unlock-opt {
+    background: var(--win-dark);
+    border: 2px solid var(--border-dim);
+    padding: 11px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .unlock-opt:first-child {
+    border-color: var(--gold);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(16px);
+    background: #111216;
+    color: var(--gold);
+    border: 2px solid var(--gold);
+    box-shadow: 3px 3px 0 0 #000000;
+    padding: 9px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s steps(6, end);
+    z-index: 80;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Bottom GM command bar */
+  .gm-bar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, var(--bg) 78%, transparent);
+    z-index: 30;
+    display: flex;
+    justify-content: center;
+  }
+  .gm-link {
+    width: 100%;
+    max-width: 936px;
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--gold);
+    color: #111622;
+    border: 3px solid #fff6c2;
+    box-shadow: 4px 4px 0 0 #060914;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .gm-link:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 0 #060914;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Season banner -->
+  <div class="win win-gold season-bar">
+    <div><strong id="seasonTitle">시즌 1 시작 대기</strong> · <span id="seasonDesc">2027-01-01 개막</span></div>
+    <span class="season-pill px-en" id="seasonPill">D-3</span>
+  </div>
+
+  <!-- Central Radial Command Hub -->
+  <section class="win hub-wrap" aria-label="캐릭터 개요 및 링 커맨드 메뉴">
+    <div class="hub-stage">
+      <svg class="hub-svg" viewBox="0 0 360 330" aria-hidden="true">
+        <circle cx="180" cy="165" r="126" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="2" stroke-dasharray="6 6"/>
+        <circle cx="180" cy="165" r="92" fill="none" stroke="rgba(255,216,77,0.22)" stroke-width="1.5"/>
+        <line x1="180" y1="165" x2="180" y2="33" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+        <line x1="180" y1="165" x2="313" y2="122" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+        <line x1="180" y1="165" x2="263" y2="271" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+        <line x1="180" y1="165" x2="97" y2="271" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+        <line x1="180" y1="165" x2="47" y2="122" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+      </svg>
+
+      <!-- Center Character Core -->
+      <div class="hub-core">
+        <div class="sprite-frame" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="5" y="1" width="6" height="1" fill="#ffd84d"/>
+            <rect x="4" y="2" width="8" height="2" fill="#38bdf8"/>
+            <rect x="5" y="4" width="6" height="4" fill="#ffdfc4"/>
+            <rect x="6" y="5" width="1" height="1" fill="#0b1024"/>
+            <rect x="9" y="5" width="1" height="1" fill="#0b1024"/>
+            <rect x="4" y="8" width="8" height="4" fill="#2563eb"/>
+            <rect x="5" y="8" width="6" height="1" fill="#ffd84d"/>
+            <rect x="3" y="8" width="1" height="3" fill="#ffdfc4"/>
+            <rect x="12" y="8" width="1" height="3" fill="#ffdfc4"/>
+            <rect x="13" y="4" width="1" height="6" fill="#cbd5e1"/>
+            <rect x="12" y="8" width="3" height="1" fill="#ffd84d"/>
+            <rect x="5" y="12" width="2" height="3" fill="#1e293b"/>
+            <rect x="9" y="12" width="2" height="3" fill="#1e293b"/>
+          </svg>
+        </div>
+        <span class="lv-chip px-en" id="heroLv">LV.1</span>
+        <h1 class="player-name px-en">Cyan Kim</h1>
+        <div class="hub-core-meta"><span id="heroGold">0 G</span> · 총 <span id="heroTotalStat">50</span></div>
+        <div class="hub-core-exp"><div class="hub-core-exp-fill" id="heroExpBar" style="width:0%"></div></div>
+        <div class="hub-core-sub" id="heroExpText">0/100 (0%)</div>
+      </div>
+
+      <!-- 5 Orbiting Menu Tabs -->
+      <button class="orbit-btn pos-0 tab-btn active" data-tab="status" role="tab">
+        <span class="ob-ico">📊</span><span>상태창</span>
+      </button>
+      <button class="orbit-btn pos-1 tab-btn" data-tab="quests" role="tab">
+        <span class="ob-ico">📜</span><span>퀘스트</span>
+      </button>
+      <button class="orbit-btn pos-2 tab-btn" data-tab="shop" role="tab">
+        <span class="ob-ico">🛒</span><span>상점</span>
+      </button>
+      <button class="orbit-btn pos-3 tab-btn" data-tab="titles" role="tab">
+        <span class="ob-ico">👑</span><span>칭호·업적</span>
+      </button>
+      <button class="orbit-btn pos-4 tab-btn" data-tab="logs" role="tab">
+        <span class="ob-ico">📖</span><span>로그</span>
+      </button>
+    </div>
+
+    <div class="hub-title-line"><strong id="heroTitle">★ 모험의 시작</strong> · <span id="heroDateLine">2026-12-30 · 개막 D-2</span></div>
+    <div class="hero-stats-strip" id="heroStatsStrip"></div>
+  </section>
+
+  <!-- TAB 1: STATUS -->
+  <section class="panel active" id="panel-status">
+    <div class="grid-2">
+      <div class="win">
+        <div class="sec-head">
+          <h2 class="sec-title">▣ 5대 능력치 차트</h2>
+          <span class="sec-sub" id="totalStatLabel">합계 50</span>
+        </div>
+        <div class="radar-box">
+          <svg class="radar-svg" id="radarSvg" viewBox="0 0 280 250" aria-label="5대 능력치 레이더 차트"></svg>
+        </div>
+      </div>
+
+      <div class="win">
+        <div class="sec-head">
+          <h2 class="sec-title">▣ 컨디션 상태</h2>
+          <span class="sec-sub">자동 저장</span>
+        </div>
+        <div class="cond-row">
+          <button class="cond-btn" data-cond="최상">최상</button>
+          <button class="cond-btn" data-cond="양호">양호</button>
+          <button class="cond-btn" data-cond="보통">보통</button>
+          <button class="cond-btn" data-cond="피로">피로</button>
+          <button class="cond-btn" data-cond="수면부족">수면부족</button>
+          <button class="cond-btn" data-cond="회복필요">회복필요</button>
+        </div>
+        <div class="rule-note">
+          <strong>[NEWBIE START · 총 스탯 50]</strong><br>
+          초기 배치(248)의 강점·약점 비율을 그대로 0.2배로 낮춘 하드코어 시작 상태입니다. (2026-12-30 플레이어 합의 반영)
+        </div>
+      </div>
+    </div>
+
+    <div class="win">
+      <div class="sec-head">
+        <h2 class="sec-title">▣ 세부 능력치 (19종)</h2>
+        <span class="sec-sub">평균 반올림 · 100 초과 가능</span>
+      </div>
+      <div id="statBreakdown"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: QUESTS -->
+  <section class="panel" id="panel-quests">
+    <div class="win" id="sundayBanner" style="display:none; background:var(--ok-bg); border-color:var(--ok);">
+      <strong style="color:var(--ok)">[OFFICIAL HOLIDAY] 오늘은 공식 휴일(일요일)입니다.</strong>
+      <div class="sec-sub" style="margin-top:4px;">필수 퀘스트가 없습니다. 푹 쉬거나 원하는 스킬만 가볍게 진행하세요.</div>
+    </div>
+
+    <div class="win">
+      <div class="sec-head">
+        <h2 class="sec-title">▣ 고정 일일 퀘스트</h2>
+        <span class="sec-sub" id="dailyProgressLabel">0 / 5</span>
+      </div>
+      <div id="fixedQuestList"></div>
+    </div>
+
+    <div class="win">
+      <div class="sec-head">
+        <h2 class="sec-title">▣ 스킬 성장 퀘스트</h2>
+        <span class="sec-sub">스킬 눌러서 펼치기</span>
+      </div>
+      <div id="skillQuestAccordion"></div>
+      <details class="reserve-fold" style="margin-top:10px;">
+        <summary>▸ 보유 스킬 후보 (10종) 보기</summary>
+        <div id="reserveSkillList" class="ach-grid" style="margin-top:10px;"></div>
+      </details>
+      <div class="rule-note">
+        <strong>[정산 공식]</strong> 활동 1시간 = 20 EXP (소수점 버림) + 등급 보너스 EXP + 등급 골드(보너스의 20%). 조건 100% 달성 후 <strong>GM 검증</strong> 시 마스터 처리됩니다.
+      </div>
+      <button class="btn-px" id="btnPreviewFx" style="width:100%;margin-top:8px;">✨ 해금 이펙트 미리보기 (세이브 미반영)</button>
+    </div>
+  </section>
+
+  <!-- TAB 4: SHOP -->
+  <section class="panel" id="panel-shop">
+    <div class="grid-2">
+      <div class="win">
+        <div class="sec-head">
+          <h2 class="sec-title">▣ 게임 아이템 상점</h2>
+          <span class="sec-sub" id="shopGoldLabel">0 G</span>
+        </div>
+        <div id="shopGameList"></div>
+      </div>
+      <div class="win">
+        <div class="sec-head">
+          <h2 class="sec-title">▣ 현실 보상 상점</h2>
+          <span class="sec-sub">예산 내 이용</span>
+        </div>
+        <div id="shopRealList"></div>
+      </div>
+    </div>
+
+    <div class="win">
+      <div class="sec-head">
+        <h2 class="sec-title">▣ 인벤토리</h2>
+        <span class="sec-sub">보유 및 사용</span>
+      </div>
+      <div id="inventoryList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 5: TITLES & ACHIEVEMENTS -->
+  <section class="panel" id="panel-titles">
+    <div class="win">
+      <div class="sec-head">
+        <h2 class="sec-title">▣ 보유 칭호 (6개)</h2>
+        <span class="sec-sub" id="titleChangeInfo">하루 1회 교체</span>
+      </div>
+      <div id="titleList"></div>
+    </div>
+
+    <div class="win">
+      <div class="sec-head">
+        <h2 class="sec-title">▣ 기존 업적 (영구 소장)</h2>
+        <span class="sec-sub">EXP 미소급</span>
+      </div>
+      <div class="ach-grid">
+        <div class="ach-chip"><strong>학문의 결실 [A]</strong><span>UC Irvine 학사</span></div>
+        <div class="ach-chip"><strong>언어의 경계를 넘어 [B]</strong><span>OPIc AL</span></div>
+        <div class="ach-chip"><strong>사무 능력의 증명 [C]</strong><span>컴활 2급</span></div>
+        <div class="ach-chip"><strong>의무를 다한 자 [미정]</strong><span>병역 의무 완료</span></div>
+        <div class="ach-chip"><strong>실전의 첫걸음 [미정]</strong><span>해외 실무 경험</span></div>
+      </div>
+    </div>
+
+    <div class="win">
+      <div class="sec-head">
+        <h2 class="sec-title">▣ 습득 가능 업적 (도감)</h2>
+        <span class="sec-sub">미달성 · 등급 잠정</span>
+      </div>
+      <div class="ach-grid">
+        <div class="ach-chip" style="border-style:dashed;opacity:0.9;"><strong>🔒 사회로의 첫발 [A]</strong><span>정규직 취업 달성</span></div>
+        <div class="ach-chip" style="border-style:dashed;opacity:0.9;"><strong>🔒 성경의 순례자 [A]</strong><span>성경 전체 첫 통독</span></div>
+        <div class="ach-chip" style="border-style:dashed;opacity:0.9;"><strong>🔒 강철의 육체 [B]</strong><span>벤치프레스 100kg (안전 검증)</span></div>
+        <div class="ach-chip" style="border-style:dashed;opacity:0.9;"><strong>🔒 경제적 자립 [S]</strong><span>본인 소득으로 생활비 충당</span></div>
+        <div class="ach-chip" style="border-style:dashed;opacity:0.9;"><strong>🔒 언어의 달인 [칭호]</strong><span>언어력 100 달성</span></div>
+        <div class="ach-chip" style="border-style:dashed;opacity:0.9;"><strong>🔒 철의 전사 [칭호]</strong><span>근력 100 달성</span></div>
+        <div class="ach-chip" style="border-style:dashed;opacity:0.9;"><strong>🔒 팔방미인 [칭호]</strong><span>5대 스탯 모두 100 달성</span></div>
+        <div class="ach-chip" style="border-style:dashed;opacity:0.9;"><strong>🔒 자수성가 [칭호]</strong><span>경제적 자립 업적 달성</span></div>
+        <div class="ach-chip" style="border-style:dashed;opacity:0.9;"><strong>🔒 레벨 칭호 도감</strong><span>Lv.10~500 구간별 해금</span></div>
+        <div class="ach-chip" style="border-style:dashed;border-color:var(--spi);opacity:0.9;"><strong style="color:var(--spi);">❓ 불굴의 의지 [히든]</strong><span>조건·효과 비공개</span></div>
+      </div>
+    </div>
+
+    <div class="win">
+      <div class="sec-head">
+        <h2 class="sec-title">▣ 환경 특성</h2>
+        <span class="sec-sub">별도 기록</span>
+      </div>
+      <div class="ach-chip"><strong>가족의 지원</strong><span>개인 수익력과 별도 기록</span></div>
+    </div>
+  </section>
+
+  <!-- TAB 6: LOGS -->
+  <section class="panel" id="panel-logs">
+    <div class="grid-2">
+      <div class="win">
+        <div class="sec-head">
+          <h2 class="sec-title">▣ 일일 리포트</h2>
+          <span class="sec-sub" id="repDate">-</span>
+        </div>
+        <div id="dailyReportBox" style="font-size:12.5px; line-height:1.8;"></div>
+      </div>
+      <div class="win">
+        <div class="sec-head">
+          <h2 class="sec-title">▣ 누적 기록</h2>
+          <span class="sec-sub">리포트 일정</span>
+        </div>
+        <div style="font-size:12.5px; line-height:1.8;">
+          · 주간 리포트: 매주 일요일<br>
+          · 월간 리포트: 매월 말일<br>
+          · 시즌 리포트: 매년 12월 31일<br>
+          · 누적 시간: <strong id="totalMinutesText" style="color:var(--gold)">0분</strong><br>
+          · 완료 퀘스트: <strong id="totalQuestsText" style="color:var(--gold)">0건</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="win">
+      <div class="sec-head">
+        <h2 class="sec-title">▣ 세이브 백업 / 복구</h2>
+        <span class="sec-sub">JSON 파일</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-px btn-gold" id="btnExportSave" style="flex:1;">세이브 내보내기</button>
+        <label class="btn-px" style="flex:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;">
+          세이브 불러오기
+          <input type="file" id="fileImportSave" accept="application/json,.json" style="display:none;" />
+        </label>
+      </div>
+      <div class="rule-note">Safari 데이터 삭제·기기 변경 전에 꼭 백업해 두세요!</div>
+    </div>
+
+    <div class="win">
+      <div class="sec-head">
+        <h2 class="sec-title">▣ 정산·구매 로그</h2>
+        <span class="sec-sub">중복 방지 ID</span>
+      </div>
+      <div id="logList"></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Quest Modal -->
+<div class="modal-backdrop" id="questModal">
+  <div class="modal">
+    <h3 id="qmTitle">퀘스트 완료</h3>
+    <p id="qmDesc"></p>
+    <label class="field-label" for="qmMinutes">실제 활동 시간 (분 · 미확인 시 0)</label>
+    <input class="field-input" id="qmMinutes" type="number" min="0" max="720" inputmode="numeric" value="0" />
+    <div id="qmPreview" class="rule-note"></div>
+    <div class="modal-actions">
+      <button class="btn-px" id="qmCancel">취소</button>
+      <button class="btn-px btn-gold" id="qmConfirm">정산하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Quest Edit Modal -->
+<div class="modal-backdrop" id="questEditModal">
+  <div class="modal">
+    <h3>퀘스트 변경</h3>
+    <p>원하는 행동·등급·시간으로 바로 수정하세요.</p>
+    <label class="field-label" for="qeTitle">퀘스트 이름</label>
+    <input class="field-input" id="qeTitle" type="text" maxlength="40" />
+    <label class="field-label" for="qeDesc">구체적 완료 조건</label>
+    <input class="field-input" id="qeDesc" type="text" maxlength="100" />
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div>
+        <label class="field-label" for="qeRank">등급</label>
+        <select class="field-input" id="qeRank">
+          <option value="F">F급 (5 EXP / 1 G)</option>
+          <option value="E">E급 (10 EXP / 2 G)</option>
+          <option value="D">D급 (20 EXP / 4 G)</option>
+          <option value="C">C급 (50 EXP / 10 G)</option>
+          <option value="B">B급 (100 EXP / 20 G)</option>
+          <option value="A">A급 (250 EXP / 50 G)</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label" for="qeEst">예상 시간</label>
+        <input class="field-input" id="qeEst" type="text" maxlength="15" placeholder="예: 30분" />
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-px" id="qeReset">초기화</button>
+      <button class="btn-px" id="qeCancel">취소</button>
+      <button class="btn-px btn-gold" id="qeSave">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- Skill Swap Modal -->
+<div class="modal-backdrop" id="skillSwapModal">
+  <div class="modal">
+    <h3 id="ssTitle">스킬 교체</h3>
+    <p id="ssDesc">바꿔 끼워도 기존 스킬 진행도는 그대로 보존됩니다.</p>
+    <div id="ssList"></div>
+    <div class="modal-actions">
+      <button class="btn-px" id="ssCancel">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Skill Unlock 3-Choice Modal -->
+<div class="modal-backdrop" id="unlockModal">
+  <div class="modal">
+    <div class="unlock-banner px-en" id="unBanner">★ SKILL UNLOCKED! ★</div>
+    <h3 id="unTitle">새 스킬 선택지 3개 해금</h3>
+    <p id="unDesc">마스터 보상이 정산되었습니다! 이어서 장착할 스킬 1개를 선택하세요. 선택하지 않은 2개는 보유 후보에 보관됩니다.</p>
+    <div id="unList"></div>
+    <div class="modal-actions">
+      <button class="btn-px" id="unLater">나중에 고르기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Skill Master Modal -->
+<div class="modal-backdrop" id="skillModal">
+  <div class="modal">
+    <h3 id="smTitle">스킬 마스터 검증</h3>
+    <p id="smDesc" style="white-space:pre-line;"></p>
+    <div class="modal-actions">
+      <button class="btn-px" id="smCancel">취소</button>
+      <button class="btn-px btn-gold" id="smConfirm">마스터 확정</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="gm-bar">
+  <button class="gm-link" type="button" id="btnQuickQuest" style="cursor:pointer;">▶ 오늘의 퀘스트 열기</button>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const RANK_REWARD = {
+    F: { exp: 5, gold: 1 },
+    E: { exp: 10, gold: 2 },
+    D: { exp: 20, gold: 4 },
+    C: { exp: 50, gold: 10 },
+    B: { exp: 100, gold: 20 },
+    A: { exp: 250, gold: 50 },
+    S: { exp: 500, gold: 100 },
+    SS: { exp: 1000, gold: 200 },
+    SSS: { exp: 2500, gold: 500 }
+  };
+
+  const STAT_GROUPS = [
+    { key: "INT", name: "지능", color: "var(--int)", items: [
+      { id: "int_job", name: "직무 역량", base: 12 },
+      { id: "int_think", name: "사고력", base: 13 },
+      { id: "int_lang", name: "언어력", base: 18 },
+      { id: "int_cult", name: "교양", base: 9 }
+    ]},
+    { key: "PHY", name: "신체", color: "var(--phy)", items: [
+      { id: "phy_str", name: "근력", base: 14 },
+      { id: "phy_end", name: "지구력", base: 13 },
+      { id: "phy_com", name: "전투력", base: 5 },
+      { id: "phy_hlt", name: "건강관리", base: 10 }
+    ]},
+    { key: "SPI", name: "정신", color: "var(--spi)", items: [
+      { id: "spi_faith", name: "신앙 지식", base: 12 },
+      { id: "spi_med", name: "묵상 습관", base: 9 },
+      { id: "spi_ctrl", name: "절제력", base: 5 },
+      { id: "spi_rec", name: "회복력", base: 14 }
+    ]},
+    { key: "ECO", name: "경제", color: "var(--eco)", items: [
+      { id: "eco_inc", name: "수익력", base: 5 },
+      { id: "eco_inv", name: "투자력", base: 11 },
+      { id: "eco_mgt", name: "자산관리력", base: 5 }
+    ]},
+    { key: "CHA", name: "매력", color: "var(--cha)", items: [
+      { id: "cha_care", name: "외적 관리", base: 9 },
+      { id: "cha_sty", name: "스타일", base: 5 },
+      { id: "cha_spk", name: "화술", base: 14 },
+      { id: "cha_soc", name: "사회성", base: 8 }
+    ]}
+  ];
+
+  const INITIAL_SKILLS = [
+    { id: "trade_1", slot: "INT", rank: "C", color: "var(--int)", name: "무역 실무 I", cond: "무역 용어 50개 이해 및 인코텀즈 학습", days: 14, rewardExp: 50, rewardGold: 10,
+      criteria: [{ key: "c1", label: "무역 용어", target: 50, unit: "개" }, { key: "c2", label: "인코텀즈 학습", target: 1, unit: "회" }] },
+    { id: "body_1", slot: "PHY", rank: "C", color: "var(--phy)", name: "육체의 재구성 I", cond: "운동 8회 완료 (헬스·복싱)", days: 14, rewardExp: 50, rewardGold: 10,
+      criteria: [{ key: "c2", label: "운동", target: 8, unit: "회" }] },
+    { id: "pray_1", slot: "SPI", rank: "C", color: "var(--spi)", name: "기도의 습관 I", cond: "10분 기도 누적 12회", days: 14, rewardExp: 50, rewardGold: 10,
+      criteria: [{ key: "c1", label: "10분 기도", target: 12, unit: "회" }] },
+    { id: "inv_1", slot: "ECO", rank: "D", color: "var(--eco)", name: "투자자의 원칙 I", cond: "보유 종목 분석 및 투자 원칙 문서 작성", days: 7, rewardExp: 20, rewardGold: 4,
+      criteria: [{ key: "c1", label: "보유 종목 분석", target: 1, unit: "건" }, { key: "c2", label: "투자 원칙 문서", target: 1, unit: "건" }] },
+    { id: "img_1", slot: "CHA", rank: "C", color: "var(--cha)", name: "이미지 메이킹 I", cond: "피부·헤어 관리 12회", days: 14, rewardExp: 50, rewardGold: 10,
+      criteria: [{ key: "c1", label: "관리 루틴", target: 12, unit: "회" }] },
+    { id: "diet_1", slot: "FLEX", rank: "C", color: "var(--flex)", name: "식단 관리 I", cond: "아침·점심·저녁 식단 기록 14일", days: 14, rewardExp: 50, rewardGold: 10,
+      criteria: [{ key: "c1", label: "식단 기록", target: 14, unit: "일" }] }
+  ];
+
+  const RESERVE_SKILLS = [
+    { slot: "INT", name: "적성검사의 기초", note: "선택 시 30일 이내 단계화" },
+    { slot: "INT", name: "지식 탐험가", note: "보유 후보" },
+    { slot: "PHY", name: "강철의 육체 I", note: "보유 후보" },
+    { slot: "PHY", name: "복서의 첫걸음", note: "보유 후보" },
+    { slot: "SPI", name: "성경의 순례자", note: "보유 후보" },
+    { slot: "SPI", name: "자기 통제 I", note: "보유 후보" },
+    { slot: "ECO", name: "경제적 독립의 시작", note: "보유 후보" },
+    { slot: "ECO", name: "재정 관리의 기초", note: "보유 후보" },
+    { slot: "CHA", name: "나만의 스타일 I", note: "보유 후보" },
+    { slot: "CHA", name: "관계의 기술 I", note: "보유 후보" }
+  ];
+
+  const FIXED_QUESTS = [
+    { id: "fq_job", title: "구직 및 지원 활동", rank: "D", est: "30분", desc: "채용공고 3건 스크랩 + 1건 지원(또는 자소서 3줄 작성)", linkSkill: "" },
+    { id: "fq_bible", title: "성경 4장 통독", rank: "E", est: "25분", desc: "오늘 분량 4장 끝까지 읽고 기억에 남는 한 줄 체크", linkSkill: "" },
+    { id: "fq_pray", title: "기도 10분", rank: "E", est: "10분", desc: "타이머 10분 맞추고 집중 기도 1회 (기도의 습관 I +1)", linkSkill: "pray_1", linkCrit: "c1", critDelta: 1 },
+    { id: "fq_ledger", title: "가계부 작성", rank: "F", est: "5분", desc: "오늘 수입·지출 전 건 기록 (지출 없으면 '무지출' 표시)", linkSkill: "" },
+    { id: "fq_care", title: "피부 및 헤어 관리", rank: "F", est: "10분", desc: "세안 → 스킨·로션(외출 시 선크림) + 머리 감기·드라이 (이미지 메이킹 I +1)", linkSkill: "img_1", linkCrit: "c1", critDelta: 1 }
+  ];
+
+  const SKILL_QUESTS = [
+    { id: "sq_trade", title: "무역 용어·인코텀즈 학습", rank: "D", est: "30분", desc: "무역 용어 5개 뜻·예문 정리 + 인코텀즈 1개 비교 (무역 실무 I +5)", linkSkill: "trade_1", linkCrit: "c1", critDelta: 5 },
+    { id: "sq_body", title: "운동 완료", rank: "D", est: "60분", desc: "헬스 본운동(종목별 3세트↑) 또는 복싱 1타임 완료 (육체의 재구성 I +1)", linkSkill: "body_1", linkCrit: "c2", critDelta: 1 },
+    { id: "sq_diet", title: "식단 기록", rank: "F", est: "5분", desc: "아침·점심·저녁 먹은 메뉴 한 줄씩 적기 (식단 관리 I +1일)", linkSkill: "diet_1", linkCrit: "c1", critDelta: 1 },
+    { id: "sq_inv", title: "보유 종목 분석", rank: "D", est: "30분", desc: "종목 1개 골라 '보유 이유·리스크·목표' 3줄 메모 (투자자의 원칙 I +1)", linkSkill: "inv_1", linkCrit: "c1", critDelta: 1 }
+  ];
+
+  const TITLES = [
+    { id: "t_start", name: "모험의 시작", rarity: "일반", effect: "새 스킬 최초 마스터마다 +10 EXP" },
+    { id: "t_study", name: "학문의 결실", rarity: "희귀", effect: "매주 첫 학습 퀘스트 완료 시 +20 EXP" },
+    { id: "t_lang", name: "언어의 경계를 넘어", rarity: "희귀", effect: "외국어·글로벌 비즈니스 특별 퀘스트 해금" },
+    { id: "t_office", name: "사무 능력의 증명", rarity: "고급", effect: "실무 능력 검증 퀘스트 완료 시 +5 G, 주 1회" },
+    { id: "t_duty", name: "의무를 다한 자", rarity: "희귀", effect: "주간 필수 퀘스트 달성률 80% 이상 시 +30 EXP" },
+    { id: "t_field", name: "실전의 첫걸음", rarity: "고급", effect: "직무 및 실무 관련 특별 퀘스트 해금" }
+  ];
+
+  const SHOP_GAME = [
+    { id: "ig_reroll", name: "퀘스트 재생성권", price: 15, desc: "선택 퀘스트 다시 생성" },
+    { id: "ig_special", name: "특별 퀘스트 소환권", price: 30, desc: "희귀 퀘스트 1개 생성" },
+    { id: "ig_skill", name: "스킬 탐색권", price: 50, desc: "새 선택지 3개 탐색" },
+    { id: "ig_title", name: "칭호 커스터마이징권", price: 100, desc: "표시 이름 변경" },
+    { id: "ig_box", name: "특별 보상 상자", price: 150, desc: "가상 특별 보상 개봉" }
+  ];
+
+  const SHOP_REAL = [
+    { id: "ir_cafe", name: "카페 보상권", price: 50, desc: "예산 내 음료·디저트" },
+    { id: "ir_meal", name: "특별 식사권", price: 100, desc: "예산 내 특별 식사" },
+    { id: "ir_movie", name: "영화 관람권", price: 150, desc: "예산 내 영화 관람" },
+    { id: "ir_game", name: "게임 구매 보상권", price: 300, desc: "예산 내 게임 구매" },
+    { id: "ir_hobby", name: "취미용품 보상권", price: 500, desc: "예산 내 취미용품" }
+  ];
+
+  function kstNow() {
+    const now = new Date();
+    return new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 9 * 3600000);
+  }
+  function fmtDate(d) {
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  }
+  const TODAY = fmtDate(kstNow());
+  const IS_SUNDAY = kstNow().getDay() === 0;
+  const SEASON_START = new Date("2027-01-01T00:00:00+09:00");
+
+  const getNum = (k, d=0) => { const v = localStorage.getItem(k); return v === null ? d : (Number(v)||0); };
+  const getStr = (k, d="") => { const v = localStorage.getItem(k); return v === null ? d : v; };
+  const getJSON = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } };
+
+  function calcLevelState(totalExp) {
+    let lv = 1, rem = totalExp;
+    while (true) {
+      const need = 100 + 20 * (lv - 1);
+      if (rem >= need) { rem -= need; lv++; }
+      else return { level: lv, cur: rem, need };
+    }
+  }
+
+  const getTotalExp = () => getNum("lrpg_exp_total", 0);
+  const getGold = () => getNum("lrpg_gold", 0);
+  const getEquippedTitle = () => getStr("lrpg_title_eq", "t_start");
+  const getTitleLastChanged = () => getStr("lrpg_title_changed_date", "");
+  const getCondition = () => getStr("lrpg_cond:" + TODAY, "보통");
+
+  function getStatVal(id, base) {
+    const saved = localStorage.getItem("lrpg_stat:" + id);
+    if (saved === null) return { val: base, peak: base };
+    try { const o = JSON.parse(saved); return { val: Number(o.val)||base, peak: Number(o.peak)||base }; } catch(e){ return { val: base, peak: base }; }
+  }
+  function getGroupStats() {
+    let total = 0;
+    const groups = STAT_GROUPS.map(g => {
+      const subs = g.items.map(it => ({ ...it, ...getStatVal(it.id, it.base) }));
+      const avg = Math.round(subs.reduce((s, x) => s + x.val, 0) / subs.length);
+      total += avg;
+      return { ...g, avg, subs };
+    });
+    return { groups, total };
+  }
+  function getSkillState(sk) {
+    const obj = getJSON("lrpg_skill:" + sk.id, null);
+    const crit = (obj && obj.crit) ? obj.crit : {};
+    const mastered = Boolean(obj && obj.mastered);
+    if (!sk.criteria || sk.criteria.length === 0) return { crit, pct: 0, mastered };
+    const pct = Math.round(sk.criteria.reduce((sum, c) => {
+      const cur = Math.min(c.target, Math.max(0, Number(crit[c.key]) || 0));
+      return sum + (cur / c.target) * 100;
+    }, 0) / sk.criteria.length);
+    return { crit, pct: Math.min(100, pct), mastered };
+  }
+  function getAllLogs() {
+    const arr = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("lrpg_log:")) {
+        try { arr.push(JSON.parse(localStorage.getItem(k))); } catch(e){}
+      }
+    }
+    return arr.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  }
+  function addLog(entry) {
+    const id = entry.id || ("l_" + Date.now() + "_" + Math.floor(Math.random()*1000));
+    localStorage.setItem("lrpg_log:" + id, JSON.stringify({ ...entry, id, ts: Date.now(), date: TODAY }));
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function renderSeason() {
+    const diffDays = Math.ceil((SEASON_START.getTime() - Date.now()) / 86400000);
+    if (diffDays > 0) {
+      document.getElementById("seasonTitle").textContent = "SEASON 01 대기";
+      document.getElementById("seasonDesc").textContent = "2027-01-01 개막";
+      document.getElementById("seasonPill").textContent = `D-${diffDays}`;
+      document.getElementById("heroDateLine").textContent = `${TODAY} · 개막 D-${diffDays}`;
+    } else {
+      document.getElementById("seasonTitle").textContent = "SEASON 01 LIVE";
+      document.getElementById("seasonDesc").textContent = "모험 진행 중";
+      document.getElementById("seasonPill").textContent = IS_SUNDAY ? "REST" : "ON";
+      document.getElementById("heroDateLine").textContent = `${TODAY} · 시즌 1`;
+    }
+  }
+
+  function renderHero() {
+    const lv = calcLevelState(getTotalExp());
+    const pct = Math.min(100, Math.round((lv.cur / lv.need) * 100));
+    const { groups, total } = getGroupStats();
+    const eqTitle = TITLES.find(t => t.id === getEquippedTitle()) || TITLES[0];
+
+    document.getElementById("heroLv").textContent = `LV.${lv.level}`;
+    document.getElementById("heroGold").textContent = `${getGold().toLocaleString()} G`;
+    document.getElementById("heroTotalStat").textContent = String(total);
+    document.getElementById("totalStatLabel").textContent = `합계 ${total}`;
+    document.getElementById("heroTitle").textContent = `★ ${eqTitle.name}`;
+    document.getElementById("heroExpText").textContent = `${lv.cur}/${lv.need} (${pct}%)`;
+    document.getElementById("heroExpBar").style.width = `${pct}%`;
+
+    document.getElementById("heroStatsStrip").innerHTML = groups.map(g => `
+      <div class="hs-item">
+        <span class="hs-k px-en" style="color:${g.color}">${g.key}</span>
+        <span class="hs-v">${g.avg}</span>
+      </div>
+    `).join("");
+
+    renderRadar(groups);
+  }
+
+  function renderRadar(groups) {
+    const svg = document.getElementById("radarSvg");
+    const cx = 140, cy = 128, R = 84;
+    const maxStat = Math.max(20, Math.ceil(Math.max(...groups.map(g => g.avg)) / 5) * 5 + 5);
+    const angles = groups.map((_, i) => -Math.PI / 2 + (i * 2 * Math.PI) / groups.length);
+    const pt = (ang, ratio) => [cx + Math.cos(ang)*R*ratio, cy + Math.sin(ang)*R*ratio];
+    const polyPts = r => angles.map(a => pt(a, r).map(n => n.toFixed(1)).join(",")).join(" ");
+
+    let out = "";
+    [0.25, 0.5, 0.75, 1].forEach(r => {
+      out += `<polygon points="${polyPts(r)}" fill="none" stroke="#3c3f49" stroke-width="2" />`;
+    });
+    angles.forEach(a => {
+      const [x, y] = pt(a, 1);
+      out += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#2d3038" stroke-width="1.5" />`;
+    });
+    const dataPts = groups.map((g, i) => pt(angles[i], g.avg / maxStat).map(n => n.toFixed(1)).join(",")).join(" ");
+    out += `<polygon points="${dataPts}" fill="rgba(255,216,77,0.28)" stroke="#ffd84d" stroke-width="3" />`;
+    groups.forEach((g, i) => {
+      const [px, py] = pt(angles[i], g.avg / maxStat);
+      out += `<rect x="${(px-4).toFixed(1)}" y="${(py-4).toFixed(1)}" width="8" height="8" fill="${g.color}" stroke="#060914" stroke-width="1.5" />`;
+      const [lx, ly] = pt(angles[i], 1.24);
+      out += `<text x="${lx.toFixed(1)}" y="${(ly-2).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="${g.color}">${g.key}</text>`;
+      out += `<text x="${lx.toFixed(1)}" y="${(ly+12).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">${g.avg}</text>`;
+    });
+    svg.innerHTML = out;
+  }
+
+  function renderCondition() {
+    const cur = getCondition();
+    document.querySelectorAll(".cond-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.cond === cur));
+  }
+
+  function renderStatBreakdown() {
+    const { groups } = getGroupStats();
+    const maxSub = Math.max(25, Math.ceil(Math.max(...groups.flatMap(g => g.subs.map(s => s.val))) / 10) * 10);
+    document.getElementById("statBreakdown").innerHTML = groups.map(g => `
+      <div class="stat-group">
+        <div class="stat-group-head">
+          <span style="color:${g.color}">■ ${g.key} ${g.name}</span>
+          <span style="color:#fff">${g.avg}</span>
+        </div>
+        ${g.subs.map(s => `
+          <div class="substat-row">
+            <div class="substat-name">${s.name}</div>
+            <div class="substat-track"><div class="substat-fill" style="width:${Math.min(100, Math.round((s.val / maxSub) * 100))}%; background:${g.color}"></div></div>
+            <div class="substat-val">${s.val}</div>
+          </div>
+        `).join("")}
+      </div>
+    `).join("");
+  }
+
+  const RESERVE_SKILL_DEFS = [
+    { id: "int_apt", slot: "INT", rank: "C", color: "var(--int)", name: "적성검사의 기초", cond: "인적성 핵심 유형 10회 풀이 및 오답 정리", days: 14, rewardExp: 50, rewardGold: 10,
+      criteria: [{ key: "c1", label: "유형 풀이", target: 10, unit: "회" }],
+      quest: { id: "sq_int_apt", title: "인적성 1유형 풀이", rank: "D", est: "30분", desc: "문제 10개 풀고 오답 2개 원인 메모 (적성검사의 기초 +1회)", linkSkill: "int_apt", linkCrit: "c1", critDelta: 1 } },
+    { id: "int_read", slot: "INT", rank: "C", color: "var(--int)", name: "지식 탐험가", cond: "비문학 10챕터 읽기 및 핵심 요약", days: 14, rewardExp: 50, rewardGold: 10,
+      criteria: [{ key: "c1", label: "챕터 요약", target: 10, unit: "회" }],
+      quest: { id: "sq_int_read", title: "비문학 1챕터 요약", rank: "E", est: "25분", desc: "1챕터 읽고 핵심 3줄 메모 (지식 탐험가 +1회)", linkSkill: "int_read", linkCrit: "c1", critDelta: 1 } },
+    { id: "phy_iron", slot: "PHY", rank: "C", color: "var(--phy)", name: "강철의 육체 I", cond: "웨이트 점진적 과부하 10회 기록", days: 14, rewardExp: 50, rewardGold: 10,
+      criteria: [{ key: "c1", label: "중량 기록", target: 10, unit: "회" }],
+      quest: { id: "sq_phy_iron", title: "근력 본운동·중량 기록", rank: "D", est: "60분", desc: "메인 종목 3세트 이상 중량·횟수 기록 (강철의 육체 I +1회)", linkSkill: "phy_iron", linkCrit: "c1", critDelta: 1 } },
+    { id: "phy_box", slot: "PHY", rank: "C", color: "var(--phy)", name: "복서의 첫걸음", cond: "복싱 기본기·스파링/샌드백 10회 완료", days: 14, rewardExp: 50, rewardGold: 10,
+      criteria: [{ key: "c1", label: "복싱 훈련", target: 10, unit: "회" }],
+      quest: { id: "sq_phy_box", title: "복싱 1타임 완료", rank: "D", est: "50분", desc: "줄넘기·기본 스텝·샌드백 1타임 (복서의 첫걸음 +1회)", linkSkill: "phy_box", linkCrit: "c1", critDelta: 1 } },
+    { id: "spi_bible", slot: "SPI", rank: "C", color: "var(--spi)", name: "성경의 순례자", cond: "신약·구약 4장 통독 12회 누적", days: 14, rewardExp: 50, rewardGold: 10,
+      criteria: [{ key: "c1", label: "4장 통독", target: 12, unit: "회" }],
+      quest: { id: "sq_spi_bible", title: "성경 4장 묵상 기록", rank: "E", est: "25분", desc: "4장 완독 후 적용점 한 줄 작성 (성경의 순례자 +1회)", linkSkill: "spi_bible", linkCrit: "c1", critDelta: 1 } },
+    { id: "spi_ctrl", slot: "SPI", rank: "C", color: "var(--spi)", name: "자기 통제 I", cond: "하루 핵심 루틴 80% 이상 10회 달성", days: 14, rewardExp: 50, rewardGold: 10,
+      criteria: [{ key: "c1", label: "루틴 80%↑", target: 10, unit: "회" }],
+      quest: { id: "sq_spi_ctrl", title: "핵심 루틴 80% 점검", rank: "E", est: "5분", desc: "오늘 고정 퀘스트 4개 이상 완료 확인 (자기 통제 I +1회)", linkSkill: "spi_ctrl", linkCrit: "c1", critDelta: 1 } },
+    { id: "eco_indep", slot: "ECO", rank: "C", color: "var(--eco)", name: "경제적 독립의 시작", cond: "수입·지원 활동 탐색 및 목표 기록 10회", days: 14, rewardExp: 50, rewardGold: 10,
+      criteria: [{ key: "c1", label: "활동 기록", target: 10, unit: "회" }],
+      quest: { id: "sq_eco_indep", title: "소득·커리어 목표 점검", rank: "D", est: "20분", desc: "관심 직무 연봉·조건 1건 비교 메모 (경제적 독립 +1회)", linkSkill: "eco_indep", linkCrit: "c1", critDelta: 1 } },
+    { id: "eco_budget", slot: "ECO", rank: "C", color: "var(--eco)", name: "재정 관리의 기초", cond: "예산 점검 및 가계부 결산 12회", days: 14, rewardExp: 50, rewardGold: 10,
+      criteria: [{ key: "c1", label: "결산 기록", target: 12, unit: "회" }],
+      quest: { id: "sq_eco_budget", title: "일일 지출·예산 결산", rank: "F", est: "10분", desc: "소비 항목 분류 + 예산 잔액 확인 (재정 관리 +1회)", linkSkill: "eco_budget", linkCrit: "c1", critDelta: 1 } },
+    { id: "cha_style", slot: "CHA", rank: "C", color: "var(--cha)", name: "나만의 스타일 I", cond: "코디·이미지 기록 5세트 완성", days: 14, rewardExp: 50, rewardGold: 10,
+      criteria: [{ key: "c1", label: "코디 기록", target: 5, unit: "세트" }],
+      quest: { id: "sq_cha_style", title: "오늘의 코디 1세트 기록", rank: "F", est: "10분", desc: "상의·하의·신발 조합 사진/메모 1세트 (나만의 스타일 +1)", linkSkill: "cha_style", linkCrit: "c1", critDelta: 1 } },
+    { id: "cha_rel", slot: "CHA", rank: "C", color: "var(--cha)", name: "관계의 기술 I", cond: "의미 있는 연락·대화 8회 기록", days: 14, rewardExp: 50, rewardGold: 10,
+      criteria: [{ key: "c1", label: "교류 기록", target: 8, unit: "회" }],
+      quest: { id: "sq_cha_rel", title: "안부 연락·대화 1회", rank: "E", est: "10분", desc: "가족·친구·지인 1명에게 안부 메시지/통화 (관계의 기술 +1)", linkSkill: "cha_rel", linkCrit: "c1", critDelta: 1 } }
+  ];
+
+  /* Next-tier 3-choice unlock skills (revealed ONLY on master!) */
+  const UNLOCK_SKILL_DEFS = [
+    // INT: trade_1 -> 3 choices
+    { id: "trade_2", parent: "trade_1", slot: "INT", rank: "B", color: "var(--int)", name: "무역 실무 II", cond: "실전 수출입 사례 10건 분석·서류 점검", days: 21, rewardExp: 100, rewardGold: 20,
+      criteria: [{ key: "c1", label: "실전 사례 분석", target: 10, unit: "건" }],
+      quest: { id: "sq_trade_2", title: "수출입 사례·서류 1건 분석", rank: "C", est: "40분", desc: "L/C·B/L·인코텀즈 실전 사례 1건 정리 (무역 실무 II +1)", linkSkill: "trade_2", linkCrit: "c1", critDelta: 1 } },
+    { id: "global_biz_1", parent: "trade_1", slot: "INT", rank: "B", color: "var(--int)", name: "글로벌 비즈니스 I", cond: "영문 비즈니스 이메일·표현 10회 작성", days: 14, rewardExp: 100, rewardGold: 20,
+      criteria: [{ key: "c1", label: "영문 비즈니스", target: 10, unit: "회" }],
+      quest: { id: "sq_global_biz_1", title: "영문 비즈니스 메일 1편 작성", rank: "C", est: "30분", desc: "견적·문의·협상 영문 메일 1편 작성 (글로벌 비즈니스 I +1)", linkSkill: "global_biz_1", linkCrit: "c1", critDelta: 1 } },
+    { id: "trade_exam_1", parent: "trade_1", slot: "INT", rank: "B", color: "var(--int)", name: "무역영어 기출 I", cond: "기출 문제 풀이 및 오답 노트 8회", days: 14, rewardExp: 100, rewardGold: 20,
+      criteria: [{ key: "c1", label: "기출 회차", target: 8, unit: "회" }],
+      quest: { id: "sq_trade_exam_1", title: "무역영어 기출 20문항", rank: "C", est: "35분", desc: "기출 20문항 풀이 + 오답 3개 정리 (무역영어 기출 I +1)", linkSkill: "trade_exam_1", linkCrit: "c1", critDelta: 1 } },
+
+    // PHY: body_1 -> 3 choices
+    { id: "body_2", parent: "body_1", slot: "PHY", rank: "B", color: "var(--phy)", name: "육체의 재구성 II", cond: "점진적 과부하 운동 12회 기록", days: 21, rewardExp: 100, rewardGold: 20,
+      criteria: [{ key: "c1", label: "강화 운동", target: 12, unit: "회" }],
+      quest: { id: "sq_body_2", title: "중량·횟수 업 본운동", rank: "C", est: "60분", desc: "전 회차 대비 중량·반복수 1단계 이상 기록 (육체의 재구성 II +1)", linkSkill: "body_2", linkCrit: "c1", critDelta: 1 } },
+    { id: "power_box_1", parent: "body_1", slot: "PHY", rank: "B", color: "var(--phy)", name: "파워 복서 I", cond: "복싱 미트·샌드백·스텝 훈련 10회", days: 14, rewardExp: 100, rewardGold: 20,
+      criteria: [{ key: "c1", label: "복싱 집중 훈련", target: 10, unit: "회" }],
+      quest: { id: "sq_power_box_1", title: "복싱 집중 3라운드", rank: "C", est: "45분", desc: "줄넘기 5분 + 샌드백·쉐도우 3라운드 (파워 복서 I +1)", linkSkill: "power_box_1", linkCrit: "c1", critDelta: 1 } },
+    { id: "endurance_1", parent: "body_1", slot: "PHY", rank: "B", color: "var(--phy)", name: "강철의 심폐 I", cond: "유산소 30분 이상 10회 달성", days: 14, rewardExp: 100, rewardGold: 20,
+      criteria: [{ key: "c1", label: "유산소 완료", target: 10, unit: "회" }],
+      quest: { id: "sq_endurance_1", title: "러닝·유산소 30분", rank: "D", est: "30분", desc: "30분 연속 유산소(달리기·싸이클) 완료 (강철의 심폐 I +1)", linkSkill: "endurance_1", linkCrit: "c1", critDelta: 1 } },
+
+    // SPI: pray_1 -> 3 choices
+    { id: "pray_2", parent: "pray_1", slot: "SPI", rank: "B", color: "var(--spi)", name: "기도의 습관 II", cond: "20분 이상 깊은 기도 누적 12회", days: 21, rewardExp: 100, rewardGold: 20,
+      criteria: [{ key: "c1", label: "20분 기도", target: 12, unit: "회" }],
+      quest: { id: "sq_pray_2", title: "20분 집중 기도", rank: "D", est: "20분", desc: "타이머 20분 맞추고 집중 기도 1회 (기도의 습관 II +1)", linkSkill: "pray_2", linkCrit: "c1", critDelta: 1 } },
+    { id: "medit_1", parent: "pray_1", slot: "SPI", rank: "B", color: "var(--spi)", name: "묵상 노트 I", cond: "말씀·감사 한 줄 묵상 14회", days: 14, rewardExp: 100, rewardGold: 20,
+      criteria: [{ key: "c1", label: "묵상 기록", target: 14, unit: "회" }],
+      quest: { id: "sq_medit_1", title: "감사·말씀 묵상 3줄", rank: "E", est: "10분", desc: "오늘 말씀 한 구절 + 감사 제목 2줄 작성 (묵상 노트 I +1)", linkSkill: "medit_1", linkCrit: "c1", critDelta: 1 } },
+    { id: "focus_1", parent: "pray_1", slot: "SPI", rank: "B", color: "var(--spi)", name: "마음의 절제 I", cond: "디지털 디톡스·취침 전 30분 실천 12회", days: 14, rewardExp: 100, rewardGold: 20,
+      criteria: [{ key: "c1", label: "디톡스 실천", target: 12, unit: "회" }],
+      quest: { id: "sq_focus_1", title: "취침 전 30분 폰 내려놓기", rank: "D", est: "30분", desc: "잠들기 전 30분 숏폼·스마트폰 멈추기 (마음의 절제 I +1)", linkSkill: "focus_1", linkCrit: "c1", critDelta: 1 } },
+
+    // ECO: inv_1 -> 3 choices
+    { id: "inv_2", parent: "inv_1", slot: "ECO", rank: "B", color: "var(--eco)", name: "투자자의 원칙 II", cond: "기업 재무·실적 리포트 8건 분석", days: 21, rewardExp: 100, rewardGold: 20,
+      criteria: [{ key: "c1", label: "실적 분석", target: 8, unit: "건" }],
+      quest: { id: "sq_inv_2", title: "기업 실적·재무 1건 요약", rank: "C", est: "35분", desc: "매출·영업이익·밸류에이션 3줄 정리 (투자자의 원칙 II +1)", linkSkill: "inv_2", linkCrit: "c1", critDelta: 1 } },
+    { id: "asset_1", parent: "inv_1", slot: "ECO", rank: "B", color: "var(--eco)", name: "자산 배분 설계 I", cond: "포트폴리오 비중·리밸런싱 점검 6회", days: 14, rewardExp: 100, rewardGold: 20,
+      criteria: [{ key: "c1", label: "비중 점검", target: 6, unit: "회" }],
+      quest: { id: "sq_asset_1", title: "포트폴리오 비중 점검", rank: "D", est: "20분", desc: "현금·국내·해외·펀드 비중 확인 및 메모 (자산 배분 I +1)", linkSkill: "asset_1", linkCrit: "c1", critDelta: 1 } },
+    { id: "no_spend_1", parent: "inv_1", slot: "ECO", rank: "C", color: "var(--eco)", name: "지출 방어 I", cond: "예산 내 소비·무지출 점검 12회", days: 14, rewardExp: 50, rewardGold: 10,
+      criteria: [{ key: "c1", label: "예산 준수", target: 12, unit: "회" }],
+      quest: { id: "sq_no_spend_1", title: "일일 예산 준수 체크", rank: "E", est: "5분", desc: "불필요한 충동지출 0건 확인·기록 (지출 방어 I +1)", linkSkill: "no_spend_1", linkCrit: "c1", critDelta: 1 } },
+
+    // CHA: img_1 -> 3 choices
+    { id: "img_2", parent: "img_1", slot: "CHA", rank: "B", color: "var(--cha)", name: "이미지 메이킹 II", cond: "피부·헤어·자세 풀 루틴 14회", days: 21, rewardExp: 100, rewardGold: 20,
+      criteria: [{ key: "c1", label: "풀 루틴", target: 14, unit: "회" }],
+      quest: { id: "sq_img_2", title: "풀 그루밍·자세 점검", rank: "D", est: "15분", desc: "세안·보습·헤어 세팅 + 거울 자세 체크 (이미지 메이킹 II +1)", linkSkill: "img_2", linkCrit: "c1", critDelta: 1 } },
+    { id: "speech_1", parent: "img_1", slot: "CHA", rank: "B", color: "var(--cha)", name: "면접·화술 마스터 I", cond: "1분 자기소개·답변 소리내어 연습 10회", days: 14, rewardExp: 100, rewardGold: 20,
+      criteria: [{ key: "c1", label: "스피치 연습", target: 10, unit: "회" }],
+      quest: { id: "sq_speech_1", title: "1분 스피치 녹음·복기", rank: "D", est: "15분", desc: "질문 1개 골라 1분 답변 녹음 후 피드백 (화술 마스터 I +1)", linkSkill: "speech_1", linkCrit: "c1", critDelta: 1 } },
+    { id: "net_1", parent: "img_1", slot: "CHA", rank: "B", color: "var(--cha)", name: "인간관계 빌더 I", cond: "먼저 연락·감사 표현 8회 실천", days: 14, rewardExp: 100, rewardGold: 20,
+      criteria: [{ key: "c1", label: "먼저 연락", target: 8, unit: "회" }],
+      quest: { id: "sq_net_1", title: "먼저 안부·감사 메시지", rank: "E", est: "5분", desc: "지인 1명에게 먼저 감사·안부 1줄 보내기 (인간관계 빌더 I +1)", linkSkill: "net_1", linkCrit: "c1", critDelta: 1 } },
+
+    // FLEX: diet_1 -> 3 choices
+    { id: "diet_2", parent: "diet_1", slot: "FLEX", rank: "B", color: "var(--flex)", name: "식단 관리 II", cond: "단백질·수분 목표 달성 기록 14일", days: 21, rewardExp: 100, rewardGold: 20,
+      criteria: [{ key: "c1", label: "영양 기록", target: 14, unit: "일" }],
+      quest: { id: "sq_diet_2", title: "단백질·수분 목표 체크", rank: "D", est: "5분", desc: "단백질 2끼 이상 + 물 1.5L 기록 (식단 관리 II +1일)", linkSkill: "diet_2", linkCrit: "c1", critDelta: 1 } },
+    { id: "sleep_1", parent: "diet_1", slot: "FLEX", rank: "C", color: "var(--flex)", name: "수면 리듬 I", cond: "일정 시각 기상·7시간 수면 12회", days: 14, rewardExp: 50, rewardGold: 10,
+      criteria: [{ key: "c1", label: "수면 기록", target: 12, unit: "회" }],
+      quest: { id: "sq_sleep_1", title: "취침·기상 시각 기록", rank: "F", est: "3분", desc: "어젯밤 취침·오늘 기상 시각 체크 (수면 리듬 I +1회)", linkSkill: "sleep_1", linkCrit: "c1", critDelta: 1 } },
+    { id: "clean_1", parent: "diet_1", slot: "FLEX", rank: "C", color: "var(--flex)", name: "공간 정돈 I", cond: "책상·방 10분 정리 10회 완료", days: 14, rewardExp: 50, rewardGold: 10,
+      criteria: [{ key: "c1", label: "정리 완료", target: 10, unit: "회" }],
+      quest: { id: "sq_clean_1", title: "10분 공간 리셋", rank: "F", est: "10분", desc: "책상 위 물건 제자리·쓰레기 비우기 (공간 정돈 I +1회)", linkSkill: "clean_1", linkCrit: "c1", critDelta: 1 } }
+  ];
+
+  const ALL_SKILL_DEFS = [...INITIAL_SKILLS.filter(s => !s.empty), ...RESERVE_SKILL_DEFS, ...UNLOCK_SKILL_DEFS];
+  const getUnlockedIds = () => getJSON("lrpg_unlocked_skills", []);
+  const addUnlockedIds = (ids) => {
+    const set = new Set([...getUnlockedIds(), ...ids]);
+    localStorage.setItem("lrpg_unlocked_skills", JSON.stringify([...set]));
+  };
+  const findSkillDef = (id) => ALL_SKILL_DEFS.find(s => s.id === id);
+  const getEquippedSkills = () => {
+    const slots = ["INT", "PHY", "SPI", "ECO", "CHA", "FLEX"];
+    return slots.map(slot => {
+      const savedId = getStr("lrpg_slot:" + slot, "");
+      const def = (savedId && findSkillDef(savedId)) || INITIAL_SKILLS.find(s => s.slot === slot);
+      return def;
+    });
+  };
+  const getAllQuestPool = () => {
+    const extra = [...RESERVE_SKILL_DEFS, ...UNLOCK_SKILL_DEFS].map(s => s.quest).filter(Boolean);
+    return [...FIXED_QUESTS, ...SKILL_QUESTS, ...extra];
+  };
+
+  const getEffectiveQuest = (baseQ) => {
+    const ov = getJSON("lrpg_qedit:" + baseQ.id, null);
+    return ov ? { ...baseQ, ...ov } : baseQ;
+  };
+  const openSkillIds = new Set();
+
+  function renderQuests() {
+    document.getElementById("sundayBanner").style.display = IS_SUNDAY ? "block" : "none";
+    let fixedDone = 0;
+    const makeFixedCard = (baseQ) => {
+      const q = getEffectiveQuest(baseQ);
+      const doneData = getJSON(`lrpg_qdone:${TODAY}:${q.id}`, null);
+      if (doneData) fixedDone++;
+      const r = RANK_REWARD[q.rank] || RANK_REWARD.F;
+      return `
+        <div class="quest-item ${doneData ? "done" : ""}">
+          <div class="badges">
+            <span class="rank-tag rank-${q.rank}">${q.rank}급</span>
+            <span class="soft-tag">${q.est}</span>
+          </div>
+          <h3 class="quest-title">${q.title}</h3>
+          <div class="quest-desc">${q.desc}</div>
+          <div class="quest-foot">
+            <div class="quest-reward">+${r.exp} EXP · +${r.gold} G</div>
+            <div style="display:flex;gap:6px;">
+              ${doneData ? "" : `<button class="btn-px" style="padding:0 10px;" data-qedit="${q.id}">변경</button>`}
+              <button class="btn-px ${doneData ? "btn-ok" : "btn-gold"}" data-qid="${q.id}" ${doneData ? "disabled" : ""}>
+                ${doneData ? "완료됨" : "완료 보고"}
+              </button>
+            </div>
+          </div>
+        </div>`;
+    };
+    document.getElementById("fixedQuestList").innerHTML = FIXED_QUESTS.map(makeFixedCard).join("");
+    document.getElementById("dailyProgressLabel").textContent = `${fixedDone} / ${FIXED_QUESTS.length}`;
+
+    // Accordion Skill Growth Quests (with live slot swap!)
+    const activeSkills = getEquippedSkills();
+    const allBaseQ = getAllQuestPool();
+    const allQ = allBaseQ.map(getEffectiveQuest);
+    const slotOrder = ["INT", "PHY", "SPI", "ECO", "CHA", "FLEX"];
+    document.getElementById("skillQuestAccordion").innerHTML = activeSkills.map((sk, idx) => {
+      const displaySlot = slotOrder[idx] || sk.slot;
+      const st = getSkillState(sk);
+      const isOpen = openSkillIds.has(sk.id);
+      const linkedQuests = allQ.filter(q => q.linkSkill === sk.id);
+      const doneCount = linkedQuests.filter(q => Boolean(getJSON(`lrpg_qdone:${TODAY}:${q.id}`, null))).length;
+
+      const qBoxes = linkedQuests.map(q => {
+        const doneData = getJSON(`lrpg_qdone:${TODAY}:${q.id}`, null);
+        const r = RANK_REWARD[q.rank] || RANK_REWARD.F;
+        return `
+          <div class="sk-q-box ${doneData ? "done" : ""}">
+            <div class="badges">
+              <span class="rank-tag rank-${q.rank}">${q.rank}급</span>
+              <span class="soft-tag">${q.est}</span>
+            </div>
+            <div style="font-weight:700;color:#fff;font-size:13px;">${q.title}</div>
+            <div class="quest-desc">${q.desc}</div>
+            <div class="quest-foot" style="margin-top:8px;padding-top:6px;">
+              <span class="quest-reward">+${r.exp} EXP · +${r.gold} G</span>
+              <div style="display:flex;gap:6px;">
+                ${doneData ? "" : `<button class="btn-px" style="padding:0 10px;" data-qedit="${q.id}">변경</button>`}
+                <button class="btn-px ${doneData ? "btn-ok" : "btn-gold"}" data-qid="${q.id}" ${doneData ? "disabled" : ""}>
+                  ${doneData ? "완료됨" : "완료 보고"}
+                </button>
+              </div>
+            </div>
+          </div>`;
+      }).join("");
+
+      const critHtml = sk.criteria.map(c => {
+        const cur = Math.min(c.target, Math.max(0, Number(st.crit[c.key]) || 0));
+        const cpct = Math.round((cur / c.target) * 100);
+        return `<div class="crit-row" style="display:block;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <span>${c.label}</span>
+            <strong style="color:var(--gold)">${cur}/${c.target}${c.unit}</strong>
+          </div>
+          <div class="substat-track"><div class="substat-fill" style="width:${cpct}%;background:${sk.color}"></div></div>
+        </div>`;
+      }).join("");
+
+      return `
+        <div class="sk-acc ${isOpen ? "open" : ""}" data-acc="${sk.id}">
+          <button class="sk-acc-head" type="button" data-toggle="${sk.id}">
+            <div class="skill-top">
+              <div>
+                <span class="slot-tag" style="background:${displaySlot === "FLEX" ? "var(--flex)" : sk.color}">${displaySlot} · ${sk.rank}급</span>
+                <h3 class="skill-name">${sk.name}</h3>
+                <div class="shop-sub" style="margin-top:2px;">오늘 연동 퀘스트 ${linkedQuests.length}건${doneCount ? ` (${doneCount} 완료)` : ""}</div>
+              </div>
+              <div style="text-align:right;">
+                <div class="skill-pct">${st.mastered ? "MASTER" : st.pct + "%"}</div>
+                <div class="shop-sub">${isOpen ? "▲ 접기" : "▼ 펼치기"}</div>
+              </div>
+            </div>
+            <div class="skill-track" style="margin-top:8px;margin-bottom:0;">
+              <div class="skill-fill" style="width:${st.mastered ? 100 : st.pct}%; background:${st.mastered ? "var(--gold)" : sk.color}"></div>
+            </div>
+          </button>
+          <div class="sk-acc-body">
+            ${qBoxes}
+            <div style="margin-top:10px;">
+              <div class="shop-sub" style="margin-bottom:4px;color:var(--gold);">[마스터 조건 진행] ${sk.cond}</div>
+              ${critHtml}
+            </div>
+            <div class="skill-foot" style="margin-top:8px;">
+              <span>예상 ${sk.days}일 · 보상 ${sk.rewardExp} EXP / ${sk.rewardGold} G</span>
+              <div style="display:flex;gap:6px;">
+                <button class="btn-px" style="padding:0 10px;" data-swap="${displaySlot}">스킬 교체</button>
+                ${st.mastered ? `<strong style="color:var(--gold);align-self:center;">마스터 완료</strong>` :
+                  `<button class="btn-px btn-gold" data-master="${sk.id}" ${st.pct < 100 ? "disabled" : ""}>마스터 검증</button>`}
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }).join("");
+
+    const unlockedSet = new Set(getUnlockedIds());
+    const extraUnlocked = UNLOCK_SKILL_DEFS.filter(u => unlockedSet.has(u.id)).map(u => ({ slot: u.slot, name: u.name, note: "해금된 보유 후보" }));
+    document.getElementById("reserveSkillList").innerHTML = [...RESERVE_SKILLS, ...extraUnlocked].map(r => `
+      <div class="ach-chip"><strong>[${r.slot}] ${r.name}</strong><span>${r.note}</span></div>
+    `).join("");
+
+    document.querySelectorAll("[data-toggle]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.toggle;
+        if (openSkillIds.has(id)) openSkillIds.delete(id);
+        else openSkillIds.add(id);
+        renderQuests();
+      });
+    });
+
+    document.querySelectorAll("[data-qid]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const q = allQ.find(x => x.id === btn.dataset.qid);
+        if (q) openQuestModal(q);
+      });
+    });
+
+    document.querySelectorAll("[data-qedit]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const baseQ = allBaseQ.find(x => x.id === btn.dataset.qedit);
+        if (baseQ) openQuestEditModal(baseQ);
+      });
+    });
+
+    document.querySelectorAll("[data-swap]").forEach(btn => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openSkillSwapModal(btn.dataset.swap);
+      });
+    });
+
+    document.querySelectorAll("[data-master]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const sk = findSkillDef(btn.dataset.master);
+        if (sk) openSkillModal(sk);
+      });
+    });
+  }
+
+  function renderSkills() {
+    // Integrated into renderQuests() accordion
+  }
+
+  function renderShop() {
+    const gold = getGold();
+    document.getElementById("shopGoldLabel").textContent = `${gold.toLocaleString()} G`;
+    const draw = arr => arr.map(it => `
+      <div class="shop-row">
+        <div>
+          <div class="shop-name">${it.name}</div>
+          <div class="shop-sub">${it.desc}</div>
+        </div>
+        <button class="btn-px btn-gold" data-buy="${it.id}" ${gold < it.price ? "disabled" : ""}>${it.price} G</button>
+      </div>`).join("");
+    document.getElementById("shopGameList").innerHTML = draw(SHOP_GAME);
+    document.getElementById("shopRealList").innerHTML = draw(SHOP_REAL);
+
+    document.querySelectorAll("[data-buy]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const item = [...SHOP_GAME, ...SHOP_REAL].find(x => x.id === btn.dataset.buy);
+        if (!item || getGold() < item.price) return;
+        localStorage.setItem("lrpg_gold", String(getGold() - item.price));
+        localStorage.setItem("lrpg_inv:" + item.id, String(getNum("lrpg_inv:" + item.id, 0) + 1));
+        addLog({ type: "shop", title: `구매 · ${item.name}`, exp: 0, gold: -item.price, mins: 0 });
+        renderAll();
+        showToast(`${item.name} 획득!`);
+      });
+    });
+
+    const inv = [...SHOP_GAME, ...SHOP_REAL].map(it => ({ ...it, qty: getNum("lrpg_inv:" + it.id, 0) })).filter(x => x.qty > 0);
+    document.getElementById("inventoryList").innerHTML = inv.length === 0
+      ? `<div class="sec-sub">보유 아이템이 없습니다.</div>`
+      : inv.map(it => `<div class="shop-row">
+          <div><div class="shop-name">${it.name} ×${it.qty}</div><div class="shop-sub">${it.desc}</div></div>
+          <button class="btn-px" data-use="${it.id}">사용</button>
+        </div>`).join("");
+    document.querySelectorAll("[data-use]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const item = [...SHOP_GAME, ...SHOP_REAL].find(x => x.id === btn.dataset.use);
+        const q = getNum("lrpg_inv:" + item.id, 0);
+        if (q <= 0) return;
+        localStorage.setItem("lrpg_inv:" + item.id, String(q - 1));
+        addLog({ type: "use", title: `사용 · ${item.name}`, exp: 0, gold: 0, mins: 0 });
+        renderAll();
+        showToast(`${item.name} 사용 완료`);
+      });
+    });
+  }
+
+  function renderTitles() {
+    const eq = getEquippedTitle();
+    const canChange = getTitleLastChanged() !== TODAY;
+    document.getElementById("titleChangeInfo").textContent = canChange ? "오늘 교체 가능" : "오늘 교체 완료";
+    document.getElementById("titleList").innerHTML = TITLES.map(t => {
+      const isEq = t.id === eq;
+      return `<div class="title-card ${isEq ? "equipped" : ""}">
+        <div>
+          <div style="font-weight:700;color:#fff;font-size:13px;">${t.name} <span class="soft-tag">${t.rarity}</span></div>
+          <div class="shop-sub" style="margin-top:3px;">${t.effect}</div>
+        </div>
+        <button class="btn-px ${isEq ? "btn-gold" : ""}" data-title="${t.id}" ${isEq || !canChange ? "disabled" : ""}>${isEq ? "장착중" : "장착"}</button>
+      </div>`;
+    }).join("");
+    document.querySelectorAll("[data-title]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (getTitleLastChanged() === TODAY) return;
+        localStorage.setItem("lrpg_title_eq", btn.dataset.title);
+        localStorage.setItem("lrpg_title_changed_date", TODAY);
+        renderAll();
+        showToast("칭호 장착 완료!");
+      });
+    });
+  }
+
+  function renderLogs() {
+    const logs = getAllLogs();
+    const todayLogs = logs.filter(l => l.date === TODAY && l.type === "quest");
+    const todayExp = logs.filter(l => l.date === TODAY).reduce((s, l) => s + (l.exp || 0), 0);
+    const todayGold = logs.filter(l => l.date === TODAY && (l.gold || 0) > 0).reduce((s, l) => s + (l.gold || 0), 0);
+    const todayMins = todayLogs.reduce((s, l) => s + (l.mins || 0), 0);
+    document.getElementById("repDate").textContent = TODAY;
+    document.getElementById("dailyReportBox").innerHTML =
+      `· 완료 퀘스트: <strong style="color:#fff">${todayLogs.length}건</strong><br>` +
+      `· 활동 시간: <strong style="color:#fff">${todayMins}분</strong><br>` +
+      `· 획득 EXP: <strong style="color:var(--exp)">+${todayExp} EXP</strong><br>` +
+      `· 획득 골드: <strong style="color:var(--gold)">+${todayGold} G</strong>`;
+    document.getElementById("totalMinutesText").textContent = `${logs.reduce((s,l)=>s+(l.mins||0),0)}분`;
+    document.getElementById("totalQuestsText").textContent = `${logs.filter(l=>l.type==="quest").length}건`;
+    document.getElementById("logList").innerHTML = logs.length === 0
+      ? `<div class="sec-sub">아직 정산 기록이 없습니다.</div>`
+      : logs.slice(0, 40).map(l => `<div class="log-row">
+          <div><strong style="color:#fff">${l.title}</strong><div class="shop-sub">${l.date}${l.mins ? ` · ${l.mins}분` : ""}</div></div>
+          <div class="log-gain">${l.exp ? `+${l.exp} EXP` : ""}${l.exp && l.gold ? " " : ""}${l.gold ? `${l.gold>0?"+":""}${l.gold} G` : ""}</div>
+        </div>`).join("");
+  }
+
+  let pendingQuest = null;
+  function openQuestModal(q) {
+    pendingQuest = q;
+    document.getElementById("qmTitle").textContent = `[${q.rank}급] ${q.title}`;
+    document.getElementById("qmDesc").textContent = q.desc;
+    document.getElementById("qmMinutes").value = "0";
+    updateQuestPreview();
+    document.getElementById("questModal").classList.add("open");
+  }
+  function updateQuestPreview() {
+    if (!pendingQuest) return;
+    const mins = Math.max(0, Math.floor(Number(document.getElementById("qmMinutes").value) || 0));
+    const actExp = Math.floor((mins / 60) * 20);
+    const r = RANK_REWARD[pendingQuest.rank];
+    document.getElementById("qmPreview").innerHTML =
+      `활동 EXP: <strong>${actExp}</strong> (${mins}분) + 보너스: <strong>+${r.exp} EXP / +${r.gold} G</strong><br>` +
+      `합계: <strong>+${actExp + r.exp} EXP · +${r.gold} G</strong>`;
+  }
+  document.getElementById("qmMinutes").addEventListener("input", updateQuestPreview);
+  document.getElementById("qmCancel").addEventListener("click", () => { document.getElementById("questModal").classList.remove("open"); pendingQuest = null; });
+  document.getElementById("qmConfirm").addEventListener("click", () => {
+    if (!pendingQuest) return;
+    const q = pendingQuest;
+    const doneKey = `lrpg_qdone:${TODAY}:${q.id}`;
+    if (localStorage.getItem(doneKey)) { document.getElementById("questModal").classList.remove("open"); return; }
+    const mins = Math.max(0, Math.floor(Number(document.getElementById("qmMinutes").value) || 0));
+    const r = RANK_REWARD[q.rank];
+    const gainExp = Math.floor((mins / 60) * 20) + r.exp;
+    const prevLv = calcLevelState(getTotalExp()).level;
+    localStorage.setItem("lrpg_exp_total", String(getTotalExp() + gainExp));
+    localStorage.setItem("lrpg_gold", String(getGold() + r.gold));
+    localStorage.setItem(doneKey, JSON.stringify({ mins, exp: gainExp, gold: r.gold }));
+    if (q.linkSkill && q.linkCrit && q.critDelta) {
+      const sk = findSkillDef(q.linkSkill);
+      const c = sk && sk.criteria.find(x => x.key === q.linkCrit);
+      if (sk && c) {
+        const st = getSkillState(sk);
+        if (!st.mastered) {
+          const nextVal = Math.min(c.target, (Number(st.crit[q.linkCrit]) || 0) + q.critDelta);
+          localStorage.setItem("lrpg_skill:" + sk.id, JSON.stringify({ crit: { ...st.crit, [q.linkCrit]: nextVal }, mastered: false }));
+        }
+      }
+    }
+    addLog({ id: `q_${TODAY}_${q.id}`, type: "quest", title: `[${q.rank}] ${q.title}`, exp: gainExp, gold: r.gold, mins });
+    const nextLv = calcLevelState(getTotalExp()).level;
+    document.getElementById("questModal").classList.remove("open");
+    pendingQuest = null;
+    renderAll();
+    showToast(nextLv > prevLv ? `★ LEVEL UP! LV.${nextLv} 달성!` : `+${gainExp} EXP · +${r.gold} G 획득!`);
+  });
+
+  let editingBaseQuest = null;
+  function openQuestEditModal(baseQ) {
+    editingBaseQuest = baseQ;
+    const q = getEffectiveQuest(baseQ);
+    document.getElementById("qeTitle").value = q.title;
+    document.getElementById("qeDesc").value = q.desc;
+    document.getElementById("qeRank").value = q.rank;
+    document.getElementById("qeEst").value = q.est;
+    document.getElementById("questEditModal").classList.add("open");
+  }
+  document.getElementById("qeCancel").addEventListener("click", () => {
+    document.getElementById("questEditModal").classList.remove("open");
+    editingBaseQuest = null;
+  });
+  document.getElementById("qeReset").addEventListener("click", () => {
+    if (!editingBaseQuest) return;
+    localStorage.removeItem("lrpg_qedit:" + editingBaseQuest.id);
+    document.getElementById("questEditModal").classList.remove("open");
+    editingBaseQuest = null;
+    renderQuests();
+    showToast("기본 퀘스트로 되돌렸어요.");
+  });
+  document.getElementById("qeSave").addEventListener("click", () => {
+    if (!editingBaseQuest) return;
+    const title = document.getElementById("qeTitle").value.trim() || editingBaseQuest.title;
+    const desc = document.getElementById("qeDesc").value.trim() || editingBaseQuest.desc;
+    const rank = document.getElementById("qeRank").value || editingBaseQuest.rank;
+    const est = document.getElementById("qeEst").value.trim() || editingBaseQuest.est;
+    localStorage.setItem("lrpg_qedit:" + editingBaseQuest.id, JSON.stringify({ title, desc, rank, est }));
+    document.getElementById("questEditModal").classList.remove("open");
+    editingBaseQuest = null;
+    renderQuests();
+    showToast("퀘스트 변경 완료!");
+  });
+
+  function openSkillSwapModal(slot) {
+    const slotIdx = ["INT", "PHY", "SPI", "ECO", "CHA", "FLEX"].indexOf(slot);
+    const curDef = slotIdx >= 0 ? getEquippedSkills()[slotIdx] : null;
+    const unlockedSet = new Set(getUnlockedIds());
+    const candidates = slot === "FLEX"
+      ? ALL_SKILL_DEFS.filter(s => s.slot === "FLEX" || RESERVE_SKILL_DEFS.some(r => r.id === s.id) || unlockedSet.has(s.id))
+      : ALL_SKILL_DEFS.filter(s => s.slot === slot && (!s.parent || unlockedSet.has(s.id)));
+    document.getElementById("ssTitle").textContent = `${slot} 슬롯 스킬 교체`;
+    document.getElementById("ssList").innerHTML = candidates.map(c => {
+      const isCur = curDef && curDef.id === c.id;
+      const st = getSkillState(c);
+      return `<div class="title-card ${isCur ? "equipped" : ""}" style="margin-bottom:8px;">
+        <div>
+          <div style="font-weight:700;color:#fff;font-size:13px;">${c.name} <span class="soft-tag">${st.mastered ? "MASTER" : st.pct + "%"}</span></div>
+          <div class="shop-sub" style="margin-top:2px;">${c.cond}</div>
+        </div>
+        <button class="btn-px ${isCur ? "" : "btn-gold"}" data-pickskill="${slot}:${c.id}" ${isCur ? "disabled" : ""}>${isCur ? "장착중" : "선택"}</button>
+      </div>`;
+    }).join("");
+    document.getElementById("ssList").querySelectorAll("[data-pickskill]").forEach(b => {
+      b.addEventListener("click", () => {
+        const [sl, sid] = b.dataset.pickskill.split(":");
+        localStorage.setItem("lrpg_slot:" + sl, sid);
+        openSkillIds.add(sid);
+        document.getElementById("skillSwapModal").classList.remove("open");
+        renderQuests();
+        const picked = findSkillDef(sid);
+        showToast(`${picked ? picked.name : "스킬"}로 교체했어요!`);
+      });
+    });
+    document.getElementById("skillSwapModal").classList.add("open");
+  }
+  document.getElementById("ssCancel").addEventListener("click", () => {
+    document.getElementById("skillSwapModal").classList.remove("open");
+  });
+
+  function playFanfare() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "square";
+        osc.frequency.value = freq;
+        const t = ctx.currentTime + i * 0.085;
+        gain.gain.setValueAtTime(0.06, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.25);
+      });
+    } catch (e) {}
+  }
+
+  function playUnlockFx(labelText) {
+    playFanfare();
+    const appEl = document.querySelector(".app");
+    if (appEl) {
+      appEl.classList.remove("fx-shake");
+      void appEl.offsetWidth;
+      appEl.classList.add("fx-shake");
+      setTimeout(() => appEl.classList.remove("fx-shake"), 480);
+    }
+
+    const flash = document.createElement("div");
+    flash.className = "fx-flash";
+    document.body.appendChild(flash);
+    setTimeout(() => flash.remove(), 900);
+
+    const ring1 = document.createElement("div");
+    ring1.className = "fx-ring";
+    document.body.appendChild(ring1);
+    setTimeout(() => ring1.remove(), 800);
+
+    const ring2 = document.createElement("div");
+    ring2.className = "fx-ring delay";
+    document.body.appendChild(ring2);
+    setTimeout(() => ring2.remove(), 950);
+
+    const pop = document.createElement("div");
+    pop.className = "fx-pop-banner px-en";
+    pop.textContent = labelText || "★ MASTERED! ★";
+    document.body.appendChild(pop);
+    setTimeout(() => pop.remove(), 1100);
+
+    const colors = ["#ffd84d", "#fff5a5", "#5ce1e6", "#ff6b6b", "#c084fc", "#4ade80", "#ffffff"];
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2;
+    const burst = (count, minD, maxD, sizeBase, delayMs) => {
+      setTimeout(() => {
+        for (let i = 0; i < count; i++) {
+          const sp = document.createElement("div");
+          sp.className = "fx-spark";
+          const sz = sizeBase + (i % 3) * 4;
+          sp.style.width = sz + "px";
+          sp.style.height = sz + "px";
+          const ang = (Math.PI * 2 * i) / count + (Math.random() * 0.3);
+          const dist = minD + Math.random() * (maxD - minD);
+          sp.style.left = (cx - sz / 2) + "px";
+          sp.style.top = (cy - sz / 2) + "px";
+          sp.style.background = colors[(i + delayMs) % colors.length];
+          sp.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+          sp.style.setProperty("--dy", Math.sin(ang) * dist + "px");
+          document.body.appendChild(sp);
+          setTimeout(() => sp.remove(), 1120);
+        }
+      }, delayMs);
+    };
+    burst(36, 90, 260, 10, 0);
+    burst(28, 120, 310, 8, 160);
+  }
+
+  function getNext3Choices(masteredSk) {
+    const direct = UNLOCK_SKILL_DEFS.filter(u => u.parent === masteredSk.id);
+    if (direct.length >= 3) return direct.slice(0, 3);
+    const pool = ALL_SKILL_DEFS.filter(s =>
+      s.id !== masteredSk.id && !getSkillState(s).mastered &&
+      (s.slot === masteredSk.slot || s.slot === "FLEX")
+    );
+    return pool.slice(0, 3);
+  }
+
+  function openUnlockModal(masteredSk, slot, expGain, goldGain) {
+    const choices = getNext3Choices(masteredSk);
+    addUnlockedIds(choices.map(c => c.id));
+    document.getElementById("unBanner").textContent = `★ ${masteredSk.name} MASTER! ★`;
+    document.getElementById("unTitle").textContent = `다음 단계 후보 3개 해금!`;
+    document.getElementById("unDesc").textContent =
+      `보상 +${expGain} EXP · +${goldGain} G 정산 완료! 바로 이어서 할 1개를 선택하세요. (나머지 2개는 보유 후보에 저장)`;
+    document.getElementById("unList").innerHTML = choices.map((c, idx) => `
+      <div class="unlock-opt">
+        <div>
+          <div style="font-weight:700;color:#fff;font-size:13px;">
+            ${idx === 0 ? "★ " : ""}${c.name} <span class="soft-tag">${c.rank}급 · ${c.days}일</span>
+          </div>
+          <div class="shop-sub" style="margin-top:3px;">${c.cond}</div>
+          <div class="shop-sub" style="color:var(--gold);margin-top:2px;">보상 ${c.rewardExp} EXP / ${c.rewardGold} G</div>
+        </div>
+        <button class="btn-px btn-gold" data-unlockpick="${slot}:${c.id}">장착</button>
+      </div>
+    `).join("");
+
+    document.getElementById("unList").querySelectorAll("[data-unlockpick]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [sl, sid] = btn.dataset.unlockpick.split(":");
+        localStorage.setItem("lrpg_slot:" + sl, sid);
+        openSkillIds.add(sid);
+        document.getElementById("unlockModal").classList.remove("open");
+        renderAll();
+        const picked = findSkillDef(sid);
+        playUnlockFx();
+        showToast(`▶ ${picked ? picked.name : "새 스킬"} 장착 완료!`);
+      });
+    });
+
+    document.getElementById("unlockModal").classList.add("open");
+  }
+  document.getElementById("unLater").addEventListener("click", () => {
+    document.getElementById("unlockModal").classList.remove("open");
+  });
+
+  const previewBtn = document.getElementById("btnPreviewFx");
+  if (previewBtn) {
+    previewBtn.addEventListener("click", () => {
+      playUnlockFx("★ SKILL MASTER! ★");
+      const sample = INITIAL_SKILLS[0]; // 무역 실무 I
+      const choices = UNLOCK_SKILL_DEFS.filter(u => u.parent === sample.id);
+      document.getElementById("unBanner").textContent = `★ PREVIEW · ${sample.name} MASTER! ★`;
+      document.getElementById("unTitle").textContent = `해금 이펙트 미리보기 (미저장)`;
+      document.getElementById("unDesc").textContent = `실제 마스터 시 이렇게 보상 정산과 함께 다음 단계 후보 3개가 열립니다! (현재는 미리보기라 저장되지 않아요)`;
+      document.getElementById("unList").innerHTML = choices.map((c, idx) => `
+        <div class="unlock-opt">
+          <div>
+            <div style="font-weight:700;color:#fff;font-size:13px;">
+              ${idx === 0 ? "★ " : ""}${c.name} <span class="soft-tag">${c.rank}급 · ${c.days}일</span>
+            </div>
+            <div class="shop-sub" style="margin-top:3px;">${c.cond}</div>
+            <div class="shop-sub" style="color:var(--gold);margin-top:2px;">보상 ${c.rewardExp} EXP / ${c.rewardGold} G</div>
+          </div>
+          <span class="soft-tag">예시</span>
+        </div>
+      `).join("");
+      setTimeout(() => document.getElementById("unlockModal").classList.add("open"), 460);
+    });
+  }
+
+  let pendingSkill = null;
+  function openSkillModal(sk) {
+    pendingSkill = sk;
+    const eqBonus = getEquippedTitle() === "t_start" ? 10 : 0;
+    document.getElementById("smTitle").textContent = `${sk.name} 마스터`;
+    document.getElementById("smDesc").textContent = `조건: ${sk.cond}\n보상: +${sk.rewardExp} EXP${eqBonus ? ` (+칭호 ${eqBonus})` : ""} · +${sk.rewardGold} G`;
+    document.getElementById("skillModal").classList.add("open");
+  }
+  document.getElementById("smCancel").addEventListener("click", () => { document.getElementById("skillModal").classList.remove("open"); pendingSkill = null; });
+  document.getElementById("smConfirm").addEventListener("click", () => {
+    if (!pendingSkill) return;
+    const sk = pendingSkill;
+    const expGain = sk.rewardExp + (getEquippedTitle() === "t_start" ? 10 : 0);
+    const goldGain = sk.rewardGold;
+    const st = getSkillState(sk);
+    const slots = ["INT", "PHY", "SPI", "ECO", "CHA", "FLEX"];
+    const eqIdx = getEquippedSkills().findIndex(s => s && s.id === sk.id);
+    const targetSlot = eqIdx >= 0 ? slots[eqIdx] : sk.slot;
+
+    localStorage.setItem("lrpg_skill:" + sk.id, JSON.stringify({ crit: st.crit, mastered: true }));
+    localStorage.setItem("lrpg_exp_total", String(getTotalExp() + expGain));
+    localStorage.setItem("lrpg_gold", String(getGold() + goldGain));
+    addLog({ id: `m_${sk.id}`, type: "master", title: `마스터 · ${sk.name}`, exp: expGain, gold: goldGain, mins: 0 });
+    document.getElementById("skillModal").classList.remove("open");
+    pendingSkill = null;
+    renderAll();
+    playUnlockFx(`★ ${sk.name} MASTER! ★`);
+    setTimeout(() => openUnlockModal(sk, targetSlot, expGain, goldGain), 460);
+  });
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+    });
+  });
+  document.querySelectorAll(".cond-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      localStorage.setItem("lrpg_cond:" + TODAY, btn.dataset.cond);
+      renderCondition();
+      showToast(`컨디션: ${btn.dataset.cond}`);
+    });
+  });
+
+  function renderAll() {
+    renderSeason();
+    renderHero();
+    renderCondition();
+    renderStatBreakdown();
+    renderQuests();
+    renderSkills();
+    renderShop();
+    renderTitles();
+    renderLogs();
+  }
+  renderAll();
+
+  const qq = document.getElementById("btnQuickQuest");
+  if (qq) {
+    qq.addEventListener("click", () => {
+      const btn = document.querySelector("[data-tab=quests]");
+      if (btn) btn.click();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  const expBtn = document.getElementById("btnExportSave");
+  if (expBtn) {
+    expBtn.addEventListener("click", () => {
+      const data = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("lrpg_")) data[k] = localStorage.getItem(k);
+      }
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "life-rpg-save-" + TODAY + ".json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("세이브 파일 저장 완료!");
+    });
+  }
+
+  const impInput = document.getElementById("fileImportSave");
+  if (impInput) {
+    impInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const obj = JSON.parse(String(reader.result));
+          Object.keys(obj).forEach(k => {
+            if (k.startsWith("lrpg_")) localStorage.setItem(k, String(obj[k]));
+          });
+          renderAll();
+          showToast("세이브 복구 완료!");
+        } catch (err) {
+          showToast("올바른 JSON 파일이 아닙니다.");
+        }
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+
+})();
+</script>
+</body>
+</html>
