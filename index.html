@@ -1420,6 +1420,9 @@
       <div id="skinOptListInline" style="margin-bottom:12px;"></div>
       <div class="field-label">배경 색상 테마</div>
       <div id="themeOptListInline"></div>
+      <div style="margin-top:12px;padding-top:10px;border-top:2px dashed rgba(255,255,255,0.16);display:flex;gap:8px;">
+        <button class="btn-px" id="btnEditProfile" style="flex:1;">프로필 다시 설정</button>
+      </div>
     </div>
 
     <div class="grid-2">
@@ -1541,6 +1544,26 @@
     <div id="unList"></div>
     <div class="modal-actions">
       <button class="btn-px" id="unLater">나중에 고르기</button>
+    </div>
+  </div>
+</div>
+
+<!-- First-time Onboarding Modal -->
+<div class="modal-backdrop" id="onboardModal">
+  <div class="modal">
+    <div class="unlock-banner px-en">★ NEW PLAYER ★</div>
+    <h3>LIFE RPG 시작 설정</h3>
+    <p>처음 오신 모험가님, 기본 프로필을 설정하고 시즌을 시작하세요!</p>
+    <label class="field-label" for="obName">플레이어 이름</label>
+    <input class="field-input" id="obName" type="text" maxlength="20" placeholder="예: 홍길동" />
+    <label class="field-label" for="obStartDate">시즌 1 시작일</label>
+    <input class="field-input" id="obStartDate" type="date" />
+    <label class="field-label">UI 스타일 스킨</label>
+    <div id="obSkinRow" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;"></div>
+    <label class="field-label">배경 색상 테마</label>
+    <div id="obThemeRow" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"></div>
+    <div class="modal-actions">
+      <button class="btn-px btn-gold" id="obStartBtn" style="width:100%;">▶ 모험 시작하기</button>
     </div>
   </div>
 </div>
@@ -1774,8 +1797,17 @@
     toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
   }
 
+  const getPlayerName = () => getStr("lrpg_player_name", "Cyan Kim");
+  const getSeasonStartStr = () => getStr("lrpg_season_start", "2027-01-01");
+
   function renderSeason() {
-    const diffDays = Math.ceil((SEASON_START.getTime() - Date.now()) / 86400000);
+    const startStr = getSeasonStartStr();
+    const start = new Date(startStr + "T00:00:00+09:00");
+    const diffDays = Math.ceil((start.getTime() - Date.now()) / 86400000);
+    const descEl = document.getElementById("seasonDesc");
+    if (descEl) descEl.textContent = `${startStr} 개막`;
+    const nameEl = document.querySelector(".player-name");
+    if (nameEl) nameEl.textContent = getPlayerName();
     if (diffDays > 0) {
       document.getElementById("seasonTitle").textContent = "SEASON 01 대기";
       document.getElementById("seasonDesc").textContent = "2027-01-01 개막";
@@ -2691,8 +2723,48 @@
     renderTitles();
     renderLogs();
   }
-  renderAll();
+  function openOnboardModal(isEdit) {
+    document.getElementById("obName").value = getStr("lrpg_player_name", isEdit ? getPlayerName() : "");
+    document.getElementById("obStartDate").value = getStr("lrpg_season_start", "2027-01-01");
+    let pickSkin = getStr("lrpg_skin", "pixel");
+    let pickTheme = getStr("lrpg_theme", "black");
 
+    const drawPickers = () => {
+      document.getElementById("obSkinRow").innerHTML = SKINS.map(s => `
+        <button type="button" class="btn-px ${s.id === pickSkin ? "btn-gold" : ""}" style="font-size:11px;min-height:38px;padding:4px 6px;" data-obskin="${s.id}">${s.name.split(" (")[0]}</button>
+      `).join("");
+      document.getElementById("obThemeRow").innerHTML = THEMES.map(t => `
+        <button type="button" class="btn-px ${t.id === pickTheme ? "btn-gold" : ""}" style="font-size:11px;min-height:34px;padding:4px 8px;" data-obtheme="${t.id}">
+          <span style="display:inline-block;width:10px;height:10px;background:${t.color};border:1px solid #fff;margin-right:4px;vertical-align:middle;"></span>${t.name.split(" ")[0]}
+        </button>
+      `).join("");
+      document.querySelectorAll("[data-obskin]").forEach(b => b.addEventListener("click", () => {
+        pickSkin = b.dataset.obskin; applySkin(pickSkin); drawPickers();
+      }));
+      document.querySelectorAll("[data-obtheme]").forEach(b => b.addEventListener("click", () => {
+        pickTheme = b.dataset.obtheme; applyTheme(pickTheme); drawPickers();
+      }));
+    };
+    drawPickers();
+    document.getElementById("onboardModal").classList.add("open");
+  }
+  const obStartBtn = document.getElementById("obStartBtn");
+  if (obStartBtn) {
+    obStartBtn.addEventListener("click", () => {
+      const nm = document.getElementById("obName").value.trim() || "모험가";
+      const sd = document.getElementById("obStartDate").value || "2027-01-01";
+      localStorage.setItem("lrpg_player_name", nm);
+      localStorage.setItem("lrpg_season_start", sd);
+      localStorage.setItem("lrpg_onboarded", "1");
+      document.getElementById("onboardModal").classList.remove("open");
+      renderAll();
+      showToast(`환영합니다, ${nm}님!`);
+    });
+  }
+  const editProfBtn = document.getElementById("btnEditProfile");
+  if (editProfBtn) editProfBtn.addEventListener("click", () => openOnboardModal(true));
+
+  
   const qq = document.getElementById("btnQuickQuest");
   if (qq) {
     qq.addEventListener("click", () => {
@@ -2746,6 +2818,9 @@
     });
   }
 
+  renderAll();
+  const hasExisting = getStr("lrpg_onboarded", "") === "1" || getStr("lrpg_skin", "") !== "" || getStr("lrpg_theme", "") !== "" || getTotalExp() > 0;
+  if (!hasExisting) openOnboardModal(false);
 })();
 </script>
 </body>
