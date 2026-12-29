@@ -1191,10 +1191,7 @@
   <!-- Season banner -->
   <div class="win win-gold season-bar">
     <div><strong id="seasonTitle">시즌 1 시작 대기</strong> · <span id="seasonDesc">2027-01-01 개막</span></div>
-    <div style="display:flex;align-items:center;gap:6px;">
-      <span class="season-pill px-en" id="seasonPill">D-3</span>
-      <button class="gear-btn" id="btnThemeSettings" type="button" aria-label="배경 테마 설정">⚙️</button>
-    </div>
+    <span class="season-pill px-en" id="seasonPill">D-3</span>
   </div>
 
   <!-- Central Radial Command Hub -->
@@ -1250,7 +1247,7 @@
         <span class="ob-ico">👑</span><span>칭호·업적</span>
       </button>
       <button class="orbit-btn pos-4 tab-btn" data-tab="logs" role="tab">
-        <span class="ob-ico">📖</span><span>로그</span>
+        <span class="ob-ico">⚙️</span><span>로그·설정</span>
       </button>
     </div>
 
@@ -1412,8 +1409,19 @@
     </div>
   </section>
 
-  <!-- TAB 6: LOGS -->
+  <!-- TAB 6: LOGS & SETTINGS -->
   <section class="panel" id="panel-logs">
+    <div class="win">
+      <div class="sec-head">
+        <h2 class="sec-title">▣ UI 스타일 & 배경 테마</h2>
+        <span class="sec-sub">자동 저장</span>
+      </div>
+      <div class="field-label" style="margin-top:2px;">UI 스타일 스킨</div>
+      <div id="skinOptListInline" style="margin-bottom:12px;"></div>
+      <div class="field-label">배경 색상 테마</div>
+      <div id="themeOptListInline"></div>
+    </div>
+
     <div class="grid-2">
       <div class="win">
         <div class="sec-head">
@@ -2632,7 +2640,47 @@
   const tmClose = document.getElementById("tmClose");
   if (tmClose) tmClose.addEventListener("click", () => document.getElementById("themeModal").classList.remove("open"));
 
+  function renderSettingsInline() {
+    const curSkin = getStr("lrpg_skin", "pixel");
+    const curTheme = getStr("lrpg_theme", "black");
+    const sEl = document.getElementById("skinOptListInline");
+    const tEl = document.getElementById("themeOptListInline");
+    if (sEl) {
+      sEl.innerHTML = SKINS.map(s => `
+        <button class="theme-opt ${s.id === curSkin ? "active" : ""}" data-pickskin-in="${s.id}" type="button">
+          <span>${s.name}</span>
+          <span>${s.id === curSkin ? "적용중" : "선택"}</span>
+        </button>
+      `).join("");
+      sEl.querySelectorAll("[data-pickskin-in]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          applySkin(btn.dataset.pickskinIn);
+          renderSettingsInline();
+          const name = (SKINS.find(x => x.id === btn.dataset.pickskinIn) || {}).name;
+          showToast(`스타일 변경 · ${name}`);
+        });
+      });
+    }
+    if (tEl) {
+      tEl.innerHTML = THEMES.map(t => `
+        <button class="theme-opt ${t.id === curTheme ? "active" : ""}" data-picktheme-in="${t.id}" type="button">
+          <span><span class="theme-swatch" style="background:${t.color};"></span>${t.name}</span>
+          <span>${t.id === curTheme ? "적용중" : "선택"}</span>
+        </button>
+      `).join("");
+      tEl.querySelectorAll("[data-picktheme-in]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          applyTheme(btn.dataset.pickthemeIn);
+          renderSettingsInline();
+          const name = (THEMES.find(x => x.id === btn.dataset.pickthemeIn) || {}).name;
+          showToast(`테마 변경 · ${name}`);
+        });
+      });
+    }
+  }
+
   function renderAll() {
+    renderSettingsInline();
     renderSeason();
     renderHero();
     renderCondition();
