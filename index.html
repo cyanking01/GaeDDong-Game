@@ -26,7 +26,8 @@
    * 눌리는 손맛이 있는 버튼으로 진짜 RPG 게임 안에 들어온 느낌을 준다.
    */
 
-  :root {
+  :root,
+  html[data-theme="black"] {
     --bg: #050507;
     --bg-grid: rgba(255, 255, 255, 0.045);
     --win: #111216;
@@ -50,6 +51,132 @@
     --ok: #4ade80;
     --ok-bg: #0f2618;
     --warn: #fb923c;
+  }
+  html[data-theme="blue"] {
+    --bg: #0b1024;
+    --bg-grid: rgba(92, 134, 255, 0.08);
+    --win: #14224a;
+    --win-dark: #0e1836;
+    --win-sub: #1c2f63;
+    --border: #f0f4ff;
+    --border-dim: #7b93cc;
+    --border-shadow: #060914;
+    --text: #f6f8ff;
+    --text-muted: #adc0eb;
+    --ok-bg: #113827;
+  }
+  html[data-theme="green"] {
+    --bg: #07140f;
+    --bg-grid: rgba(74, 222, 128, 0.06);
+    --win: #0f261d;
+    --win-dark: #0a1a14;
+    --win-sub: #17382b;
+    --border: #e6fff2;
+    --border-dim: #4c8c72;
+    --border-shadow: #030a07;
+    --text: #f0fff7;
+    --text-muted: #9fd1ba;
+    --ok-bg: #133b27;
+  }
+  html[data-theme="crimson"] {
+    --bg: #16080b;
+    --bg-grid: rgba(255, 107, 107, 0.06);
+    --win: #281016;
+    --win-dark: #1c0a0f;
+    --win-sub: #3b1720;
+    --border: #ffecef;
+    --border-dim: #9e5463;
+    --border-shadow: #0a0305;
+    --text: #fff2f4;
+    --text-muted: #d9a7b0;
+    --ok-bg: #182b1d;
+  }
+  html[data-theme="paper"] {
+    --bg: #efe8d8;
+    --bg-grid: rgba(45, 36, 24, 0.06);
+    --win: #fbf7ed;
+    --win-dark: #f0e8d4;
+    --win-sub: #e3d8be;
+    --border: #2c2419;
+    --border-dim: #8a7b63;
+    --border-shadow: #2c2419;
+    --text: #211b13;
+    --text-muted: #5c503e;
+    --gold: #b45309;
+    --int: #1d4ed8;
+    --phy: #b91c1c;
+    --spi: #6d28d9;
+    --eco: #047857;
+    --cha: #be185d;
+    --flex: #475569;
+    --exp: #0369a1;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+  }
+  html[data-theme="paper"] .hub-core {
+    background: radial-gradient(circle at 50% 35%, #ffffff 0%, #e6dcc4 85%);
+  }
+  html[data-theme="paper"] .win-gold {
+    background: #f5ebd1;
+  }
+  html[data-theme="paper"] .title-card.equipped {
+    background: #f2e4be;
+  }
+  html[data-theme="paper"] .hs-v,
+  html[data-theme="paper"] .quest-title,
+  html[data-theme="paper"] .skill-name,
+  html[data-theme="paper"] .shop-name,
+  html[data-theme="paper"] .ach-chip strong,
+  html[data-theme="paper"] .substat-val,
+  html[data-theme="paper"] .field-label {
+    color: var(--text);
+  }
+  html[data-theme="paper"] .btn-gold {
+    color: #fff;
+    border-color: #2c2419;
+  }
+  .gear-btn {
+    min-width: 40px;
+    min-height: 36px;
+    padding: 0 8px;
+    background: var(--win-dark);
+    color: var(--gold);
+    border: 2px solid var(--border-dim);
+    box-shadow: 2px 2px 0 0 var(--border-shadow);
+    font-size: 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .gear-btn:active {
+    transform: translate(1px, 1px);
+  }
+  .theme-opt {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: var(--win-dark);
+    border: 2px solid var(--border-dim);
+    cursor: pointer;
+    color: var(--text);
+    width: 100%;
+    text-align: left;
+    font-family: "Galmuri11", monospace;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .theme-opt.active {
+    border-color: var(--gold);
+    box-shadow: 0 0 10px rgba(255, 216, 77, 0.35);
+  }
+  .theme-swatch {
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--border);
+    display: inline-block;
+    margin-right: 10px;
+    vertical-align: middle;
   }
 
   * {
@@ -954,7 +1081,10 @@
   <!-- Season banner -->
   <div class="win win-gold season-bar">
     <div><strong id="seasonTitle">시즌 1 시작 대기</strong> · <span id="seasonDesc">2027-01-01 개막</span></div>
-    <span class="season-pill px-en" id="seasonPill">D-3</span>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <span class="season-pill px-en" id="seasonPill">D-3</span>
+      <button class="gear-btn" id="btnThemeSettings" type="button" aria-label="배경 테마 설정">⚙️</button>
+    </div>
   </div>
 
   <!-- Central Radial Command Hub -->
@@ -1293,6 +1423,18 @@
     <div id="unList"></div>
     <div class="modal-actions">
       <button class="btn-px" id="unLater">나중에 고르기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Theme Settings Modal -->
+<div class="modal-backdrop" id="themeModal">
+  <div class="modal">
+    <h3>배경 UI 테마 설정</h3>
+    <p>원하는 분위기의 RPG 화면을 고르세요. 자동 저장됩니다.</p>
+    <div id="themeOptList"></div>
+    <div class="modal-actions">
+      <button class="btn-px" id="tmClose">닫기</button>
     </div>
   </div>
 </div>
@@ -2309,6 +2451,46 @@
     });
   });
 
+  const THEMES = [
+    { id: "black", name: "블랙 픽셀 (기본)", color: "#050507" },
+    { id: "blue", name: "클래식 블루 RPG", color: "#14224a" },
+    { id: "green", name: "에메랄드 던전", color: "#0f261d" },
+    { id: "crimson", name: "크림슨 보스", color: "#281016" },
+    { id: "paper", name: "라이트 양피지", color: "#efe8d8" }
+  ];
+  function applyTheme(tid) {
+    const valid = THEMES.find(t => t.id === tid) ? tid : "black";
+    document.documentElement.setAttribute("data-theme", valid);
+    localStorage.setItem("lrpg_theme", valid);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", valid === "paper" ? "#efe8d8" : (THEMES.find(t => t.id === valid).color));
+  }
+  const savedTheme = getStr("lrpg_theme", "black");
+  document.documentElement.setAttribute("data-theme", THEMES.find(t => t.id === savedTheme) ? savedTheme : "black");
+
+  function openThemeModal() {
+    const cur = getStr("lrpg_theme", "black");
+    document.getElementById("themeOptList").innerHTML = THEMES.map(t => `
+      <button class="theme-opt ${t.id === cur ? "active" : ""}" data-picktheme="${t.id}" type="button">
+        <span><span class="theme-swatch" style="background:${t.color};"></span>${t.name}</span>
+        <span>${t.id === cur ? "적용중" : "선택"}</span>
+      </button>
+    `).join("");
+    document.getElementById("themeOptList").querySelectorAll("[data-picktheme]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        applyTheme(btn.dataset.picktheme);
+        openThemeModal();
+        const name = (THEMES.find(x => x.id === btn.dataset.picktheme) || {}).name;
+        showToast(`테마 변경 · ${name}`);
+      });
+    });
+    document.getElementById("themeModal").classList.add("open");
+  }
+  const gearBtn = document.getElementById("btnThemeSettings");
+  if (gearBtn) gearBtn.addEventListener("click", openThemeModal);
+  const tmClose = document.getElementById("tmClose");
+  if (tmClose) tmClose.addEventListener("click", () => document.getElementById("themeModal").classList.remove("open"));
+
   function renderAll() {
     renderSeason();
     renderHero();
@@ -2330,7 +2512,6 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   }
-
   const expBtn = document.getElementById("btnExportSave");
   if (expBtn) {
     expBtn.addEventListener("click", () => {
@@ -2349,7 +2530,6 @@
       showToast("세이브 파일 저장 완료!");
     });
   }
-
   const impInput = document.getElementById("fileImportSave");
   if (impInput) {
     impInput.addEventListener("change", (e) => {
@@ -2371,7 +2551,6 @@
       reader.readAsText(file);
     });
   }
-
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
