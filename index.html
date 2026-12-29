@@ -3418,7 +3418,7 @@
     };
     const timer = setInterval(() => {
       if (done) { clearInterval(timer); return; }
-      pct = Math.min(100, pct + Math.floor(Math.random() * 14) + 8);
+      pct = Math.min(100, pct + Math.floor(Math.random() * 7) + 4);
       bootFill.style.width = pct + "%";
       if (pct >= 72) bootMsg.textContent = "SYNCING STATS...";
       else if (pct >= 36) bootMsg.textContent = "LOADING QUESTS...";
@@ -3426,8 +3426,8 @@
         clearInterval(timer);
         closeBoot();
       }
-    }, 95);
-    setTimeout(() => { clearInterval(timer); closeBoot(); }, 1600);
+    }, 130);
+    setTimeout(() => { clearInterval(timer); closeBoot(); }, 2900);
   }
 
   function renderAll() {
