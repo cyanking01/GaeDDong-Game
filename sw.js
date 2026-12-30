@@ -1,4 +1,4 @@
-const CACHE = "life-rpg-v27";
+const CACHE = "life-rpg-v28";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {

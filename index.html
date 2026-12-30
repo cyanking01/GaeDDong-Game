@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="LIFE RPG" />
-<link rel="manifest" href="manifest.json?v=27" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=27" />
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=27" />
-<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=27" />
+<link rel="manifest" href="manifest.json?v=28" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=28" />
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=28" />
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=28" />
 <style>
   /*
    * 3가지 물성 후보:
@@ -2798,12 +2798,51 @@
       grid.innerHTML = `<div class="rule-note" style="grid-column:1/-1;">아직 등록된 업적이 없어요. 오른쪽 위 <strong>+ 추가</strong>를 눌러 직접 넣어 보세요!</div>`;
       return;
     }
-    grid.innerHTML = list.map(a =>
-      `<button type="button" class="ach-chip" data-achedit="${a.id}" style="text-align:left;cursor:pointer;width:100%;font-family:inherit;">
+    grid.innerHTML = list.map(a => {
+      const isFromGoal = Boolean(a.fromGoal) || /\d{4}-\d{2}-\d{2}\s*달성$/.test(a.desc || "");
+      if (isFromGoal) {
+        return `<div class="ach-chip" style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">
+          <div style="min-width:0;flex:1;cursor:pointer;" data-achedit="${a.id}">
+            <strong>${a.title} [${a.rank || "미정"}]</strong>
+            <span>${a.desc || ""}</span>
+          </div>
+          <button type="button" class="btn-px" data-achundo="${a.id}" style="min-height:30px;padding:0 9px;font-size:10.5px;flex-shrink:0;">취소</button>
+        </div>`;
+      }
+      return `<button type="button" class="ach-chip" data-achedit="${a.id}" style="text-align:left;cursor:pointer;width:100%;font-family:inherit;">
         <strong>${a.title} [${a.rank || "미정"}]</strong>
         <span>${a.desc || ""}</span>
-      </button>`
-    ).join("");
+      </button>`;
+    }).join("");
+    grid.querySelectorAll("[data-achundo]").forEach(btn => btn.addEventListener("click", () => {
+      const id = btn.dataset.achundo;
+      const a = getCustomAchs().find(x => x.id === id);
+      if (!a) return;
+      const fg = a.fromGoal;
+      const cleanDesc = fg ? (fg.desc || "") : (a.desc || "").replace(/\s*·?\s*\d{4}-\d{2}-\d{2}\s*달성$/, "").trim();
+      const restoredGoal = {
+        id: "goal_" + Date.now(),
+        title: fg ? fg.title : a.title,
+        desc: cleanDesc,
+        rank: fg ? (fg.rank || a.rank || "A") : (a.rank || "A"),
+        due: fg ? (fg.due || "") : ""
+      };
+      const rw = GOAL_REWARD[restoredGoal.rank] || GOAL_REWARD.A;
+      const expBack = fg ? (Number(fg.exp) || rw.exp) : rw.exp;
+      const goldBack = fg ? (Number(fg.gold) || rw.gold) : rw.gold;
+      // Move back to 결과물 목표
+      const goals = [...getCustomGoals(), restoredGoal];
+      localStorage.setItem("lrpg_custom_goals", JSON.stringify(goals));
+      // Remove from 내 업적
+      const restAchs = getCustomAchs().filter(x => x.id !== id);
+      localStorage.setItem("lrpg_custom_achs", JSON.stringify(restAchs));
+      // Revert EXP/gold/log
+      localStorage.setItem("lrpg_exp_total", String(Math.max(0, getTotalExp() - expBack)));
+      localStorage.setItem("lrpg_gold", String(Math.max(0, getGold() - goldBack)));
+      if (fg && fg.logId) localStorage.removeItem("lrpg_log:" + fg.logId);
+      renderAll();
+      showToast(`목표 달성을 취소했어요. 결과물 목표로 복귀! (-${expBack} EXP)`);
+    }));
     grid.querySelectorAll("[data-achedit]").forEach(btn => btn.addEventListener("click", () => {
       const hit = getCustomAchs().find(x => x.id === btn.dataset.achedit);
       if (!hit) return;
@@ -2915,8 +2954,15 @@
       if (!g) return;
       const rw = GOAL_REWARD[g.rank] || GOAL_REWARD.A;
       // Move to 내 업적
+      const logId = `goal_${Date.now()}`;
       const achs = [...getCustomAchs()];
-      achs.push({ id: "ach_" + Date.now(), title: g.title, desc: `${g.desc ? g.desc + " · " : ""}${TODAY} 달성`, rank: g.rank });
+      achs.push({
+        id: "ach_" + Date.now(),
+        title: g.title,
+        desc: `${g.desc ? g.desc + " · " : ""}${TODAY} 달성`,
+        rank: g.rank,
+        fromGoal: { title: g.title, desc: g.desc || "", rank: g.rank || "A", due: g.due || "", exp: rw.exp, gold: rw.gold, logId }
+      });
       localStorage.setItem("lrpg_custom_achs", JSON.stringify(achs));
       // Remove from active goals
       const rest = getCustomGoals().filter(x => x.id !== g.id);
@@ -2924,7 +2970,7 @@
       // Award EXP & Gold + log + celebration FX!
       localStorage.setItem("lrpg_exp_total", String(getTotalExp() + rw.exp));
       localStorage.setItem("lrpg_gold", String(getGold() + rw.gold));
-      addLog({ id: `goal_${Date.now()}`, type: "master", title: `목표 달성 · ${g.title}`, exp: rw.exp, gold: rw.gold, mins: 0 });
+      addLog({ id: logId, type: "master", title: `목표 달성 · ${g.title}`, exp: rw.exp, gold: rw.gold, mins: 0 });
       if (typeof playUnlockFx === "function") playUnlockFx(`★ ${g.title} 달성! ★`);
       renderAll();
       showToast(`축하해요! +${rw.exp} EXP & '내 업적' 등록 완료!`);
