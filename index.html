@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="LIFE RPG" />
-<link rel="manifest" href="manifest.json?v=25" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=25" />
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=25" />
-<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=25" />
+<link rel="manifest" href="manifest.json?v=26" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=26" />
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=26" />
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=26" />
 <style>
   /*
    * 3가지 물성 후보:
@@ -2886,7 +2886,10 @@
           <div style="font-size:12px;font-weight:700;color:var(--text);">🎯 ${g.title} <span class="soft-tag">[${g.rank}]</span> ${dday ? `<span class="soft-tag" style="color:var(--gold);">${dday}</span>` : ""}</div>
           <div class="shop-sub" style="margin-top:2px;">${g.desc || "탭해서 수정"} · 보상 +${rw.exp} EXP</div>
         </div>
-        <button type="button" class="btn-px btn-gold" data-goaldone="${g.id}" style="min-height:34px;padding:0 10px;font-size:11px;flex-shrink:0;">달성!</button>
+        <div style="display:flex;gap:5px;flex-shrink:0;">
+          <button type="button" class="btn-px" data-goaldel="${g.id}" style="min-height:34px;padding:0 8px;font-size:11px;color:#ff8a8a;border-color:#ff8a8a;">삭제</button>
+          <button type="button" class="btn-px btn-gold" data-goaldone="${g.id}" style="min-height:34px;padding:0 10px;font-size:11px;">달성!</button>
+        </div>
       </div>`;
     }).join("");
     box.querySelectorAll("[data-goaledit]").forEach(el => el.addEventListener("click", () => {
@@ -2900,6 +2903,13 @@
       document.getElementById("btnGoalDelete").style.display = "inline-flex";
       document.getElementById("goalFormWrap").style.display = "block";
     }));
+    box.querySelectorAll("[data-goaldel]").forEach(btn => btn.addEventListener("click", () => {
+      const id = btn.dataset.goaldel;
+      const list = getCustomGoals().filter(x => x.id !== id);
+      localStorage.setItem("lrpg_custom_goals", JSON.stringify(list));
+      renderCustomGoals();
+      showToast("목표를 삭제했어요.");
+    }));
     box.querySelectorAll("[data-goaldone]").forEach(btn => btn.addEventListener("click", () => {
       const g = getCustomGoals().find(x => x.id === btn.dataset.goaldone);
       if (!g) return;
@@ -2912,7 +2922,7 @@
       const rest = getCustomGoals().filter(x => x.id !== g.id);
       localStorage.setItem("lrpg_custom_goals", JSON.stringify(rest));
       // Award EXP & Gold + log + celebration FX!
-      localStorage.setItem("lrpg_exp_total", String(getExpTotal() + rw.exp));
+      localStorage.setItem("lrpg_exp_total", String(getTotalExp() + rw.exp));
       localStorage.setItem("lrpg_gold", String(getGold() + rw.gold));
       addLog({ id: `goal_${Date.now()}`, type: "master", title: `목표 달성 · ${g.title}`, exp: rw.exp, gold: rw.gold, mins: 0 });
       if (typeof playUnlockFx === "function") playUnlockFx(`★ ${g.title} 달성! ★`);
