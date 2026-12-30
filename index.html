@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="LIFE RPG" />
-<link rel="manifest" href="manifest.json?v=14" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=14" />
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=14" />
-<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=14" />
+<link rel="manifest" href="manifest.json?v=15" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=15" />
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=15" />
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=15" />
 <style>
   /*
    * 3가지 물성 후보:
@@ -141,6 +141,34 @@
   }
   html[data-theme="paper"] .sk-q-box {
     color: var(--text);
+  }
+  .preset-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 5px;
+  }
+  .preset-chip {
+    appearance: none;
+    background: var(--win-sub);
+    color: var(--text-muted);
+    border: 1px solid var(--border-dim);
+    padding: 3px 6px;
+    font-family: inherit;
+    font-size: 10px;
+    line-height: 1.2;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+  .preset-chip:active {
+    background: var(--gold);
+    color: #111;
+    border-color: var(--gold);
+  }
+  html[data-theme="paper"] .preset-chip {
+    background: #efe7d6;
+    color: #3f3425;
+    border-color: #b7a889;
   }
   .gear-btn {
     min-width: 40px;
@@ -4249,47 +4277,46 @@
       const area = document.getElementById("obQuestArea");
       const qc = document.getElementById("obQuestCount");
       if (!area) return;
-      const examples = {
-        "직무·자격증": ["자격증 기출 공부", "30분"],
-        "외국어": ["OPIc·영어 말하기", "15분"],
-        "독서": ["책 읽기", "10페이지"],
-        "사고력·분석": ["인적성 문제", "1세트"],
-        "근력": ["헬스장 운동", "3종목"],
-        "유산소": ["복싱·러닝", "30분"],
-        "유연성": ["스트레칭", "10분"],
-        "식단": ["식단 기록", "3끼"],
-        "수면": ["자정 전 취침", "7시간↑"],
-        "저축·가계부": ["가계부 기록", "전 건"],
-        "투자": ["종목 분석 메모", "1종목"],
-        "수익": ["부가수입 활동", "1건"],
-        "경제 공부": ["경제 기사·책 읽기", "15분"],
-        "외모 관리": ["피부·헤어 루틴", "1회"],
-        "스타일": ["내일 코디 준비", "1벌"],
-        "화술": ["1분 말하기 연습", "1회"],
-        "관계": ["가족·지인 안부 톡", "1명"],
-        "기상·루틴": ["규칙 기상 체크", "1회"],
-        "정리정돈": ["책상·방 정리", "10분"],
-        "시간 관리": ["내일 할 일 TOP 3", "작성"],
-        "디지털 절제": ["취침 전 폰 내려놓기", "30분"],
-        "말씀": ["성경 읽기", "4장"],
-        "기도": ["집중 기도", "30분"],
-        "예배·공동체": ["예배·모임 참석", "주 1회"],
-        "절제·감사": ["감사 기록", "3줄"],
-        "집중": ["딥워크 몰입", "30분"],
-        "감정 관리": ["감정 일기", "3줄"],
-        "휴식·회복": ["산책·휴식", "20분"],
-        "기록·회고": ["하루 마감 회고", "3줄"],
-        "글쓰기": ["글쓰기·메모", "15분"],
-        "제작·디자인": ["작업 진행", "30분"],
-        "아이디어": ["아이디어 수집", "1개"],
-        "완성·발행": ["결과물 정리", "1조각"]
+      const presetsMap = {
+        "직무·자격증": [["자격증 기출 공부", "30분"], ["인강 수강", "1강"], ["핵심 개념 정리", "2쪽"]],
+        "외국어": [["영어 단어 암기", "20개"], ["OPIc·말하기", "15분"], ["리스닝·쉐도잉", "20분"]],
+        "독서": [["책 읽기", "10쪽"], ["독서 메모", "3줄"], ["전자책 읽기", "20분"]],
+        "사고력·분석": [["인적성 문제", "1세트"], ["논리·시사 정리", "1건"], ["오답 노트", "5문제"]],
+        "근력": [["헬스장 운동", "1시간"], ["맨몸 근력", "20분"], ["홈트 루틴", "30분"]],
+        "유산소": [["러닝·조깅", "30분"], ["빠르게 걷기", "40분"], ["복싱·사이클", "1시간"]],
+        "유연성": [["기상 스트레칭", "10분"], ["취침 전 폼롤러", "15분"], ["요가·자세교정", "15분"]],
+        "식단": [["식단 기록", "3끼"], ["저탄수화물", "밥 반그릇"], ["물 마시기", "1.5L"]],
+        "수면": [["자정 전 취침", "7시간↑"], ["기상 후 햇빛", "10분"], ["카페인 컷", "오후 2시"]],
+        "저축·가계부": [["가계부 기록", "전 건"], ["무지출 챌린지", "1일"], ["자동이체 점검", "주 1회"]],
+        "투자": [["종목 분석 메모", "1종목"], ["시황 체크", "10분"], ["포폴 리밸런싱", "월 1회"]],
+        "수익": [["부가수입 활동", "1건"], ["중고정리·판매", "주 1회"], ["공모전·지원", "1건"]],
+        "경제 공부": [["경제 기사 읽기", "15분"], ["재테크 책", "10쪽"], ["경제 영상", "1편"]],
+        "외모 관리": [["스킨케어 루틴", "1회"], ["선크림·관리", "매일"], ["헤어·그루밍", "1회"]],
+        "스타일": [["내일 코디 준비", "1벌"], ["옷장 정리", "주 1회"], ["착장 기록", "1회"]],
+        "화술": [["1분 말하기", "1회"], ["면접 답변 연습", "20분"], ["발음·낭독", "10분"]],
+        "관계": [["지인 안부 톡", "1명"], ["가족 대화", "10분"], ["칭찬·감사 전달", "1회"]],
+        "기상·루틴": [["규칙 기상", "8시"], ["이불 정리", "기상 직후"], ["아침 물 한 잔", "1컵"]],
+        "정리정돈": [["책상·방 정리", "10분"], ["설거지 즉시", "1회"], ["불필요 물건 비우기", "1개"]],
+        "시간 관리": [["내일 할 일 TOP 3", "10분"], ["주간 계획 점검", "주 1회"], ["뽀모도로 몰입", "25분"]],
+        "디지털 절제": [["취침 전 폰 OFF", "30분"], ["SNS 사용 제한", "30분"], ["알림 정리", "주 1회"]],
+        "말씀": [["성경 일독", "4장"], ["큐티·묵상", "15분"], ["말씀 필사", "1절"]],
+        "기도": [["집중 기도", "10분"], ["감사 기도", "5분"], ["새벽·밤 기도", "30분"]],
+        "예배·공동체": [["예배 참석", "주 1회"], ["소그룹 나눔", "주 1회"], ["봉사·섬김", "월 1회"]],
+        "절제·감사": [["감사 일기", "3줄"], ["불평 줄이기", "1일"], ["나눔 실천", "주 1회"]],
+        "집중": [["딥워크 몰입", "30분"], ["방해 금지 작업", "1세션"], ["한 가지씩 끝내기", "1건"]],
+        "감정 관리": [["감정 일기", "3줄"], ["심호흡 휴식", "5분"], ["마음 챙김", "10분"]],
+        "휴식·회복": [["낮 산책", "20분"], ["눈·목 스트레칭", "10분"], ["충분한 휴식", "30분"]],
+        "기록·회고": [["하루 마감 회고", "3줄"], ["잘한 점 기록", "3개"], ["배운 점 메모", "1줄"]],
+        "글쓰기": [["글쓰기·일기", "15분"], ["블로그·노트", "1문단"], ["카피·문장 연습", "5줄"]],
+        "제작·디자인": [["작업 진행", "30분"], ["레퍼런스 수집", "3개"], ["스케치·초안", "1개"]],
+        "아이디어": [["아이디어 메모", "1개"], ["질문 리스트", "3개"], ["관찰 기록", "1건"]],
+        "완성·발행": [["결과물 정리", "1조각"], ["업로드·공유", "주 1회"], ["피드백 반영", "1건"]]
       };
       let totalCnt = 0;
       const blocks = obSelectedStats.map(sk => {
         const meta = MAIN_STAT_POOL.find(s => s.key === sk) || { key: sk, name: sk };
         const pickedSubs = (obSelectedSubs[sk] || []).slice(0, 4);
         if (!Array.isArray(obCustomQuests[sk])) obCustomQuests[sk] = [];
-        // Keep one row per selected sub-stat (up to 4)
         const rows = pickedSubs.map((sub, i) => {
           let row = obCustomQuests[sk].find(x => x && x.sub === sub);
           if (!row) {
@@ -4297,13 +4324,18 @@
             obCustomQuests[sk].push(row);
           }
           if (row.what && row.what.trim()) totalCnt++;
-          const ex = examples[sub] || ["실천 내용", "얼마나"];
+          const list = presetsMap[sub] || [["실천 내용", "30분"]];
+          const ex = list[0];
+          const chips = list.map(([pw, pa]) =>
+            `<button type="button" class="preset-chip" data-pf-sk="${sk}" data-pf-sub="${sub}" data-pf-w="${pw.replace(/"/g, "&quot;")}" data-pf-a="${pa.replace(/"/g, "&quot;")}">+ ${pw} (${pa})</button>`
+          ).join("");
           return `<div style="padding:6px 7px;background:rgba(255,255,255,0.03);border:1px solid var(--border-dim);">
             <div style="font-size:10px;color:var(--gold);font-weight:700;margin-bottom:4px;">${sub}</div>
             <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:5px;">
               <input class="field-input" style="font-size:11px;padding:5px 7px;min-height:32px;" data-cqwhat="${sk}:${sub}" value="${(row.what || "").replace(/"/g, "&quot;")}" placeholder="무엇을 (${ex[0]})" />
               <input class="field-input" style="font-size:11px;padding:5px 7px;min-height:32px;" data-cqamt="${sk}:${sub}" value="${(row.amount || "").replace(/"/g, "&quot;")}" placeholder="얼마나 (${ex[1]})" />
             </div>
+            <div class="preset-chip-row">${chips}</div>
           </div>`;
         }).join("");
         return `<div style="padding:8px;background:var(--win-dark);border:1px solid var(--border-dim);display:flex;flex-direction:column;gap:6px;">
@@ -4312,7 +4344,7 @@
         </div>`;
       });
       if (qc) qc.textContent = `${totalCnt}개 입력됨`;
-      area.innerHTML = blocks.join("");
+      area.innerHTML = `<button type="button" class="btn-px" id="btnFillEmptyPresets" style="width:100%;min-height:34px;font-size:11px;">✨ 빈칸만 추천 프리셋으로 한 번에 채우기</button>` + blocks.join("");
       const syncCount = () => {
         let c = 0;
         obSelectedStats.forEach(sk => {
@@ -4321,6 +4353,37 @@
         });
         if (qc) qc.textContent = `${c}개 입력됨`;
       };
+      const fillBtn = document.getElementById("btnFillEmptyPresets");
+      if (fillBtn) fillBtn.addEventListener("click", () => {
+        let filled = 0;
+        obSelectedStats.forEach(sk => {
+          const subs = (obSelectedSubs[sk] || []).slice(0, 4);
+          subs.forEach(sub => {
+            const row = (obCustomQuests[sk] || []).find(r => r && r.sub === sub);
+            if (!row || (row.what && row.what.trim())) return;
+            const first = (presetsMap[sub] || [])[0];
+            if (!first) return;
+            row.what = first[0];
+            row.amount = first[1];
+            filled++;
+          });
+        });
+        drawStep4();
+        showToast(filled > 0 ? `빈칸 ${filled}개를 프리셋으로 채웠어요!` : "이미 모든 칸이 채워져 있어요!");
+      });
+      area.querySelectorAll(".preset-chip").forEach(btn => btn.addEventListener("click", () => {
+        const sk = btn.dataset.pfSk;
+        const sub = btn.dataset.pfSub;
+        const w = btn.dataset.pfW || "";
+        const a = btn.dataset.pfA || "";
+        const row = (obCustomQuests[sk] || []).find(r => r && r.sub === sub);
+        if (row) { row.what = w; row.amount = a; }
+        const wInp = area.querySelector(`[data-cqwhat="${sk}:${sub}"]`);
+        const aInp = area.querySelector(`[data-cqamt="${sk}:${sub}"]`);
+        if (wInp) wInp.value = w;
+        if (aInp) aInp.value = a;
+        syncCount();
+      }));
       area.querySelectorAll("[data-cqwhat]").forEach(inp => inp.addEventListener("input", () => {
         const [sk, sub] = inp.dataset.cqwhat.split(":");
         const row = (obCustomQuests[sk] || []).find(r => r && r.sub === sub);
