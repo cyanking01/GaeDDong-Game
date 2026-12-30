@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="LIFE RPG" />
-<link rel="manifest" href="manifest.json?v=16" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=16" />
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=16" />
-<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=16" />
+<link rel="manifest" href="manifest.json?v=17" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=17" />
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=17" />
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=17" />
 <style>
   /*
    * 3가지 물성 후보:
@@ -4323,8 +4323,8 @@
         "외국어": [["영어 단어 암기", "20개"], ["OPIc·말하기", "15분"], ["리스닝·쉐도잉", "20분"]],
         "독서": [["책 읽기", "10쪽"], ["독서 메모", "3줄"], ["전자책 읽기", "20분"]],
         "사고력·분석": [["인적성 문제", "1세트"], ["논리·시사 정리", "1건"], ["오답 노트", "5문제"]],
-        "근력": [["헬스장 운동", "1시간"], ["맨몸 근력", "20분"], ["홈트 루틴", "30분"]],
-        "유산소": [["러닝·조깅", "30분"], ["빠르게 걷기", "40분"], ["복싱·사이클", "1시간"]],
+        "근력": [["헬스장 운동", "60분"], ["맨몸 근력", "20분"], ["홈트 루틴", "30분"]],
+        "유산소": [["러닝·조깅", "30분"], ["빠르게 걷기", "40분"], ["복싱·사이클", "60분"]],
         "유연성": [["기상 스트레칭", "10분"], ["취침 전 폼롤러", "15분"], ["요가·자세교정", "15분"]],
         "식단": [["식단 기록", "3끼"], ["저탄수화물", "밥 반그릇"], ["물 마시기", "1.5L"]],
         "수면": [["자정 전 취침", "7시간↑"], ["기상 후 햇빛", "10분"], ["카페인 컷", "오후 2시"]],
@@ -4446,8 +4446,12 @@
         let step = 1;
         let minVal = 1;
         let maxVal = 9999;
-        if (unit.startsWith("분")) { step = 5; minVal = 5; }
-        else if (unit.startsWith("시간")) { step = 0.5; minVal = 0.5; }
+        if (unit.startsWith("시간")) {
+          let mins = Math.round(num * 60) + dir * 10;
+          if (mins < 10) mins = 10;
+          return `${prefix}${mins}분`;
+        }
+        if (unit.startsWith("분")) { step = 10; minVal = 10; }
         else if (unit.startsWith("L") || unit.startsWith("l")) { step = 0.5; minVal = 0.5; }
         else if (unit.startsWith("쪽") || unit.startsWith("페이지")) { step = 5; minVal = 1; }
         else if (unit.startsWith("개")) { step = num >= 10 || (dir > 0 && num === 10) ? 5 : 1; minVal = 1; }
