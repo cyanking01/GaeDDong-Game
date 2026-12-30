@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="LIFE RPG" />
-<link rel="manifest" href="manifest.json?v=13" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=13" />
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=13" />
-<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=13" />
+<link rel="manifest" href="manifest.json?v=14" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=14" />
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=14" />
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=14" />
 <style>
   /*
    * 3가지 물성 후보:
@@ -133,6 +133,14 @@
   html[data-theme="paper"] .btn-gold {
     color: #fff;
     border-color: #2c2419;
+  }
+  html[data-theme="paper"] #btnAchDelete,
+  html[data-theme="paper"] #btnGoalDelete {
+    color: #b91c1c !important;
+    border-color: #b91c1c !important;
+  }
+  html[data-theme="paper"] .sk-q-box {
+    color: var(--text);
   }
   .gear-btn {
     min-width: 40px;
@@ -521,7 +529,7 @@
     padding: 6px 2px;
   }
   .hs-k { font-size: 9px; display: block; margin-bottom: 3px; }
-  .hs-v { font-size: 15px; font-weight: 700; color: #fff; }
+  .hs-v { font-size: 15px; font-weight: 700; color: var(--text); }
 
   .panel { display: none; }
   .panel.active { display: block; }
@@ -625,7 +633,7 @@
       rgba(0,0,0,0.25) 7px
     );
   }
-  .substat-val { text-align: right; font-weight: 700; font-size: 12.5px; color: #fff; }
+  .substat-val { text-align: right; font-weight: 700; font-size: 12.5px; color: var(--text); }
 
   /* Retro buttons */
   .btn-px {
@@ -693,7 +701,7 @@
     color: var(--text-muted);
     border: 1px solid var(--border-dim);
   }
-  .quest-title { margin: 0; font-size: 14px; color: #fff; }
+  .quest-title { margin: 0; font-size: 14px; color: var(--text); }
   .quest-desc { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
   .quest-foot {
     display: flex;
@@ -778,7 +786,7 @@
     margin-bottom: 4px;
     border: 1px solid #060914;
   }
-  .skill-name { margin: 0; font-size: 14.5px; color: #fff; }
+  .skill-name { margin: 0; font-size: 14.5px; color: var(--text); }
   .skill-pct { font-size: 14px; color: var(--gold); font-weight: 700; white-space: nowrap; }
   .skill-cond { font-size: 11.5px; color: var(--text-muted); margin: 4px 0 8px; }
   .skill-track {
@@ -829,7 +837,7 @@
     border-bottom: 2px dashed rgba(173, 192, 235, 0.2);
   }
   .shop-row:last-child { border-bottom: none; padding-bottom: 0; }
-  .shop-name { font-size: 13px; color: #fff; font-weight: 700; }
+  .shop-name { font-size: 13px; color: var(--text); font-weight: 700; }
   .shop-sub { font-size: 11px; color: var(--text-muted); }
 
   /* Titles & achievements */
@@ -857,7 +865,7 @@
     border: 2px solid var(--border-dim);
     padding: 9px 10px;
   }
-  .ach-chip strong { display: block; font-size: 12px; color: #fff; }
+  .ach-chip strong { display: block; font-size: 12px; color: var(--text); }
   .ach-chip span { font-size: 10.5px; color: var(--text-muted); }
 
   /* Logs */
@@ -910,7 +918,7 @@
   }
   .modal h3 { margin: 0 0 6px; font-size: 15px; color: var(--gold); }
   .modal p { margin: 0 0 10px; font-size: 12px; color: var(--text-muted); }
-  .field-label { display: block; font-size: 12px; margin-bottom: 5px; color: #fff; }
+  .field-label { display: block; font-size: 12px; margin-bottom: 5px; color: var(--text); }
   .field-input {
     width: 100%;
     max-width: 100%;
@@ -1732,7 +1740,7 @@
         <div style="font-size:11px;color:var(--gold);font-weight:700;">🎯 2027 주 목적</div>
         <span class="rank-tag" id="yearGoalClassTag" style="background:var(--gold);color:#111;">직업 · 마법사</span>
       </div>
-      <div id="yearGoalText" style="font-size:13px;font-weight:700;color:#fff;margin-top:4px;line-height:1.35;"></div>
+      <div id="yearGoalText" style="font-size:13px;font-weight:700;color:var(--text);margin-top:4px;line-height:1.35;"></div>
     </div>
 
     <div class="win">
@@ -2016,7 +2024,7 @@
 
     <div id="obStep2" style="display:none;">
       <div class="field-label">핵심 영역 선택 &amp; 우선순위 (3~6개) <span id="obStatCount" style="color:var(--gold);">5/6</span></div>
-      <div id="obClassPreview" style="margin:4px 0 8px;padding:7px 9px;background:var(--win-dark);border:1px solid var(--gold);font-size:11px;color:#fff;">
+      <div id="obClassPreview" style="margin:4px 0 8px;padding:7px 9px;background:var(--win-dark);border:1px solid var(--gold);font-size:11px;color:var(--text);">
         ▶ 1순위 기준 산정 직업: <strong style="color:var(--gold);">마법사</strong>
       </div>
       <div id="obStatRow" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;"></div>
@@ -2458,7 +2466,7 @@
       <div class="stat-group">
         <div class="stat-group-head">
           <span style="color:${g.color}">■ ${g.key} ${g.name}</span>
-          <span style="color:#fff">${g.avg}</span>
+          <span style="color:var(--text)">${g.avg}</span>
         </div>
         ${g.subs.map(s => `
           <div class="substat-row">
@@ -2795,11 +2803,14 @@
         });
       }
     });
-    const pairedSkills = activeSkills.map((sk, idx) => {
+    let pairedSkills = activeSkills.map((sk, idx) => {
       const baseSlot = slotOrder[idx] || sk.slot;
       const effectiveStatKey = (baseSlot === "FLEX" && flexExtraKeys.length > 0) ? flexExtraKeys[0] : baseSlot;
       return { sk, displaySlot: baseSlot, effectiveStatKey };
     });
+    if (getStr("lrpg_onboarded", "") === "1" && priorityOrder.length > 0) {
+      pairedSkills = pairedSkills.filter(item => priorityOrder.includes(item.effectiveStatKey));
+    }
     pairedSkills.sort((a, b) => {
       const ia = priorityOrder.indexOf(a.effectiveStatKey);
       const ib = priorityOrder.indexOf(b.effectiveStatKey);
@@ -2816,8 +2827,8 @@
       const skillLinked = allQ.filter(q => q.linkSkill === sk.id);
       const isInitialSlotSkill = INITIAL_SKILLS.some(def => def.id === sk.id);
       const pickedForThisStat = isInitialSlotSkill ? (chosenByStat[displaySlot] || []).map(getEffectiveQuest) : [];
-      const fallbackLinked = (pickedForThisStat.length === 0 && skillLinked.length === 0) ? allQ.filter(q => q.linkSkill === sk.id) : [];
-      const linkedQuests = pickedForThisStat.length > 0 ? pickedForThisStat : (skillLinked.length > 0 ? skillLinked : fallbackLinked);
+      const fallbackLinked = (getStr("lrpg_onboarded", "") === "1" && hasCustomQuests) ? [] : skillLinked;
+      const linkedQuests = pickedForThisStat.length > 0 ? pickedForThisStat : fallbackLinked;
       const doneCount = linkedQuests.filter(q => Boolean(getJSON(`lrpg_qdone:${TODAY}:${q.id}`, null))).length;
 
       const qBoxes = linkedQuests.map(q => {
@@ -2831,7 +2842,7 @@
               <span class="soft-tag">${q.est}</span>
               ${isPrimarySlot ? `<span class="soft-tag" style="color:var(--gold);border-color:var(--gold);">EXP ×1.2</span>` : ""}
             </div>
-            <div style="font-weight:700;color:#fff;font-size:13px;">${q.title}</div>
+            <div style="font-weight:700;color:var(--text);font-size:13px;">${q.title}</div>
             <div class="quest-desc">${q.desc}</div>
             <div class="quest-foot" style="margin-top:8px;padding-top:6px;">
               <span class="quest-reward">+${qExp} EXP</span>
@@ -3102,7 +3113,7 @@
       const dday = calcDday(g.due);
       return `<div style="padding:8px 10px;background:var(--win-dark);border:1px dashed var(--gold);display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <div style="min-width:0;flex:1;cursor:pointer;" data-goaledit="${g.id}">
-          <div style="font-size:12px;font-weight:700;color:#fff;">🎯 ${g.title} <span class="soft-tag">[${g.rank}]</span> ${dday ? `<span class="soft-tag" style="color:var(--gold);">${dday}</span>` : ""}</div>
+          <div style="font-size:12px;font-weight:700;color:var(--text);">🎯 ${g.title} <span class="soft-tag">[${g.rank}]</span> ${dday ? `<span class="soft-tag" style="color:var(--gold);">${dday}</span>` : ""}</div>
           <div class="shop-sub" style="margin-top:2px;">${g.desc || "탭해서 수정"} · 보상 +${rw.exp} EXP</div>
         </div>
         <button type="button" class="btn-px btn-gold" data-goaldone="${g.id}" style="min-height:34px;padding:0 10px;font-size:11px;flex-shrink:0;">달성!</button>
@@ -3198,8 +3209,8 @@
     const todayMins = todayLogs.reduce((s, l) => s + (l.mins || 0), 0);
     document.getElementById("repDate").textContent = TODAY;
     document.getElementById("dailyReportBox").innerHTML =
-      `· 완료 퀘스트: <strong style="color:#fff">${todayLogs.length}건</strong><br>` +
-      `· 활동 시간: <strong style="color:#fff">${todayMins}분</strong><br>` +
+      `· 완료 퀘스트: <strong style="color:var(--text)">${todayLogs.length}건</strong><br>` +
+      `· 활동 시간: <strong style="color:var(--text)">${todayMins}분</strong><br>` +
       `· 획득 EXP: <strong style="color:var(--exp)">+${todayExp} EXP</strong><br>` +
       `· 획득 골드: <strong style="color:var(--gold)">+${todayGold} G</strong>`;
     document.getElementById("totalMinutesText").textContent = `${logs.reduce((s,l)=>s+(l.mins||0),0)}분`;
@@ -3207,7 +3218,7 @@
     document.getElementById("logList").innerHTML = logs.length === 0
       ? `<div class="sec-sub">아직 정산 기록이 없습니다.</div>`
       : logs.slice(0, 40).map(l => `<div class="log-row">
-          <div><strong style="color:#fff">${l.title}</strong><div class="shop-sub">${l.date}${l.mins ? ` · ${l.mins}분` : ""}</div></div>
+          <div><strong style="color:var(--text)">${l.title}</strong><div class="shop-sub">${l.date}${l.mins ? ` · ${l.mins}분` : ""}</div></div>
           <div class="log-gain">${l.exp ? `+${l.exp} EXP` : ""}${l.exp && l.gold ? " " : ""}${l.gold ? `${l.gold>0?"+":""}${l.gold} G` : ""}</div>
         </div>`).join("");
   }
@@ -3345,7 +3356,7 @@
       const st = getSkillState(c);
       return `<div class="title-card ${isCur ? "equipped" : ""}" style="margin-bottom:8px;">
         <div>
-          <div style="font-weight:700;color:#fff;font-size:13px;">${c.name} <span class="soft-tag">${st.mastered ? "MASTER" : st.pct + "%"}</span></div>
+          <div style="font-weight:700;color:var(--text);font-size:13px;">${c.name} <span class="soft-tag">${st.mastered ? "MASTER" : st.pct + "%"}</span></div>
           <div class="shop-sub" style="margin-top:2px;">${c.cond}</div>
         </div>
         <button class="btn-px ${isCur ? "" : "btn-gold"}" data-pickskill="${slot}:${c.id}" ${isCur ? "disabled" : ""}>${isCur ? "장착중" : "선택"}</button>
@@ -3507,7 +3518,7 @@
     document.getElementById("unList").innerHTML = choices.map((c, idx) => `
       <div class="unlock-opt">
         <div>
-          <div style="font-weight:700;color:#fff;font-size:13px;">
+          <div style="font-weight:700;color:var(--text);font-size:13px;">
             ${idx === 0 ? "★ " : ""}${c.name} <span class="soft-tag">${c.rank}급 · ${c.days}일</span>
           </div>
           <div class="shop-sub" style="margin-top:3px;">${c.cond}</div>
