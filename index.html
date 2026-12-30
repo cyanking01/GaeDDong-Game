@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="LIFE RPG" />
-<link rel="manifest" href="manifest.json?v=23" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=23" />
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=23" />
-<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=23" />
+<link rel="manifest" href="manifest.json?v=24" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=24" />
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=24" />
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=24" />
 <style>
   /*
    * 3가지 물성 후보:
@@ -1919,10 +1919,16 @@
       <button type="button" class="btn-px" id="btnClosePatch" style="min-height:30px;padding:2px 8px;font-size:11px;">닫기</button>
     </div>
 
-    <div id="patchLogBody" style="font-size:11.5px;line-height:1.7;">
-      <div style="padding:12px;background:var(--win-dark);border:1px solid var(--border-dim);text-align:center;color:var(--text-muted);">
-        <div style="color:var(--gold);font-weight:700;margin-bottom:4px;">v1.0.0</div>
-        아직 등록된 패치노트가 없습니다.
+    <div id="patchLogBody" style="font-size:11.5px;line-height:1.65;display:flex;flex-direction:column;gap:8px;">
+      <div style="padding:10px;background:var(--win-dark);border:1px solid var(--gold);">
+        <div style="color:var(--gold);font-weight:700;margin-bottom:6px;">🎮 v1.0.0 · 시작 가이드 (2027 SEASON 01)</div>
+        <div style="display:flex;flex-direction:column;gap:6px;color:var(--text);">
+          <div><strong>1) 내 목표 세팅</strong><br><span style="color:var(--text-muted);">처음 4단계 설정(또는 <strong>설정 → 프로필 설정</strong>)에서 키우고 싶은 영역(3~6개)과 우선순위를 정하세요. 1순위 영역은 <strong>EXP ×1.2</strong>!</span></div>
+          <div><strong>2) 퀘스트 빠르게 채우기</strong><br><span style="color:var(--text-muted);">STEP 4에서 프리셋 칩을 누르거나 <strong>−/+ 버튼</strong>으로 양(분·개·회)을 조절하면 1분 만에 세팅 끝!</span></div>
+          <div><strong>3) 매일 기록 &amp; 되돌리기</strong><br><span style="color:var(--text-muted);"><strong>퀘스트</strong> 탭에서 각 영역을 눌러 <strong>완료</strong>를 누르면 경험치·세부 스탯·<strong>스트릭</strong>이 자동으로 올라가요. 실수했다면 당일 <strong>취소</strong> 버튼으로 되돌릴 수 있어요!</span></div>
+          <div><strong>4) 결과물 목표 &amp; 업적</strong><br><span style="color:var(--text-muted);">가운데 캐릭터(프로필)를 누르면 <strong>결과물 목표</strong>(자격증·목표 D-day)를 적을 수 있고, 달성하면 <strong>내 업적</strong>으로 자동 기록돼요.</span></div>
+          <div><strong>5) 스타일 &amp; 세이브 백업</strong><br><span style="color:var(--text-muted);"><strong>설정</strong>에서 <strong>레트로(블랙)</strong> / <strong>헌터(네온 하늘색)</strong>를 바꿀 수 있어요. 기록은 내 폰에만 저장되니, 앱을 지우기 전엔 <strong>💾 세이브 백업</strong>으로 파일을 저장해 두세요!</span></div>
+        </div>
       </div>
     </div>
   </div>
@@ -2585,7 +2591,7 @@
             <div class="quest-foot" style="margin-top:8px;padding-top:6px;">
               <span class="quest-reward">+${qExp} EXP</span>
               <div style="display:flex;gap:6px;">
-                ${doneData ? "" : `<button class="btn-px" style="padding:0 10px;" data-qedit="${q.id}">변경</button>`}
+                ${doneData ? `<button class="btn-px" style="padding:0 10px;" data-qundo="${q.id}">취소</button>` : `<button class="btn-px" style="padding:0 10px;" data-qedit="${q.id}">변경</button>`}
                 <button class="btn-px ${doneData ? "btn-ok" : "btn-gold"}" data-qid="${q.id}" ${doneData ? "disabled" : ""}>
                   ${doneData ? "완료됨" : "완료"}
                 </button>
@@ -2676,6 +2682,35 @@
       });
     });
 
+    document.querySelectorAll("[data-qundo]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const qid = btn.dataset.qundo;
+        const doneKey = `lrpg_qdone:${TODAY}:${qid}`;
+        const dd = getJSON(doneKey, null);
+        if (!dd) return;
+        localStorage.removeItem(doneKey);
+        localStorage.setItem("lrpg_exp_total", String(Math.max(0, getTotalExp() - (Number(dd.exp) || 0))));
+        if (dd.gold) localStorage.setItem("lrpg_gold", String(Math.max(0, getGold() - (Number(dd.gold) || 0))));
+        if (dd.statKey && dd.statDelta) {
+          const curObj = getStatVal(dd.statKey, 10);
+          const nextV = Math.max(0, curObj.val - Number(dd.statDelta));
+          localStorage.setItem("lrpg_stat:" + dd.statKey, JSON.stringify({ val: nextV, peak: curObj.peak }));
+        }
+        if (dd.linkSkill && dd.linkCrit && dd.critAdded) {
+          const rawSk = getJSON("lrpg_skill:" + dd.linkSkill, null);
+          if (rawSk && !rawSk.mastered) {
+            const curC = (rawSk.crit && Number(rawSk.crit[dd.linkCrit])) || 0;
+            const nextC = Math.max(0, curC - Number(dd.critAdded));
+            const nextDayMap = { ...(rawSk.dayMap || {}) };
+            if (nextDayMap[dd.linkCrit] === TODAY) delete nextDayMap[dd.linkCrit];
+            localStorage.setItem("lrpg_skill:" + dd.linkSkill, JSON.stringify({ ...rawSk, crit: { ...(rawSk.crit || {}), [dd.linkCrit]: nextC }, dayMap: nextDayMap }));
+          }
+        }
+        localStorage.removeItem(`lrpg_log:q_${TODAY}_${qid}`);
+        renderAll();
+        showToast(`완료를 취소했어요. (-${Number(dd.exp) || 0} EXP)`);
+      });
+    });
     document.querySelectorAll("[data-qedit]").forEach(btn => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -2999,7 +3034,8 @@
     const prevLv = calcLevelState(getTotalExp()).level;
     localStorage.setItem("lrpg_exp_total", String(getTotalExp() + gainExp));
     localStorage.setItem("lrpg_gold", String(getGold() + r.gold));
-    localStorage.setItem(doneKey, JSON.stringify({ mins, exp: gainExp, gold: r.gold }));
+    const undoMeta = { mins, exp: gainExp, gold: r.gold, statKey: "", statDelta: 0, linkSkill: q.linkSkill || "", linkCrit: q.linkCrit || "", critAdded: 0 };
+    localStorage.setItem(doneKey, JSON.stringify(undoMeta));
     if (q.linkSkill && q.linkCrit && q.critDelta) {
       const sk = findSkillDef(q.linkSkill);
       const c = sk && sk.criteria.find(x => x.key === q.linkCrit);
@@ -3010,9 +3046,11 @@
           const dayMap = (rawSkillObj.dayMap && typeof rawSkillObj.dayMap === "object") ? rawSkillObj.dayMap : {};
           const alreadyCountedToday = dayMap[q.linkCrit] === TODAY;
           if (!alreadyCountedToday || c.unit !== "일") {
-            const nextVal = Math.min(c.target, (Number(st.crit[q.linkCrit]) || 0) + q.critDelta);
+            const curCVal = Number(st.crit[q.linkCrit]) || 0;
+            const nextVal = Math.min(c.target, curCVal + q.critDelta);
             const nextDayMap = { ...dayMap, [q.linkCrit]: TODAY };
             localStorage.setItem("lrpg_skill:" + sk.id, JSON.stringify({ crit: { ...st.crit, [q.linkCrit]: nextVal }, dayMap: nextDayMap, mastered: false }));
+            undoMeta.critAdded = nextVal - curCVal;
           }
         }
       }
@@ -3029,8 +3067,11 @@
       const delta = isQuestPrimary(q) ? 2 : 1;
       const nextVal = Math.min(100, curObj.val + delta);
       localStorage.setItem("lrpg_stat:" + sKey, JSON.stringify({ val: nextVal, peak: Math.max(curObj.peak, nextVal) }));
+      undoMeta.statKey = sKey;
+      undoMeta.statDelta = nextVal - curObj.val;
       statGainMsg = ` · ${targetSubName} +${delta}`;
     }
+    localStorage.setItem(doneKey, JSON.stringify(undoMeta));
     addLog({ id: `q_${TODAY}_${q.id}`, type: "quest", title: `[${q.rank}] ${q.title}${statGainMsg}`, exp: gainExp, gold: r.gold, mins });
     const nextLv = calcLevelState(getTotalExp()).level;
     document.getElementById("questModal").classList.remove("open");
