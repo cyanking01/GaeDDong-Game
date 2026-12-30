@@ -1886,8 +1886,13 @@
       <div id="skinOptListInline" style="margin-bottom:12px;"></div>
       <div class="field-label">배경 색상 테마</div>
       <div id="themeOptListInline"></div>
-      <div style="margin-top:12px;padding-top:10px;border-top:2px dashed rgba(255,255,255,0.16);display:flex;gap:8px;">
+      <div style="margin-top:12px;padding-top:10px;border-top:2px dashed rgba(255,255,255,0.16);display:flex;flex-direction:column;gap:8px;">
         <button class="btn-px" id="btnEditProfile" style="width:100%;">프로필 설정</button>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <button class="btn-px" id="btnExportSave" type="button" style="width:100%;font-size:11px;">💾 세이브 백업</button>
+          <button class="btn-px btn-gold" id="btnImportSave" type="button" style="width:100%;font-size:11px;">📂 세이브 불러오기</button>
+          <input type="file" id="importSaveFile" accept=".json,application/json" style="display:none;" />
+        </div>
       </div>
     </div>
   </section>
@@ -4391,6 +4396,48 @@
   }
   const editProfBtn = document.getElementById("btnEditProfile");
   if (editProfBtn) editProfBtn.addEventListener("click", () => openOnboardModal(true, false));
+  const btnExportSave = document.getElementById("btnExportSave");
+  if (btnExportSave) btnExportSave.addEventListener("click", () => {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("lrpg_")) data[k] = localStorage.getItem(k);
+    }
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `life-rpg-save-${TODAY}.json`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+    showToast("세이브 백업 파일을 저장했어요!");
+  });
+  const btnImportSave = document.getElementById("btnImportSave");
+  const importSaveFile = document.getElementById("importSaveFile");
+  if (btnImportSave && importSaveFile) {
+    btnImportSave.addEventListener("click", () => importSaveFile.click());
+    importSaveFile.addEventListener("change", () => {
+      const f = importSaveFile.files && importSaveFile.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const obj = JSON.parse(String(reader.result || "{}"));
+          const keys = Object.keys(obj).filter(k => k.startsWith("lrpg_"));
+          if (keys.length === 0) { showToast("올바른 LIFE RPG 세이브 파일이 아니에요!"); return; }
+          keys.forEach(k => localStorage.setItem(k, String(obj[k])));
+          const om = document.getElementById("onboardModal");
+          if (om) om.classList.remove("open");
+          renderAll();
+          showToast(`세이브 불러오기 완료! (${keys.length}개 항목)`);
+        } catch (err) {
+          showToast("세이브 파일을 읽지 못했어요.");
+        }
+        importSaveFile.value = "";
+      };
+      reader.readAsText(f, "utf-8");
+    });
+  }
   const ssFold = document.getElementById("subStatFold");
   const ssSum = document.getElementById("subStatFoldSummary");
   if (ssFold && ssSum) {
