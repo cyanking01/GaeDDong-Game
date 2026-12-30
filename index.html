@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="LIFE RPG" />
-<link rel="manifest" href="manifest.json?v=29" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=29" />
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=29" />
-<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=29" />
+<link rel="manifest" href="manifest.json?v=30" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=30" />
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=30" />
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=30" />
 <style>
   /*
    * 3가지 물성 후보:
@@ -1490,7 +1490,7 @@
       <!-- Center Character Core -->
       <div class="hub-core">
         <div class="sprite-frame" aria-hidden="true">
-          <svg id="heroAvatarSvg" width="34" height="34" viewBox="0 0 16 16" shape-rendering="crispEdges"></svg>
+          <svg id="heroAvatarSvg" width="42" height="42" viewBox="0 0 24 24" shape-rendering="crispEdges"></svg>
         </div>
         <span class="lv-chip px-en" id="heroLv">LV.1</span>
         <h1 class="player-name px-en">모험가</h1>
@@ -1629,7 +1629,7 @@
       </div>
       <div style="display:flex;align-items:center;gap:14px;">
         <div class="sprite-frame" style="width:66px;height:66px;flex-shrink:0;">
-          <svg id="avatarPreviewSvg" width="52" height="52" viewBox="0 0 16 16" shape-rendering="crispEdges"></svg>
+          <svg id="avatarPreviewSvg" width="60" height="60" viewBox="0 0 24 24" shape-rendering="crispEdges"></svg>
         </div>
         <div style="flex:1;min-width:0;">
           <div class="field-label" style="margin:0 0 5px;">클래스</div>
@@ -3621,126 +3621,159 @@
   ];
   function buildAvatarSVG(cls, colId) {
     const c = AVATAR_COLORS.find(x => x.id === colId) || AVATAR_COLORS[0];
-    const headBase =
-      `<rect x="5" y="4" width="6" height="4" fill="#ffdfc4"/>` +
-      `<rect x="6" y="5" width="1" height="1" fill="#0b1024"/>` +
-      `<rect x="9" y="5" width="1" height="1" fill="#0b1024"/>`;
-    const legs =
-      `<rect x="5" y="12" width="2" height="3" fill="#1e293b"/>` +
-      `<rect x="9" y="12" width="2" height="3" fill="#1e293b"/>`;
+    const r = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
+    const OL = "#12131c";      // soft dark outline
+    const SK = "#ffdcc2";      // skin base
+    const SK2 = "#f2b895";     // skin shade
+    const BL = "#f99aa7";      // rosy cheek blush
+    const EY = "#1d1a2e";      // eyes
+    const BT = "#473225";      // boots
+    const BT2 = "#2d1f17";     // boot shade
+
+    // Grounded shadow + rounded chibi base
+    const shadow = r(6, 22, 12, 1, "rgba(0,0,0,0.35)") + r(8, 21, 8, 1, "rgba(0,0,0,0.22)");
+    // Rounded expressive head (outline + warm skin + chin shade + shiny eyes + blush + smile)
+    const head = (masked) => (
+      r(7, 5, 10, 1, OL) + r(6, 6, 1, 5, OL) + r(17, 6, 1, 5, OL) +
+      r(7, 11, 1, 1, OL) + r(16, 11, 1, 1, OL) + r(8, 12, 8, 1, OL) +
+      r(7, 6, 10, 5, SK) + r(8, 11, 8, 1, SK) + r(7, 10, 10, 1, SK2) +
+      (masked
+        ? r(7, 9, 10, 3, "#2b3248") + r(7, 9, 10, 1, "#475569") + r(8, 7, 2, 2, EY) + r(14, 7, 2, 2, EY) + r(8, 7, 1, 1, "#ffffff") + r(14, 7, 1, 1, "#ffffff")
+        : r(8, 7, 2, 2, EY) + r(14, 7, 2, 2, EY) + r(8, 7, 1, 1, "#ffffff") + r(14, 7, 1, 1, "#ffffff") +
+          r(7, 9, 2, 1, BL) + r(15, 9, 2, 1, BL) + r(11, 10, 2, 1, "#c97a6d")
+      )
+    );
+    // Layered rounded hair bangs + side locks
+    const hair = (hCol, hShade) => (
+      r(7, 4, 10, 2, hCol) + r(6, 5, 2, 3, hCol) + r(16, 5, 2, 3, hCol) +
+      r(8, 4, 3, 1, "#ffffff44") +
+      r(7, 6, 3, 1, hShade) + r(11, 6, 2, 1, hShade) + r(14, 6, 3, 1, hShade) +
+      r(6, 8, 1, 2, hShade) + r(17, 8, 1, 2, hShade)
+    );
+    // Tunic / armor torso + belt + hands + rounded boots
+    const body = (topCol, trimCol, capeCol) => (
+      (capeCol ? r(5, 13, 14, 6, capeCol) + r(5, 19, 14, 1, OL) : "") +
+      r(7, 12, 10, 1, OL) +
+      r(6, 13, 12, 6, topCol) +
+      r(6, 13, 1, 6, OL) + r(17, 13, 1, 6, OL) +
+      r(7, 13, 10, 1, trimCol) +
+      r(7, 16, 10, 1, "#3b2a1f") + r(11, 16, 2, 1, "#ffd84d") +
+      // Cute arms & hands
+      r(5, 14, 2, 3, topCol) + r(17, 14, 2, 3, topCol) +
+      r(5, 17, 2, 1, SK) + r(17, 17, 2, 1, SK) +
+      // Legs + boots
+      r(8, 19, 3, 2, "#253047") + r(13, 19, 3, 2, "#253047") +
+      r(7, 20, 4, 2, BT) + r(13, 20, 4, 2, BT) +
+      r(7, 21, 4, 1, BT2) + r(13, 21, 4, 1, BT2)
+    );
+
     if (cls === "mage") {
-      return `<rect x="6" y="0" width="4" height="2" fill="${c.body}"/>` +
-        `<rect x="4" y="2" width="8" height="1" fill="${c.body}"/>` +
-        `<rect x="2" y="3" width="12" height="1" fill="${c.trim}"/>` +
-        headBase +
-        `<rect x="4" y="8" width="8" height="4" fill="${c.body}"/>` +
-        `<rect x="6" y="8" width="4" height="1" fill="${c.trim}"/>` +
-        `<rect x="3" y="8" width="1" height="3" fill="#ffdfc4"/>` +
-        `<rect x="12" y="8" width="1" height="3" fill="#ffdfc4"/>` +
-        `<rect x="13" y="3" width="1" height="10" fill="#a16207"/>` +
-        `<rect x="12" y="2" width="3" height="2" fill="#5ce1e6"/>` + legs;
+      return shadow +
+        body(c.body, c.trim, "#1e1b4b") +
+        head(false) +
+        hair(c.hair, c.body) +
+        // Pointed wizard hat with gold band & star
+        r(9, 0, 3, 1, OL) + r(10, 1, 4, 1, c.body) + r(8, 2, 8, 2, c.body) +
+        r(5, 4, 14, 1, c.trim) + r(4, 5, 16, 1, OL) +
+        r(11, 2, 2, 1, "#fef08a") +
+        // Glowing wooden staff
+        r(20, 6, 1, 15, "#854d0e") + r(19, 4, 3, 3, "#38bdf8") + r(20, 5, 1, 1, "#ffffff");
     }
     if (cls === "paladin") {
-      return `<rect x="5" y="0" width="6" height="1" fill="${c.trim}"/>` +
-        `<rect x="4" y="2" width="8" height="2" fill="#e2e8f0"/>` +
-        headBase +
-        `<rect x="4" y="8" width="8" height="4" fill="#f8fafc"/>` +
-        `<rect x="7" y="8" width="2" height="4" fill="${c.trim}"/>` +
-        `<rect x="5" y="9" width="6" height="1" fill="${c.trim}"/>` +
-        `<rect x="1" y="7" width="3" height="5" fill="${c.body}"/>` +
-        `<rect x="2" y="8" width="1" height="3" fill="${c.trim}"/>` +
-        `<rect x="12" y="8" width="1" height="3" fill="#ffdfc4"/>` + legs;
+      return shadow +
+        body("#e2e8f0", c.trim, c.body) +
+        r(10, 13, 4, 5, "#f8fafc") + r(11, 13, 2, 5, c.trim) +
+        head(false) +
+        hair("#e2e8f0", "#94a3b8") +
+        // Golden halo & winged crest
+        r(8, 2, 8, 1, "#fde047") + r(7, 3, 1, 1, "#facc15") + r(16, 3, 1, 1, "#facc15") +
+        // Tower shield
+        r(1, 12, 4, 7, OL) + r(2, 13, 3, 5, c.body) + r(3, 13, 1, 5, c.trim) + r(2, 15, 3, 1, c.trim) +
+        // Radiant blade
+        r(20, 7, 1, 9, "#e2e8f0") + r(19, 15, 3, 1, c.trim) + r(20, 16, 1, 2, "#78350f");
     }
     if (cls === "sage") {
-      return `<rect x="4" y="1" width="8" height="1" fill="${c.trim}"/>` +
-        `<rect x="4" y="2" width="8" height="2" fill="${c.hair}"/>` +
-        headBase +
-        `<rect x="4" y="8" width="8" height="4" fill="${c.body}"/>` +
-        `<rect x="5" y="8" width="6" height="2" fill="#f8fafc"/>` +
-        `<rect x="3" y="8" width="1" height="3" fill="#ffdfc4"/>` +
-        `<rect x="12" y="8" width="1" height="3" fill="#ffdfc4"/>` +
-        `<rect x="13" y="4" width="1" height="8" fill="#cbd5e1"/>` +
-        `<rect x="12" y="2" width="3" height="2" fill="#a78bfa"/>` + legs;
+      return shadow +
+        body(c.body, "#f8fafc", "#312e81") +
+        head(false) +
+        // Round scholarly glasses!
+        r(7, 7, 4, 2, "#93c5fd44") + r(13, 7, 4, 2, "#93c5fd44") +
+        r(11, 8, 2, 1, "#cbd5e1") +
+        hair(c.hair, "#64748b") +
+        r(7, 3, 10, 2, c.trim) +
+        // Floating spellbook
+        r(19, 11, 4, 4, OL) + r(20, 12, 2, 2, "#a78bfa") + r(20, 10, 2, 1, "#fef08a");
     }
     if (cls === "merchant") {
-      return `<rect x="4" y="1" width="8" height="2" fill="${c.body}"/>` +
-        `<rect x="3" y="3" width="10" height="1" fill="${c.trim}"/>` +
-        headBase +
-        `<rect x="4" y="8" width="8" height="4" fill="${c.body}"/>` +
-        `<rect x="6" y="8" width="4" height="4" fill="#fef3c7"/>` +
-        `<rect x="3" y="8" width="1" height="3" fill="#ffdfc4"/>` +
-        `<rect x="12" y="8" width="1" height="3" fill="#ffdfc4"/>` +
-        `<rect x="12" y="9" width="3" height="3" fill="#eab308"/>` +
-        `<rect x="13" y="8" width="1" height="1" fill="#fef08a"/>` + legs;
+      return shadow +
+        body(c.body, "#fef3c7", null) +
+        r(10, 13, 4, 6, "#fef3c7") + r(11, 13, 2, 2, c.trim) +
+        head(false) +
+        hair(c.hair, "#78350f") +
+        // Stylish beret with gold feather pin
+        r(6, 2, 11, 3, c.body) + r(5, 4, 13, 1, c.trim) + r(15, 1, 2, 2, c.trim) +
+        // Coin pouch!
+        r(19, 14, 4, 4, OL) + r(20, 15, 2, 2, "#eab308") + r(20, 13, 2, 1, "#fef08a");
     }
     if (cls === "bard") {
-      return `<rect x="4" y="2" width="8" height="2" fill="${c.body}"/>` +
-        `<rect x="11" y="0" width="2" height="3" fill="#f87171"/>` +
-        headBase +
-        `<rect x="4" y="8" width="8" height="4" fill="${c.body}"/>` +
-        `<rect x="5" y="9" width="6" height="1" fill="${c.trim}"/>` +
-        `<rect x="3" y="8" width="1" height="3" fill="#ffdfc4"/>` +
-        `<rect x="12" y="8" width="1" height="3" fill="#ffdfc4"/>` +
-        `<rect x="12" y="7" width="3" height="4" fill="#b45309"/>` +
-        `<rect x="13" y="4" width="1" height="4" fill="#fde68a"/>` + legs;
+      return shadow +
+        body(c.body, c.trim, "#4c1d95") +
+        head(false) +
+        hair(c.hair, "#7c2d12") +
+        // Feathered cap
+        r(6, 3, 12, 2, c.body) + r(16, 0, 2, 4, "#fb7185") + r(15, 1, 1, 2, "#fda4af") +
+        // Wooden lute!
+        r(19, 12, 4, 5, "#b45309") + r(20, 13, 2, 3, "#f59e0b") + r(20, 7, 1, 6, "#78350f") + r(21, 7, 1, 1, "#fde68a");
     }
     if (cls === "artisan") {
-      return `<rect x="3" y="1" width="10" height="2" fill="${c.body}"/>` +
-        `<rect x="7" y="0" width="2" height="1" fill="${c.trim}"/>` +
-        headBase +
-        `<rect x="4" y="8" width="8" height="4" fill="#f8fafc"/>` +
-        `<rect x="5" y="9" width="6" height="3" fill="${c.body}"/>` +
-        `<rect x="3" y="8" width="1" height="3" fill="#ffdfc4"/>` +
-        `<rect x="12" y="8" width="1" height="3" fill="#ffdfc4"/>` +
-        `<rect x="13" y="5" width="1" height="6" fill="#a16207"/>` +
-        `<rect x="12" y="3" width="3" height="2" fill="#38bdf8"/>` + legs;
+      return shadow +
+        body("#f8fafc", c.body, null) +
+        r(8, 14, 8, 5, c.body) + r(9, 15, 6, 1, c.trim) +
+        head(false) +
+        hair(c.hair, "#713f12") +
+        // Brass goggles on cap!
+        r(6, 2, 12, 3, c.body) + r(7, 3, 4, 2, "#38bdf8") + r(13, 3, 4, 2, "#38bdf8") +
+        // Forging hammer
+        r(20, 9, 1, 9, "#92400e") + r(18, 6, 5, 3, "#94a3b8") + r(19, 6, 3, 1, "#e2e8f0");
     }
     if (cls === "ranger") {
-      return `<rect x="4" y="1" width="8" height="3" fill="#15803d"/>` +
-        `<rect x="3" y="3" width="1" height="6" fill="#166534"/>` +
-        headBase +
-        `<rect x="4" y="8" width="8" height="4" fill="#166534"/>` +
-        `<rect x="5" y="8" width="6" height="1" fill="${c.trim}"/>` +
-        `<rect x="3" y="8" width="1" height="3" fill="#ffdfc4"/>` +
-        `<rect x="12" y="8" width="1" height="3" fill="#ffdfc4"/>` +
-        `<rect x="13" y="5" width="2" height="2" fill="#38bdf8"/>` +
-        `<rect x="13" y="7" width="1" height="5" fill="#92400e"/>` + legs;
+      return shadow +
+        body("#166534", c.trim, "#14532d") +
+        head(false) +
+        hair(c.hair, "#14532d") +
+        // Leafy green hood + feather
+        r(6, 2, 12, 3, "#15803d") + r(5, 4, 14, 1, "#166534") + r(17, 1, 2, 3, "#fde047") +
+        // Hatchet / spear
+        r(20, 6, 1, 13, "#78350f") + r(19, 5, 3, 3, "#38bdf8");
     }
     if (cls === "archer") {
-      return `<rect x="4" y="1" width="8" height="3" fill="${c.body}"/>` +
-        `<rect x="5" y="1" width="6" height="1" fill="${c.trim}"/>` +
-        headBase +
-        `<rect x="4" y="8" width="8" height="4" fill="${c.body}"/>` +
-        `<rect x="4" y="9" width="8" height="1" fill="#78350f"/>` +
-        `<rect x="3" y="8" width="1" height="3" fill="#ffdfc4"/>` +
-        `<rect x="12" y="8" width="1" height="3" fill="#ffdfc4"/>` +
-        `<rect x="14" y="4" width="1" height="8" fill="#a16207"/>` +
-        `<rect x="13" y="5" width="1" height="6" fill="#e5e7eb"/>` + legs;
+      return shadow +
+        body(c.body, "#78350f", "#0f766e") +
+        head(false) +
+        hair(c.hair, "#713f12") +
+        r(6, 2, 12, 3, c.body) + r(7, 3, 10, 1, c.trim) +
+        // Curved recurve bow
+        r(19, 5, 2, 1, "#92400e") + r(21, 6, 1, 10, "#92400e") + r(19, 16, 2, 1, "#92400e") +
+        r(19, 6, 1, 10, "#f1f5f9");
     }
     if (cls === "rogue") {
-      return `<rect x="4" y="2" width="8" height="2" fill="${c.hair}"/>` +
-        `<rect x="5" y="1" width="6" height="1" fill="#1e293b"/>` +
-        `<rect x="5" y="4" width="6" height="2" fill="#ffdfc4"/>` +
-        `<rect x="6" y="5" width="1" height="1" fill="#0b1024"/>` +
-        `<rect x="9" y="5" width="1" height="1" fill="#0b1024"/>` +
-        `<rect x="4" y="6" width="8" height="2" fill="#334155"/>` +
-        `<rect x="4" y="8" width="8" height="4" fill="${c.body}"/>` +
-        `<rect x="5" y="8" width="6" height="1" fill="${c.trim}"/>` +
-        `<rect x="3" y="8" width="1" height="3" fill="#ffdfc4"/>` +
-        `<rect x="12" y="8" width="1" height="3" fill="#ffdfc4"/>` +
-        `<rect x="13" y="7" width="1" height="4" fill="#cbd5e1"/>` +
-        `<rect x="12" y="10" width="3" height="1" fill="${c.trim}"/>` + legs;
+      return shadow +
+        body(c.body, c.trim, "#0f172a") +
+        head(true) +
+        hair(c.hair, "#0f172a") +
+        r(6, 2, 12, 3, "#1e293b") +
+        // Gleaming dagger
+        r(20, 10, 1, 6, "#cbd5e1") + r(20, 9, 1, 1, "#ffffff") + r(19, 15, 3, 1, c.trim) + r(20, 16, 1, 2, "#334155");
     }
     // warrior (default)
-    return `<rect x="5" y="1" width="6" height="1" fill="${c.trim}"/>` +
-      `<rect x="4" y="2" width="8" height="2" fill="${c.hair}"/>` +
-      headBase +
-      `<rect x="4" y="8" width="8" height="4" fill="${c.body}"/>` +
-      `<rect x="5" y="8" width="6" height="1" fill="${c.trim}"/>` +
-      `<rect x="3" y="8" width="1" height="3" fill="#ffdfc4"/>` +
-      `<rect x="12" y="8" width="1" height="3" fill="#ffdfc4"/>` +
-      `<rect x="13" y="4" width="1" height="6" fill="#cbd5e1"/>` +
-      `<rect x="12" y="8" width="3" height="1" fill="${c.trim}"/>` + legs;
+    return shadow +
+      body(c.body, c.trim, "#7f1d1d") +
+      head(false) +
+      hair(c.hair, "#475569") +
+      // Plumed knight headband/helm
+      r(6, 3, 12, 2, "#94a3b8") + r(10, 1, 4, 2, c.trim) + r(11, 0, 2, 1, "#ef4444") +
+      // Heroic broadsword
+      r(20, 5, 2, 10, "#cbd5e1") + r(20, 4, 2, 1, "#ffffff") + r(18, 14, 6, 1, c.trim) + r(20, 15, 2, 3, "#78350f");
   }
   function renderAvatarCustom() {
     const cls = getStr("lrpg_avatar_class", "warrior");
