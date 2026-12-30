@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="LIFE RPG" />
-<link rel="manifest" href="manifest.json?v=30" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=30" />
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=30" />
-<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=30" />
+<link rel="manifest" href="manifest.json?v=31" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=31" />
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=31" />
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=31" />
 <style>
   /*
    * 3가지 물성 후보:
@@ -1624,18 +1624,34 @@
   <section class="panel" id="panel-titles">
     <div class="win">
       <div class="sec-head">
-        <h2 class="sec-title">▣ 캐릭터 커스터마이징</h2>
-        <span class="sec-sub">자동 저장</span>
+        <h2 class="sec-title">▣ 내 캐릭터</h2>
+        <span class="sec-sub">캐릭터 탭 → 꾸미기</span>
       </div>
-      <div style="display:flex;align-items:center;gap:14px;">
-        <div class="sprite-frame" style="width:66px;height:66px;flex-shrink:0;">
-          <svg id="avatarPreviewSvg" width="60" height="60" viewBox="0 0 24 24" shape-rendering="crispEdges"></svg>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0 4px;">
+        <button type="button" id="btnToggleAvDrawer" class="sprite-frame" style="width:104px;height:104px;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;border-color:var(--gold);" aria-label="캐릭터 꾸미기 열기">
+          <svg id="avatarPreviewSvg" width="90" height="90" viewBox="0 0 24 24" shape-rendering="crispEdges"></svg>
+        </button>
+        <div style="font-size:11px;color:var(--text-muted);" id="avDrawerHint">▼ 캐릭터를 눌러 머리·피부·옷 꾸미기</div>
+      </div>
+      <div id="avCustomDrawer" style="display:none;margin-top:10px;padding-top:10px;border-top:2px dashed var(--border-dim);flex-direction:column;gap:10px;">
+        <div>
+          <div class="field-label" style="margin:0 0 5px;color:var(--gold);">A. 머리 스타일</div>
+          <div id="avHairStyleRow" style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;"></div>
+          <div id="avHairColorRow" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
         </div>
-        <div style="flex:1;min-width:0;">
-          <div class="field-label" style="margin:0 0 5px;">클래스</div>
-          <div id="avClassRow" style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;"></div>
-          <div class="field-label" style="margin:0 0 5px;">컬러</div>
-          <div id="avColorRow" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        <div>
+          <div class="field-label" style="margin:0 0 5px;color:var(--gold);">B. 피부색</div>
+          <div id="avSkinRow" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        </div>
+        <div>
+          <div class="field-label" style="margin:0 0 5px;color:var(--gold);">C. 상의</div>
+          <div id="avTopStyleRow" style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;"></div>
+          <div id="avTopColorRow" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        </div>
+        <div>
+          <div class="field-label" style="margin:0 0 5px;color:var(--gold);">D. 하의</div>
+          <div id="avBotStyleRow" style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px;"></div>
+          <div id="avBotColorRow" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
         </div>
       </div>
     </div>
@@ -3600,208 +3616,196 @@
     }
   }
 
-  const AVATAR_CLASSES = [
-    { id: "mage", name: "마법사" },
-    { id: "warrior", name: "전사" },
-    { id: "paladin", name: "성기사" },
-    { id: "sage", name: "현자" },
-    { id: "merchant", name: "상인" },
-    { id: "bard", name: "음유시인" },
-    { id: "artisan", name: "장인" },
-    { id: "ranger", name: "레인저" },
-    { id: "archer", name: "궁수" },
-    { id: "rogue", name: "도적" }
+  const AV_HAIR_STYLES = [
+    { id: "short", name: "숏컷" },
+    { id: "bob", name: "단발" },
+    { id: "long", name: "장발" },
+    { id: "spiky", name: "스파이키" },
+    { id: "ponytail", name: "포니테일" },
+    { id: "beanie", name: "비니" }
   ];
-  const AVATAR_COLORS = [
-    { id: "blue", name: "블루", hair: "#38bdf8", body: "#2563eb", trim: "#ffd84d" },
-    { id: "gold", name: "골드", hair: "#fde047", body: "#b45309", trim: "#fef08a" },
-    { id: "green", name: "그린", hair: "#4ade80", body: "#15803d", trim: "#ffd84d" },
-    { id: "red", name: "레드", hair: "#f87171", body: "#991b1b", trim: "#ffd84d" },
-    { id: "purple", name: "퍼플", hair: "#c084fc", body: "#6b21a8", trim: "#5ce1e6" }
+  const AV_HAIR_COLORS = [
+    { id: "black", c: "#23252f", s: "#12131a", name: "블랙" },
+    { id: "brown", c: "#7a4a2a", s: "#4d2b16", name: "브라운" },
+    { id: "blonde", c: "#f2c94c", s: "#c49422", name: "블론드" },
+    { id: "silver", c: "#cbd5e1", s: "#8594a6", name: "실버" },
+    { id: "red", c: "#e05a4f", s: "#9b2f27", name: "레드" },
+    { id: "blue", c: "#4aa3ff", s: "#245da8", name: "블루" },
+    { id: "purple", c: "#a78bfa", s: "#6743b5", name: "퍼플" }
   ];
-  function buildAvatarSVG(cls, colId) {
-    const c = AVATAR_COLORS.find(x => x.id === colId) || AVATAR_COLORS[0];
+  const AV_SKINS = [
+    { id: "fair", c: "#ffe5d1", s: "#f0c1a3", name: "밝음" },
+    { id: "peach", c: "#ffd4b3", s: "#e8a880", name: "피치" },
+    { id: "natural", c: "#f0be96", s: "#d1936a", name: "내추럴" },
+    { id: "tan", c: "#d4986a", s: "#b07349", name: "태닝" },
+    { id: "deep", c: "#9c6644", s: "#75462b", name: "딥" }
+  ];
+  const AV_TOP_STYLES = [
+    { id: "tee", name: "티셔츠" },
+    { id: "hoodie", name: "후드티" },
+    { id: "jacket", name: "재킷" },
+    { id: "coat", name: "코트" }
+  ];
+  const AV_TOP_COLORS = [
+    { id: "black", c: "#2d313d", s: "#181b24", name: "블랙" },
+    { id: "white", c: "#eef2f7", s: "#c2cbd6", name: "화이트" },
+    { id: "navy", c: "#2c4a82", s: "#1b2e54", name: "네이비" },
+    { id: "green", c: "#2f855a", s: "#1d573a", name: "그린" },
+    { id: "red", c: "#c53030", s: "#821d1d", name: "레드" },
+    { id: "gold", c: "#d69e2e", s: "#946818", name: "골드" },
+    { id: "purple", c: "#6b46c1", s: "#462b85", name: "퍼플" }
+  ];
+  const AV_BOT_STYLES = [
+    { id: "pants", name: "긴바지" },
+    { id: "shorts", name: "반바지" },
+    { id: "skirt", name: "스커트" }
+  ];
+  const AV_BOT_COLORS = [
+    { id: "charcoal", c: "#2f3542", s: "#1b1f29", name: "차콜" },
+    { id: "denim", c: "#3b6ea5", s: "#24476e", name: "데님" },
+    { id: "beige", c: "#c9b38c", s: "#9e8660", name: "베이지" },
+    { id: "white", c: "#e2e8f0", s: "#b6c2d1", name: "화이트" },
+    { id: "green", c: "#36694a", s: "#21422e", name: "그린" },
+    { id: "red", c: "#9b2c2c", s: "#6b1c1c", name: "레드" }
+  ];
+  const getAvParts = () => ({
+    hairStyle: "short",
+    hairColor: "brown",
+    skin: "peach",
+    topStyle: "hoodie",
+    topColor: "navy",
+    botStyle: "pants",
+    botColor: "charcoal",
+    ...(getJSON("lrpg_av_v2", {}) || {})
+  });
+  const saveAvParts = (patch) => {
+    const next = { ...getAvParts(), ...patch };
+    localStorage.setItem("lrpg_av_v2", JSON.stringify(next));
+    return next;
+  };
+  function buildAvatarSVG(parts) {
+    const p = parts || getAvParts();
+    const hc = AV_HAIR_COLORS.find(x => x.id === p.hairColor) || AV_HAIR_COLORS[1];
+    const sk = AV_SKINS.find(x => x.id === p.skin) || AV_SKINS[1];
+    const tc = AV_TOP_COLORS.find(x => x.id === p.topColor) || AV_TOP_COLORS[2];
+    const bc = AV_BOT_COLORS.find(x => x.id === p.botColor) || AV_BOT_COLORS[0];
     const r = (x, y, w, h, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`;
-    const OL = "#12131c";      // soft dark outline
-    const SK = "#ffdcc2";      // skin base
-    const SK2 = "#f2b895";     // skin shade
-    const BL = "#f99aa7";      // rosy cheek blush
-    const EY = "#1d1a2e";      // eyes
-    const BT = "#473225";      // boots
-    const BT2 = "#2d1f17";     // boot shade
+    const OL = "#12131c", EY = "#1d1a2e", BL = "#f99aa7", SH = "#3f2e22", SH2 = "#261b13";
 
-    // Grounded shadow + rounded chibi base
-    const shadow = r(6, 22, 12, 1, "rgba(0,0,0,0.35)") + r(8, 21, 8, 1, "rgba(0,0,0,0.22)");
-    // Rounded expressive head (outline + warm skin + chin shade + shiny eyes + blush + smile)
-    const head = (masked) => (
+    const shadow = r(6, 22, 12, 1, "rgba(0,0,0,0.34)") + r(8, 21, 8, 1, "rgba(0,0,0,0.2)");
+
+    // Back hair (behind head/body for long / bob / ponytail)
+    let backHair = "";
+    if (p.hairStyle === "long") {
+      backHair = r(5, 6, 14, 11, hc.s) + r(6, 7, 12, 9, hc.c) + r(5, 16, 14, 1, OL);
+    } else if (p.hairStyle === "bob") {
+      backHair = r(5, 6, 14, 8, hc.s) + r(6, 7, 12, 6, hc.c);
+    } else if (p.hairStyle === "ponytail") {
+      backHair = r(17, 6, 3, 2, hc.c) + r(18, 8, 3, 5, hc.c) + r(19, 8, 2, 5, hc.s) + r(17, 7, 1, 2, "#ffd84d");
+    }
+
+    // Bottoms + legs + boots
+    let bottom = "";
+    if (p.botStyle === "shorts") {
+      bottom = r(7, 18, 10, 2, bc.c) + r(7, 18, 1, 2, OL) + r(16, 18, 1, 2, OL) + r(11, 19, 2, 1, OL) +
+        r(8, 20, 3, 1, sk.c) + r(13, 20, 3, 1, sk.c) +
+        r(7, 21, 4, 1, SH) + r(13, 21, 4, 1, SH);
+    } else if (p.botStyle === "skirt") {
+      bottom = r(6, 17, 12, 3, bc.c) + r(7, 19, 10, 1, bc.s) + r(6, 17, 1, 3, OL) + r(17, 17, 1, 3, OL) +
+        r(8, 20, 3, 1, sk.c) + r(13, 20, 3, 1, sk.c) +
+        r(7, 21, 4, 1, SH) + r(13, 21, 4, 1, SH);
+    } else {
+      bottom = r(7, 17, 10, 4, bc.c) + r(11, 18, 2, 3, bc.s) + r(7, 17, 1, 4, OL) + r(16, 17, 1, 4, OL) +
+        r(7, 20, 4, 2, SH) + r(13, 20, 4, 2, SH) + r(7, 21, 4, 1, SH2) + r(13, 21, 4, 1, SH2);
+    }
+
+    // Tops + arms
+    let top = r(7, 12, 10, 1, OL) + r(6, 13, 12, 5, tc.c) + r(6, 13, 1, 5, OL) + r(17, 13, 1, 5, OL) +
+      r(5, 14, 2, 3, tc.c) + r(17, 14, 2, 3, tc.c) + r(5, 17, 2, 1, sk.c) + r(17, 17, 2, 1, sk.c);
+    if (p.topStyle === "hoodie") {
+      top += r(8, 12, 8, 2, tc.s) + r(10, 13, 1, 3, "#e2e8f0") + r(13, 13, 1, 3, "#e2e8f0") + r(8, 16, 8, 1, tc.s);
+    } else if (p.topStyle === "jacket") {
+      top += r(10, 13, 4, 5, "#f1f5f9") + r(9, 13, 1, 5, tc.s) + r(14, 13, 1, 5, tc.s) + r(11, 13, 2, 1, "#ffd84d");
+    } else if (p.topStyle === "coat") {
+      top += r(6, 17, 12, 2, tc.c) + r(6, 18, 12, 1, tc.s) + r(11, 13, 2, 5, tc.s) + r(10, 14, 1, 1, "#ffd84d") + r(10, 16, 1, 1, "#ffd84d");
+    } else {
+      top += r(9, 12, 6, 1, tc.s) + r(10, 14, 4, 1, "#ffffff22");
+    }
+
+    // Rounded expressive head
+    const head =
       r(7, 5, 10, 1, OL) + r(6, 6, 1, 5, OL) + r(17, 6, 1, 5, OL) +
       r(7, 11, 1, 1, OL) + r(16, 11, 1, 1, OL) + r(8, 12, 8, 1, OL) +
-      r(7, 6, 10, 5, SK) + r(8, 11, 8, 1, SK) + r(7, 10, 10, 1, SK2) +
-      (masked
-        ? r(7, 9, 10, 3, "#2b3248") + r(7, 9, 10, 1, "#475569") + r(8, 7, 2, 2, EY) + r(14, 7, 2, 2, EY) + r(8, 7, 1, 1, "#ffffff") + r(14, 7, 1, 1, "#ffffff")
-        : r(8, 7, 2, 2, EY) + r(14, 7, 2, 2, EY) + r(8, 7, 1, 1, "#ffffff") + r(14, 7, 1, 1, "#ffffff") +
-          r(7, 9, 2, 1, BL) + r(15, 9, 2, 1, BL) + r(11, 10, 2, 1, "#c97a6d")
-      )
-    );
-    // Layered rounded hair bangs + side locks
-    const hair = (hCol, hShade) => (
-      r(7, 4, 10, 2, hCol) + r(6, 5, 2, 3, hCol) + r(16, 5, 2, 3, hCol) +
-      r(8, 4, 3, 1, "#ffffff44") +
-      r(7, 6, 3, 1, hShade) + r(11, 6, 2, 1, hShade) + r(14, 6, 3, 1, hShade) +
-      r(6, 8, 1, 2, hShade) + r(17, 8, 1, 2, hShade)
-    );
-    // Tunic / armor torso + belt + hands + rounded boots
-    const body = (topCol, trimCol, capeCol) => (
-      (capeCol ? r(5, 13, 14, 6, capeCol) + r(5, 19, 14, 1, OL) : "") +
-      r(7, 12, 10, 1, OL) +
-      r(6, 13, 12, 6, topCol) +
-      r(6, 13, 1, 6, OL) + r(17, 13, 1, 6, OL) +
-      r(7, 13, 10, 1, trimCol) +
-      r(7, 16, 10, 1, "#3b2a1f") + r(11, 16, 2, 1, "#ffd84d") +
-      // Cute arms & hands
-      r(5, 14, 2, 3, topCol) + r(17, 14, 2, 3, topCol) +
-      r(5, 17, 2, 1, SK) + r(17, 17, 2, 1, SK) +
-      // Legs + boots
-      r(8, 19, 3, 2, "#253047") + r(13, 19, 3, 2, "#253047") +
-      r(7, 20, 4, 2, BT) + r(13, 20, 4, 2, BT) +
-      r(7, 21, 4, 1, BT2) + r(13, 21, 4, 1, BT2)
-    );
+      r(7, 6, 10, 5, sk.c) + r(8, 11, 8, 1, sk.c) + r(7, 10, 10, 1, sk.s) +
+      r(8, 7, 2, 2, EY) + r(14, 7, 2, 2, EY) + r(8, 7, 1, 1, "#ffffff") + r(14, 7, 1, 1, "#ffffff") +
+      r(7, 9, 2, 1, BL) + r(15, 9, 2, 1, BL) + r(11, 10, 2, 1, "#b86b60");
 
-    if (cls === "mage") {
-      return shadow +
-        body(c.body, c.trim, "#1e1b4b") +
-        head(false) +
-        hair(c.hair, c.body) +
-        // Pointed wizard hat with gold band & star
-        r(9, 0, 3, 1, OL) + r(10, 1, 4, 1, c.body) + r(8, 2, 8, 2, c.body) +
-        r(5, 4, 14, 1, c.trim) + r(4, 5, 16, 1, OL) +
-        r(11, 2, 2, 1, "#fef08a") +
-        // Glowing wooden staff
-        r(20, 6, 1, 15, "#854d0e") + r(19, 4, 3, 3, "#38bdf8") + r(20, 5, 1, 1, "#ffffff");
+    // Front hair / bangs / beanie
+    let frontHair = r(7, 3, 10, 3, hc.c) + r(6, 5, 2, 3, hc.c) + r(16, 5, 2, 3, hc.c) +
+      r(8, 3, 4, 1, "#ffffff33") + r(7, 6, 3, 1, hc.s) + r(11, 6, 2, 1, hc.s) + r(14, 6, 3, 1, hc.s);
+    if (p.hairStyle === "spiky") {
+      frontHair += r(7, 1, 2, 2, hc.c) + r(11, 0, 2, 3, hc.c) + r(15, 1, 2, 2, hc.c) + r(6, 3, 1, 2, hc.c) + r(17, 3, 1, 2, hc.c);
+    } else if (p.hairStyle === "beanie") {
+      frontHair = r(6, 2, 12, 3, tc.c) + r(5, 4, 14, 2, tc.s) + r(10, 1, 4, 1, "#ffd84d") +
+        r(6, 6, 2, 2, hc.c) + r(16, 6, 2, 2, hc.c);
+    } else if (p.hairStyle === "long" || p.hairStyle === "bob") {
+      frontHair += r(6, 8, 1, 3, hc.c) + r(17, 8, 1, 3, hc.c);
     }
-    if (cls === "paladin") {
-      return shadow +
-        body("#e2e8f0", c.trim, c.body) +
-        r(10, 13, 4, 5, "#f8fafc") + r(11, 13, 2, 5, c.trim) +
-        head(false) +
-        hair("#e2e8f0", "#94a3b8") +
-        // Golden halo & winged crest
-        r(8, 2, 8, 1, "#fde047") + r(7, 3, 1, 1, "#facc15") + r(16, 3, 1, 1, "#facc15") +
-        // Tower shield
-        r(1, 12, 4, 7, OL) + r(2, 13, 3, 5, c.body) + r(3, 13, 1, 5, c.trim) + r(2, 15, 3, 1, c.trim) +
-        // Radiant blade
-        r(20, 7, 1, 9, "#e2e8f0") + r(19, 15, 3, 1, c.trim) + r(20, 16, 1, 2, "#78350f");
-    }
-    if (cls === "sage") {
-      return shadow +
-        body(c.body, "#f8fafc", "#312e81") +
-        head(false) +
-        // Round scholarly glasses!
-        r(7, 7, 4, 2, "#93c5fd44") + r(13, 7, 4, 2, "#93c5fd44") +
-        r(11, 8, 2, 1, "#cbd5e1") +
-        hair(c.hair, "#64748b") +
-        r(7, 3, 10, 2, c.trim) +
-        // Floating spellbook
-        r(19, 11, 4, 4, OL) + r(20, 12, 2, 2, "#a78bfa") + r(20, 10, 2, 1, "#fef08a");
-    }
-    if (cls === "merchant") {
-      return shadow +
-        body(c.body, "#fef3c7", null) +
-        r(10, 13, 4, 6, "#fef3c7") + r(11, 13, 2, 2, c.trim) +
-        head(false) +
-        hair(c.hair, "#78350f") +
-        // Stylish beret with gold feather pin
-        r(6, 2, 11, 3, c.body) + r(5, 4, 13, 1, c.trim) + r(15, 1, 2, 2, c.trim) +
-        // Coin pouch!
-        r(19, 14, 4, 4, OL) + r(20, 15, 2, 2, "#eab308") + r(20, 13, 2, 1, "#fef08a");
-    }
-    if (cls === "bard") {
-      return shadow +
-        body(c.body, c.trim, "#4c1d95") +
-        head(false) +
-        hair(c.hair, "#7c2d12") +
-        // Feathered cap
-        r(6, 3, 12, 2, c.body) + r(16, 0, 2, 4, "#fb7185") + r(15, 1, 1, 2, "#fda4af") +
-        // Wooden lute!
-        r(19, 12, 4, 5, "#b45309") + r(20, 13, 2, 3, "#f59e0b") + r(20, 7, 1, 6, "#78350f") + r(21, 7, 1, 1, "#fde68a");
-    }
-    if (cls === "artisan") {
-      return shadow +
-        body("#f8fafc", c.body, null) +
-        r(8, 14, 8, 5, c.body) + r(9, 15, 6, 1, c.trim) +
-        head(false) +
-        hair(c.hair, "#713f12") +
-        // Brass goggles on cap!
-        r(6, 2, 12, 3, c.body) + r(7, 3, 4, 2, "#38bdf8") + r(13, 3, 4, 2, "#38bdf8") +
-        // Forging hammer
-        r(20, 9, 1, 9, "#92400e") + r(18, 6, 5, 3, "#94a3b8") + r(19, 6, 3, 1, "#e2e8f0");
-    }
-    if (cls === "ranger") {
-      return shadow +
-        body("#166534", c.trim, "#14532d") +
-        head(false) +
-        hair(c.hair, "#14532d") +
-        // Leafy green hood + feather
-        r(6, 2, 12, 3, "#15803d") + r(5, 4, 14, 1, "#166534") + r(17, 1, 2, 3, "#fde047") +
-        // Hatchet / spear
-        r(20, 6, 1, 13, "#78350f") + r(19, 5, 3, 3, "#38bdf8");
-    }
-    if (cls === "archer") {
-      return shadow +
-        body(c.body, "#78350f", "#0f766e") +
-        head(false) +
-        hair(c.hair, "#713f12") +
-        r(6, 2, 12, 3, c.body) + r(7, 3, 10, 1, c.trim) +
-        // Curved recurve bow
-        r(19, 5, 2, 1, "#92400e") + r(21, 6, 1, 10, "#92400e") + r(19, 16, 2, 1, "#92400e") +
-        r(19, 6, 1, 10, "#f1f5f9");
-    }
-    if (cls === "rogue") {
-      return shadow +
-        body(c.body, c.trim, "#0f172a") +
-        head(true) +
-        hair(c.hair, "#0f172a") +
-        r(6, 2, 12, 3, "#1e293b") +
-        // Gleaming dagger
-        r(20, 10, 1, 6, "#cbd5e1") + r(20, 9, 1, 1, "#ffffff") + r(19, 15, 3, 1, c.trim) + r(20, 16, 1, 2, "#334155");
-    }
-    // warrior (default)
-    return shadow +
-      body(c.body, c.trim, "#7f1d1d") +
-      head(false) +
-      hair(c.hair, "#475569") +
-      // Plumed knight headband/helm
-      r(6, 3, 12, 2, "#94a3b8") + r(10, 1, 4, 2, c.trim) + r(11, 0, 2, 1, "#ef4444") +
-      // Heroic broadsword
-      r(20, 5, 2, 10, "#cbd5e1") + r(20, 4, 2, 1, "#ffffff") + r(18, 14, 6, 1, c.trim) + r(20, 15, 2, 3, "#78350f");
+
+    return shadow + backHair + bottom + top + head + frontHair;
   }
+
+  let avDrawerOpen = false;
   function renderAvatarCustom() {
-    const cls = getStr("lrpg_avatar_class", "warrior");
-    const col = getStr("lrpg_avatar_color", "blue");
-    const markup = buildAvatarSVG(cls, col);
+    const p = getAvParts();
+    const markup = buildAvatarSVG(p);
     const hero = document.getElementById("heroAvatarSvg");
     const prev = document.getElementById("avatarPreviewSvg");
     if (hero) hero.innerHTML = markup;
     if (prev) prev.innerHTML = markup;
-    const cRow = document.getElementById("avClassRow");
-    if (cRow) {
-      cRow.innerHTML = AVATAR_CLASSES.map(x =>
-        `<button type="button" class="btn-px ${x.id === cls ? "btn-gold" : ""}" style="min-height:32px;padding:3px 9px;font-size:11px;" data-avcls="${x.id}">${x.name}</button>`
+
+    const makeTextBtns = (elId, list, cur, key) => {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.innerHTML = list.map(x =>
+        `<button type="button" class="btn-px ${x.id === cur ? "btn-gold" : ""}" style="min-height:30px;padding:2px 8px;font-size:11px;" data-avk="${key}" data-avv="${x.id}">${x.name}</button>`
       ).join("");
-      cRow.querySelectorAll("[data-avcls]").forEach(b => b.addEventListener("click", () => {
-        localStorage.setItem("lrpg_avatar_class", b.dataset.avcls);
+      el.querySelectorAll("[data-avk]").forEach(b => b.addEventListener("click", () => {
+        saveAvParts({ [b.dataset.avk]: b.dataset.avv });
         renderAvatarCustom();
       }));
-    }
-    const colRow = document.getElementById("avColorRow");
-    if (colRow) {
-      colRow.innerHTML = AVATAR_COLORS.map(x =>
-        `<button type="button" class="btn-px ${x.id === col ? "btn-gold" : ""}" style="min-height:32px;padding:3px 8px;font-size:11px;" data-avcol="${x.id}"><span style="display:inline-block;width:9px;height:9px;background:${x.hair};border:1px solid #fff;vertical-align:middle;margin-right:4px;"></span>${x.name}</button>`
+    };
+    const makeSwatches = (elId, list, cur, key) => {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.innerHTML = list.map(x =>
+        `<button type="button" title="${x.name}" aria-label="${x.name}" data-avk="${key}" data-avv="${x.id}" style="width:28px;height:28px;padding:0;cursor:pointer;background:${x.c};border:${x.id === cur ? "3px solid var(--gold)" : "2px solid var(--border-dim)"};border-radius:3px;box-shadow:${x.id === cur ? "0 0 8px rgba(255,216,77,0.55)" : "none"};"></button>`
       ).join("");
-      colRow.querySelectorAll("[data-avcol]").forEach(b => b.addEventListener("click", () => {
-        localStorage.setItem("lrpg_avatar_color", b.dataset.avcol);
+      el.querySelectorAll("[data-avk]").forEach(b => b.addEventListener("click", () => {
+        saveAvParts({ [b.dataset.avk]: b.dataset.avv });
         renderAvatarCustom();
       }));
+    };
+
+    makeTextBtns("avHairStyleRow", AV_HAIR_STYLES, p.hairStyle, "hairStyle");
+    makeSwatches("avHairColorRow", AV_HAIR_COLORS, p.hairColor, "hairColor");
+    makeSwatches("avSkinRow", AV_SKINS, p.skin, "skin");
+    makeTextBtns("avTopStyleRow", AV_TOP_STYLES, p.topStyle, "topStyle");
+    makeSwatches("avTopColorRow", AV_TOP_COLORS, p.topColor, "topColor");
+    makeTextBtns("avBotStyleRow", AV_BOT_STYLES, p.botStyle, "botStyle");
+    makeSwatches("avBotColorRow", AV_BOT_COLORS, p.botColor, "botColor");
+
+    const toggleBtn = document.getElementById("btnToggleAvDrawer");
+    const drawer = document.getElementById("avCustomDrawer");
+    const hint = document.getElementById("avDrawerHint");
+    if (drawer) drawer.style.display = avDrawerOpen ? "flex" : "none";
+    if (hint) hint.textContent = avDrawerOpen ? "▲ 캐릭터를 누르면 닫기 (자동 저장)" : "▼ 캐릭터를 눌러 머리·피부·옷 꾸미기";
+    if (toggleBtn && !toggleBtn.dataset.bound) {
+      toggleBtn.dataset.bound = "1";
+      toggleBtn.addEventListener("click", () => {
+        avDrawerOpen = !avDrawerOpen;
+        renderAvatarCustom();
+      });
     }
   }
 
