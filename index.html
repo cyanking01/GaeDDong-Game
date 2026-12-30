@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="LIFE RPG" />
-<link rel="manifest" href="manifest.json?v=18" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=18" />
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=18" />
-<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=18" />
+<link rel="manifest" href="manifest.json?v=19" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=19" />
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=19" />
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=19" />
 <style>
   /*
    * 3가지 물성 후보:
@@ -3701,25 +3701,18 @@
 
   const SKINS = [
     { id: "pixel", name: "🎮 레트로 픽셀 RPG (기본)" },
-    { id: "hunter", name: "💠 헌터 시스템 창 (네온 홀로그램)" },
-    { id: "modern", name: "✨ 깔끔한 모던 앱 (라운드 카드)" },
-    { id: "guild", name: "📜 판타지 길드 수첩 (세리프·골드)" }
+    { id: "hunter", name: "💠 헌터 시스템 창 (네온 홀로그램)" }
   ];
   const THEMES = [
-    { id: "black", name: "블랙 픽셀 (기본)", color: "#050507" },
-    { id: "blue", name: "클래식 블루 RPG", color: "#14224a" },
-    { id: "green", name: "에메랄드 던전", color: "#0f261d" },
-    { id: "crimson", name: "크림슨 보스", color: "#281016" },
+    { id: "black", name: "다크 블랙 (기본)", color: "#050507" },
     { id: "paper", name: "라이트 양피지", color: "#efe8d8" }
   ];
   function applySkin(sid, autoPairTheme) {
     const valid = SKINS.find(s => s.id === sid) ? sid : "pixel";
     document.documentElement.setAttribute("data-skin", valid);
     localStorage.setItem("lrpg_skin", valid);
-    if (autoPairTheme) {
-      if (valid === "guild") applyTheme("paper");
-      else if (valid === "hunter") applyTheme("blue");
-      else if (valid === "modern" && getStr("lrpg_theme", "") === "paper") applyTheme("paper");
+    if (autoPairTheme && valid === "hunter") {
+      applyTheme("black");
     }
   }
   function applyTheme(tid) {
