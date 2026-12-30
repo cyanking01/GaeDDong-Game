@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="LIFE RPG" />
-<link rel="manifest" href="manifest.json?v=34" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=34" />
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=34" />
-<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=34" />
+<link rel="manifest" href="manifest.json?v=35" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=35" />
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=35" />
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=35" />
 <style>
   /*
    * 3가지 물성 후보:
@@ -1778,7 +1778,8 @@
 <div class="modal-backdrop" id="questEditModal">
   <div class="modal">
     <h3>퀘스트 변경</h3>
-    <p>원하는 행동·등급·시간으로 바로 수정하세요.</p>
+    <p>원하는 행동·등급·시간으로 바로 수정하거나 프리셋을 탭하세요.</p>
+    <div id="qePresetRow" class="preset-chip-row" style="margin:0 0 10px;"></div>
     <label class="field-label" for="qeTitle">퀘스트 이름</label>
     <input class="field-input" id="qeTitle" type="text" maxlength="40" />
     <label class="field-label" for="qeDesc">구체적 완료 조건</label>
@@ -3141,6 +3142,41 @@
     showToast(nextLv > prevLv ? `★ LEVEL UP! LV.${nextLv} 달성!${statGainMsg}` : `+${gainExp} EXP${statGainMsg}`);
   });
 
+  const QUEST_PRESETS_MAP = {
+        "직무·자격증": [["자격증 기출 공부", "30분"], ["인강 수강", "1강"], ["핵심 개념 정리", "2쪽"]],
+        "외국어": [["영어 단어 암기", "20개"], ["OPIc·말하기", "15분"], ["리스닝·쉐도잉", "20분"]],
+        "독서": [["책 읽기", "10쪽"], ["독서 메모", "3줄"], ["전자책 읽기", "20분"]],
+        "사고력·분석": [["인적성 문제", "1세트"], ["논리·시사 정리", "1건"], ["오답 노트", "5문제"]],
+        "근력": [["헬스장 운동", "60분"], ["맨몸 근력", "20분"], ["홈트 루틴", "30분"]],
+        "유산소": [["러닝·조깅", "30분"], ["빠르게 걷기", "40분"], ["복싱·사이클", "60분"]],
+        "유연성": [["기상 스트레칭", "10분"], ["취침 전 폼롤러", "15분"], ["요가·자세교정", "15분"]],
+        "식단": [["식단 기록", "3끼"], ["저탄수화물", "밥 반그릇"], ["물 마시기", "1.5L"]],
+        "수면": [["자정 전 취침", "7시간↑"], ["기상 후 햇빛", "10분"], ["카페인 컷", "오후 2시"]],
+        "저축·가계부": [["가계부 기록", "전 건"], ["무지출 챌린지", "1일"], ["자동이체 점검", "주 1회"]],
+        "투자": [["종목 분석 메모", "1종목"], ["시황 체크", "10분"], ["포폴 리밸런싱", "월 1회"]],
+        "수익": [["부가수입 활동", "1건"], ["중고정리·판매", "주 1회"], ["공모전·지원", "1건"]],
+        "경제 공부": [["경제 기사 읽기", "15분"], ["재테크 책", "10쪽"], ["경제 영상", "1편"]],
+        "외모 관리": [["스킨케어 루틴", "1회"], ["선크림·관리", "매일"], ["헤어·그루밍", "1회"]],
+        "스타일": [["내일 코디 준비", "1벌"], ["옷장 정리", "주 1회"], ["착장 기록", "1회"]],
+        "화술": [["1분 말하기", "1회"], ["면접 답변 연습", "20분"], ["발음·낭독", "10분"]],
+        "관계": [["지인 안부 톡", "1명"], ["가족 대화", "10분"], ["칭찬·감사 전달", "1회"]],
+        "기상·루틴": [["규칙 기상", "8시"], ["이불 정리", "기상 직후"], ["아침 물 한 잔", "1컵"]],
+        "정리정돈": [["책상·방 정리", "10분"], ["설거지 즉시", "1회"], ["불필요 물건 비우기", "1개"]],
+        "시간 관리": [["내일 할 일 TOP 3", "10분"], ["주간 계획 점검", "주 1회"], ["뽀모도로 몰입", "25분"]],
+        "디지털 절제": [["취침 전 폰 OFF", "30분"], ["SNS 사용 제한", "30분"], ["알림 정리", "주 1회"]],
+        "말씀": [["성경 일독", "4장"], ["큐티·묵상", "15분"], ["말씀 필사", "1절"]],
+        "기도": [["집중 기도", "10분"], ["감사 기도", "5분"], ["새벽·밤 기도", "30분"]],
+        "예배·공동체": [["예배 참석", "주 1회"], ["소그룹 나눔", "주 1회"], ["봉사·섬김", "월 1회"]],
+        "절제·감사": [["감사 일기", "3줄"], ["불평 줄이기", "1일"], ["나눔 실천", "주 1회"]],
+        "집중": [["딥워크 몰입", "30분"], ["방해 금지 작업", "1세션"], ["한 가지씩 끝내기", "1건"]],
+        "감정 관리": [["감정 일기", "3줄"], ["심호흡 휴식", "5분"], ["마음 챙김", "10분"]],
+        "휴식·회복": [["낮 산책", "20분"], ["눈·목 스트레칭", "10분"], ["충분한 휴식", "30분"]],
+        "기록·회고": [["하루 마감 회고", "3줄"], ["잘한 점 기록", "3개"], ["배운 점 메모", "1줄"]],
+        "글쓰기": [["글쓰기·일기", "15분"], ["블로그·노트", "1문단"], ["카피·문장 연습", "5줄"]],
+        "제작·디자인": [["작업 진행", "30분"], ["레퍼런스 수집", "3개"], ["스케치·초안", "1개"]],
+        "아이디어": [["아이디어 메모", "1개"], ["질문 리스트", "3개"], ["관찰 기록", "1건"]],
+        "완성·발행": [["결과물 정리", "1조각"], ["업로드·공유", "주 1회"], ["피드백 반영", "1건"]]
+      };
   let editingBaseQuest = null;
   function openQuestEditModal(baseQ) {
     editingBaseQuest = baseQ;
@@ -3149,6 +3185,33 @@
     document.getElementById("qeDesc").value = q.desc;
     document.getElementById("qeRank").value = q.rank;
     document.getElementById("qeEst").value = q.est;
+    const pRow = document.getElementById("qePresetRow");
+    if (pRow) {
+      const cqHit = typeof findCustomQuestById === "function" ? findCustomQuestById(baseQ.id) : null;
+      const subKey = baseQ.subName || (cqHit ? cqHit.sub : "");
+      let list = (subKey && QUEST_PRESETS_MAP[subKey]) ? QUEST_PRESETS_MAP[subKey] : null;
+      if (!list) {
+        const allKeys = Object.keys(QUEST_PRESETS_MAP);
+        const matchKey = allKeys.find(k => (q.desc || "").includes(k) || (q.title || "").includes(k));
+        list = matchKey ? QUEST_PRESETS_MAP[matchKey] : [];
+      }
+      if (list && list.length > 0) {
+        pRow.style.display = "flex";
+        pRow.innerHTML = list.map(([pw, pa]) =>
+          `<button type="button" class="preset-chip" data-qep-w="${pw.replace(/"/g, "&quot;")}" data-qep-a="${pa.replace(/"/g, "&quot;")}">+ ${pw} (${pa})</button>`
+        ).join("");
+        pRow.querySelectorAll(".preset-chip").forEach(btn => btn.addEventListener("click", () => {
+          const pw = btn.dataset.qepW || "";
+          const pa = btn.dataset.qepA || "";
+          document.getElementById("qeTitle").value = pa ? `${pw} — ${pa}` : pw;
+          document.getElementById("qeDesc").value = `${subKey ? `[${subKey}] ` : ""}${pw}${pa ? ` · ${pa}` : ""}`;
+          document.getElementById("qeEst").value = pa || "매일";
+        }));
+      } else {
+        pRow.style.display = "none";
+        pRow.innerHTML = "";
+      }
+    }
     document.getElementById("questEditModal").classList.add("open");
   }
   document.getElementById("qeCancel").addEventListener("click", () => {
@@ -4027,41 +4090,7 @@
       const area = document.getElementById("obQuestArea");
       const qc = document.getElementById("obQuestCount");
       if (!area) return;
-      const presetsMap = {
-        "직무·자격증": [["자격증 기출 공부", "30분"], ["인강 수강", "1강"], ["핵심 개념 정리", "2쪽"]],
-        "외국어": [["영어 단어 암기", "20개"], ["OPIc·말하기", "15분"], ["리스닝·쉐도잉", "20분"]],
-        "독서": [["책 읽기", "10쪽"], ["독서 메모", "3줄"], ["전자책 읽기", "20분"]],
-        "사고력·분석": [["인적성 문제", "1세트"], ["논리·시사 정리", "1건"], ["오답 노트", "5문제"]],
-        "근력": [["헬스장 운동", "60분"], ["맨몸 근력", "20분"], ["홈트 루틴", "30분"]],
-        "유산소": [["러닝·조깅", "30분"], ["빠르게 걷기", "40분"], ["복싱·사이클", "60분"]],
-        "유연성": [["기상 스트레칭", "10분"], ["취침 전 폼롤러", "15분"], ["요가·자세교정", "15분"]],
-        "식단": [["식단 기록", "3끼"], ["저탄수화물", "밥 반그릇"], ["물 마시기", "1.5L"]],
-        "수면": [["자정 전 취침", "7시간↑"], ["기상 후 햇빛", "10분"], ["카페인 컷", "오후 2시"]],
-        "저축·가계부": [["가계부 기록", "전 건"], ["무지출 챌린지", "1일"], ["자동이체 점검", "주 1회"]],
-        "투자": [["종목 분석 메모", "1종목"], ["시황 체크", "10분"], ["포폴 리밸런싱", "월 1회"]],
-        "수익": [["부가수입 활동", "1건"], ["중고정리·판매", "주 1회"], ["공모전·지원", "1건"]],
-        "경제 공부": [["경제 기사 읽기", "15분"], ["재테크 책", "10쪽"], ["경제 영상", "1편"]],
-        "외모 관리": [["스킨케어 루틴", "1회"], ["선크림·관리", "매일"], ["헤어·그루밍", "1회"]],
-        "스타일": [["내일 코디 준비", "1벌"], ["옷장 정리", "주 1회"], ["착장 기록", "1회"]],
-        "화술": [["1분 말하기", "1회"], ["면접 답변 연습", "20분"], ["발음·낭독", "10분"]],
-        "관계": [["지인 안부 톡", "1명"], ["가족 대화", "10분"], ["칭찬·감사 전달", "1회"]],
-        "기상·루틴": [["규칙 기상", "8시"], ["이불 정리", "기상 직후"], ["아침 물 한 잔", "1컵"]],
-        "정리정돈": [["책상·방 정리", "10분"], ["설거지 즉시", "1회"], ["불필요 물건 비우기", "1개"]],
-        "시간 관리": [["내일 할 일 TOP 3", "10분"], ["주간 계획 점검", "주 1회"], ["뽀모도로 몰입", "25분"]],
-        "디지털 절제": [["취침 전 폰 OFF", "30분"], ["SNS 사용 제한", "30분"], ["알림 정리", "주 1회"]],
-        "말씀": [["성경 일독", "4장"], ["큐티·묵상", "15분"], ["말씀 필사", "1절"]],
-        "기도": [["집중 기도", "10분"], ["감사 기도", "5분"], ["새벽·밤 기도", "30분"]],
-        "예배·공동체": [["예배 참석", "주 1회"], ["소그룹 나눔", "주 1회"], ["봉사·섬김", "월 1회"]],
-        "절제·감사": [["감사 일기", "3줄"], ["불평 줄이기", "1일"], ["나눔 실천", "주 1회"]],
-        "집중": [["딥워크 몰입", "30분"], ["방해 금지 작업", "1세션"], ["한 가지씩 끝내기", "1건"]],
-        "감정 관리": [["감정 일기", "3줄"], ["심호흡 휴식", "5분"], ["마음 챙김", "10분"]],
-        "휴식·회복": [["낮 산책", "20분"], ["눈·목 스트레칭", "10분"], ["충분한 휴식", "30분"]],
-        "기록·회고": [["하루 마감 회고", "3줄"], ["잘한 점 기록", "3개"], ["배운 점 메모", "1줄"]],
-        "글쓰기": [["글쓰기·일기", "15분"], ["블로그·노트", "1문단"], ["카피·문장 연습", "5줄"]],
-        "제작·디자인": [["작업 진행", "30분"], ["레퍼런스 수집", "3개"], ["스케치·초안", "1개"]],
-        "아이디어": [["아이디어 메모", "1개"], ["질문 리스트", "3개"], ["관찰 기록", "1건"]],
-        "완성·발행": [["결과물 정리", "1조각"], ["업로드·공유", "주 1회"], ["피드백 반영", "1건"]]
-      };
+      const presetsMap = QUEST_PRESETS_MAP;
       let totalCnt = 0;
       const blocks = obSelectedStats.map(sk => {
         const meta = MAIN_STAT_POOL.find(s => s.key === sk) || { key: sk, name: sk };
