@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="LIFE RPG" />
-<link rel="manifest" href="manifest.json?v=22" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=22" />
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=22" />
-<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=22" />
+<link rel="manifest" href="manifest.json?v=23" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=23" />
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=23" />
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=23" />
 <style>
   /*
    * 3가지 물성 후보:
@@ -807,35 +807,7 @@
     font-size: 11.5px;
     color: var(--text-muted);
   }
-
-  /* Shop & inventory */
-  .shop-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 0;
-    border-bottom: 2px dashed rgba(173, 192, 235, 0.2);
-  }
-  .shop-row:last-child { border-bottom: none; padding-bottom: 0; }
-  .shop-name { font-size: 13px; color: var(--text); font-weight: 700; }
   .shop-sub { font-size: 11px; color: var(--text-muted); }
-
-  /* Titles & achievements */
-  .title-card {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    padding: 10px;
-    background: var(--win-dark);
-    border: 2px solid var(--border-dim);
-    margin-bottom: 8px;
-  }
-  .title-card.equipped {
-    border-color: var(--gold);
-    background: #1d1a10;
-  }
   .ach-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
@@ -2342,107 +2314,10 @@
     `).join("");
   }
 
-  const RESERVE_SKILL_DEFS = [
-    { id: "int_apt", slot: "INT", rank: "C", color: "var(--int)", name: "적성검사의 기초", cond: "인적성 핵심 유형 10회 풀이 및 오답 정리", days: 14, rewardExp: 50, rewardGold: 10,
-      criteria: [{ key: "c1", label: "유형 풀이", target: 10, unit: "회" }],
-      quest: { id: "sq_int_apt", title: "인적성 1유형 풀이", rank: "D", est: "30분", desc: "문제 10개 풀고 오답 2개 원인 메모 (적성검사의 기초 +1회)", linkSkill: "int_apt", linkCrit: "c1", critDelta: 1 } },
-    { id: "int_read", slot: "INT", rank: "C", color: "var(--int)", name: "지식 탐험가", cond: "비문학 10챕터 읽기 및 핵심 요약", days: 14, rewardExp: 50, rewardGold: 10,
-      criteria: [{ key: "c1", label: "챕터 요약", target: 10, unit: "회" }],
-      quest: { id: "sq_int_read", title: "비문학 1챕터 요약", rank: "E", est: "25분", desc: "1챕터 읽고 핵심 3줄 메모 (지식 탐험가 +1회)", linkSkill: "int_read", linkCrit: "c1", critDelta: 1 } },
-    { id: "phy_iron", slot: "PHY", rank: "C", color: "var(--phy)", name: "강철의 육체 I", cond: "웨이트 점진적 과부하 10회 기록", days: 14, rewardExp: 50, rewardGold: 10,
-      criteria: [{ key: "c1", label: "중량 기록", target: 10, unit: "회" }],
-      quest: { id: "sq_phy_iron", title: "근력 본운동·중량 기록", rank: "D", est: "60분", desc: "메인 종목 3세트 이상 중량·횟수 기록 (강철의 육체 I +1회)", linkSkill: "phy_iron", linkCrit: "c1", critDelta: 1 } },
-    { id: "phy_box", slot: "PHY", rank: "C", color: "var(--phy)", name: "복서의 첫걸음", cond: "복싱 기본기·스파링/샌드백 10회 완료", days: 14, rewardExp: 50, rewardGold: 10,
-      criteria: [{ key: "c1", label: "복싱 훈련", target: 10, unit: "회" }],
-      quest: { id: "sq_phy_box", title: "복싱 1타임 완료", rank: "D", est: "50분", desc: "줄넘기·기본 스텝·샌드백 1타임 (복서의 첫걸음 +1회)", linkSkill: "phy_box", linkCrit: "c1", critDelta: 1 } },
-    { id: "spi_bible", slot: "SPI", rank: "C", color: "var(--spi)", name: "성경의 순례자", cond: "신약·구약 4장 통독 12회 누적", days: 14, rewardExp: 50, rewardGold: 10,
-      criteria: [{ key: "c1", label: "4장 통독", target: 12, unit: "회" }],
-      quest: { id: "sq_spi_bible", title: "성경 4장 묵상 기록", rank: "E", est: "25분", desc: "4장 완독 후 적용점 한 줄 작성 (성경의 순례자 +1회)", linkSkill: "spi_bible", linkCrit: "c1", critDelta: 1 } },
-    { id: "spi_ctrl", slot: "SPI", rank: "C", color: "var(--spi)", name: "자기 통제 I", cond: "하루 핵심 루틴 80% 이상 10회 달성", days: 14, rewardExp: 50, rewardGold: 10,
-      criteria: [{ key: "c1", label: "루틴 80%↑", target: 10, unit: "회" }],
-      quest: { id: "sq_spi_ctrl", title: "핵심 루틴 80% 점검", rank: "E", est: "5분", desc: "오늘 고정 퀘스트 4개 이상 완료 확인 (자기 통제 I +1회)", linkSkill: "spi_ctrl", linkCrit: "c1", critDelta: 1 } },
-    { id: "eco_indep", slot: "ECO", rank: "C", color: "var(--eco)", name: "경제적 독립의 시작", cond: "수입·지원 활동 탐색 및 목표 기록 10회", days: 14, rewardExp: 50, rewardGold: 10,
-      criteria: [{ key: "c1", label: "활동 기록", target: 10, unit: "회" }],
-      quest: { id: "sq_eco_indep", title: "소득·커리어 목표 점검", rank: "D", est: "20분", desc: "관심 직무 연봉·조건 1건 비교 메모 (경제적 독립 +1회)", linkSkill: "eco_indep", linkCrit: "c1", critDelta: 1 } },
-    { id: "eco_budget", slot: "ECO", rank: "C", color: "var(--eco)", name: "재정 관리의 기초", cond: "예산 점검 및 가계부 결산 12회", days: 14, rewardExp: 50, rewardGold: 10,
-      criteria: [{ key: "c1", label: "결산 기록", target: 12, unit: "회" }],
-      quest: { id: "sq_eco_budget", title: "일일 지출·예산 결산", rank: "F", est: "10분", desc: "소비 항목 분류 + 예산 잔액 확인 (재정 관리 +1회)", linkSkill: "eco_budget", linkCrit: "c1", critDelta: 1 } },
-    { id: "cha_style", slot: "CHA", rank: "C", color: "var(--cha)", name: "나만의 스타일 I", cond: "코디·이미지 기록 5세트 완성", days: 14, rewardExp: 50, rewardGold: 10,
-      criteria: [{ key: "c1", label: "코디 기록", target: 5, unit: "세트" }],
-      quest: { id: "sq_cha_style", title: "오늘의 코디 1세트 기록", rank: "F", est: "10분", desc: "상의·하의·신발 조합 사진/메모 1세트 (나만의 스타일 +1)", linkSkill: "cha_style", linkCrit: "c1", critDelta: 1 } },
-    { id: "cha_rel", slot: "CHA", rank: "C", color: "var(--cha)", name: "관계의 기술 I", cond: "의미 있는 연락·대화 8회 기록", days: 14, rewardExp: 50, rewardGold: 10,
-      criteria: [{ key: "c1", label: "교류 기록", target: 8, unit: "회" }],
-      quest: { id: "sq_cha_rel", title: "안부 연락·대화 1회", rank: "E", est: "10분", desc: "가족·친구·지인 1명에게 안부 메시지/통화 (관계의 기술 +1)", linkSkill: "cha_rel", linkCrit: "c1", critDelta: 1 } }
-  ];
+  const RESERVE_SKILL_DEFS = [];
 
   /* Next-tier 3-choice unlock skills (revealed ONLY on master!) */
-  const UNLOCK_SKILL_DEFS = [
-    // INT: trade_1 -> 3 choices
-    { id: "trade_2", parent: "trade_1", slot: "INT", rank: "B", color: "var(--int)", name: "무역 실무 II", cond: "실전 수출입 사례 10건 분석·서류 점검", days: 21, rewardExp: 100, rewardGold: 20,
-      criteria: [{ key: "c1", label: "실전 사례 분석", target: 10, unit: "건" }],
-      quest: { id: "sq_trade_2", title: "수출입 사례·서류 1건 분석", rank: "C", est: "40분", desc: "L/C·B/L·인코텀즈 실전 사례 1건 정리 (무역 실무 II +1)", linkSkill: "trade_2", linkCrit: "c1", critDelta: 1 } },
-    { id: "global_biz_1", parent: "trade_1", slot: "INT", rank: "B", color: "var(--int)", name: "글로벌 비즈니스 I", cond: "영문 비즈니스 이메일·표현 10회 작성", days: 14, rewardExp: 100, rewardGold: 20,
-      criteria: [{ key: "c1", label: "영문 비즈니스", target: 10, unit: "회" }],
-      quest: { id: "sq_global_biz_1", title: "영문 비즈니스 메일 1편 작성", rank: "C", est: "30분", desc: "견적·문의·협상 영문 메일 1편 작성 (글로벌 비즈니스 I +1)", linkSkill: "global_biz_1", linkCrit: "c1", critDelta: 1 } },
-    { id: "trade_exam_1", parent: "trade_1", slot: "INT", rank: "B", color: "var(--int)", name: "무역영어 기출 I", cond: "기출 문제 풀이 및 오답 노트 8회", days: 14, rewardExp: 100, rewardGold: 20,
-      criteria: [{ key: "c1", label: "기출 회차", target: 8, unit: "회" }],
-      quest: { id: "sq_trade_exam_1", title: "무역영어 기출 20문항", rank: "C", est: "35분", desc: "기출 20문항 풀이 + 오답 3개 정리 (무역영어 기출 I +1)", linkSkill: "trade_exam_1", linkCrit: "c1", critDelta: 1 } },
-
-    // PHY: body_1 -> 3 choices
-    { id: "body_2", parent: "body_1", slot: "PHY", rank: "B", color: "var(--phy)", name: "육체의 재구성 II", cond: "점진적 과부하 운동 12회 기록", days: 21, rewardExp: 100, rewardGold: 20,
-      criteria: [{ key: "c1", label: "강화 운동", target: 12, unit: "회" }],
-      quest: { id: "sq_body_2", title: "중량·횟수 업 본운동", rank: "C", est: "60분", desc: "전 회차 대비 중량·반복수 1단계 이상 기록 (육체의 재구성 II +1)", linkSkill: "body_2", linkCrit: "c1", critDelta: 1 } },
-    { id: "power_box_1", parent: "body_1", slot: "PHY", rank: "B", color: "var(--phy)", name: "파워 복서 I", cond: "복싱 미트·샌드백·스텝 훈련 10회", days: 14, rewardExp: 100, rewardGold: 20,
-      criteria: [{ key: "c1", label: "복싱 집중 훈련", target: 10, unit: "회" }],
-      quest: { id: "sq_power_box_1", title: "복싱 집중 3라운드", rank: "C", est: "45분", desc: "줄넘기 5분 + 샌드백·쉐도우 3라운드 (파워 복서 I +1)", linkSkill: "power_box_1", linkCrit: "c1", critDelta: 1 } },
-    { id: "endurance_1", parent: "body_1", slot: "PHY", rank: "B", color: "var(--phy)", name: "강철의 심폐 I", cond: "유산소 30분 이상 10회 달성", days: 14, rewardExp: 100, rewardGold: 20,
-      criteria: [{ key: "c1", label: "유산소 완료", target: 10, unit: "회" }],
-      quest: { id: "sq_endurance_1", title: "러닝·유산소 30분", rank: "D", est: "30분", desc: "30분 연속 유산소(달리기·싸이클) 완료 (강철의 심폐 I +1)", linkSkill: "endurance_1", linkCrit: "c1", critDelta: 1 } },
-
-    // SPI: pray_1 -> 3 choices
-    { id: "pray_2", parent: "pray_1", slot: "SPI", rank: "B", color: "var(--spi)", name: "기도의 습관 II", cond: "20분 이상 깊은 기도 누적 12회", days: 21, rewardExp: 100, rewardGold: 20,
-      criteria: [{ key: "c1", label: "20분 기도", target: 12, unit: "회" }],
-      quest: { id: "sq_pray_2", title: "20분 집중 기도", rank: "D", est: "20분", desc: "타이머 20분 맞추고 집중 기도 1회 (기도의 습관 II +1)", linkSkill: "pray_2", linkCrit: "c1", critDelta: 1 } },
-    { id: "medit_1", parent: "pray_1", slot: "SPI", rank: "B", color: "var(--spi)", name: "묵상 노트 I", cond: "말씀·감사 한 줄 묵상 14회", days: 14, rewardExp: 100, rewardGold: 20,
-      criteria: [{ key: "c1", label: "묵상 기록", target: 14, unit: "회" }],
-      quest: { id: "sq_medit_1", title: "감사·말씀 묵상 3줄", rank: "E", est: "10분", desc: "오늘 말씀 한 구절 + 감사 제목 2줄 작성 (묵상 노트 I +1)", linkSkill: "medit_1", linkCrit: "c1", critDelta: 1 } },
-    { id: "focus_1", parent: "pray_1", slot: "SPI", rank: "B", color: "var(--spi)", name: "마음의 절제 I", cond: "디지털 디톡스·취침 전 30분 실천 12회", days: 14, rewardExp: 100, rewardGold: 20,
-      criteria: [{ key: "c1", label: "디톡스 실천", target: 12, unit: "회" }],
-      quest: { id: "sq_focus_1", title: "취침 전 30분 폰 내려놓기", rank: "D", est: "30분", desc: "잠들기 전 30분 숏폼·스마트폰 멈추기 (마음의 절제 I +1)", linkSkill: "focus_1", linkCrit: "c1", critDelta: 1 } },
-
-    // ECO: inv_1 -> 3 choices
-    { id: "inv_2", parent: "inv_1", slot: "ECO", rank: "B", color: "var(--eco)", name: "투자자의 원칙 II", cond: "기업 재무·실적 리포트 8건 분석", days: 21, rewardExp: 100, rewardGold: 20,
-      criteria: [{ key: "c1", label: "실적 분석", target: 8, unit: "건" }],
-      quest: { id: "sq_inv_2", title: "기업 실적·재무 1건 요약", rank: "C", est: "35분", desc: "매출·영업이익·밸류에이션 3줄 정리 (투자자의 원칙 II +1)", linkSkill: "inv_2", linkCrit: "c1", critDelta: 1 } },
-    { id: "asset_1", parent: "inv_1", slot: "ECO", rank: "B", color: "var(--eco)", name: "자산 배분 설계 I", cond: "포트폴리오 비중·리밸런싱 점검 6회", days: 14, rewardExp: 100, rewardGold: 20,
-      criteria: [{ key: "c1", label: "비중 점검", target: 6, unit: "회" }],
-      quest: { id: "sq_asset_1", title: "포트폴리오 비중 점검", rank: "D", est: "20분", desc: "현금·국내·해외·펀드 비중 확인 및 메모 (자산 배분 I +1)", linkSkill: "asset_1", linkCrit: "c1", critDelta: 1 } },
-    { id: "no_spend_1", parent: "inv_1", slot: "ECO", rank: "C", color: "var(--eco)", name: "지출 방어 I", cond: "예산 내 소비·무지출 점검 12회", days: 14, rewardExp: 50, rewardGold: 10,
-      criteria: [{ key: "c1", label: "예산 준수", target: 12, unit: "회" }],
-      quest: { id: "sq_no_spend_1", title: "일일 예산 준수 체크", rank: "E", est: "5분", desc: "불필요한 충동지출 0건 확인·기록 (지출 방어 I +1)", linkSkill: "no_spend_1", linkCrit: "c1", critDelta: 1 } },
-
-    // CHA: img_1 -> 3 choices
-    { id: "img_2", parent: "img_1", slot: "CHA", rank: "B", color: "var(--cha)", name: "이미지 메이킹 II", cond: "피부·헤어·자세 풀 루틴 14회", days: 21, rewardExp: 100, rewardGold: 20,
-      criteria: [{ key: "c1", label: "풀 루틴", target: 14, unit: "회" }],
-      quest: { id: "sq_img_2", title: "풀 그루밍·자세 점검", rank: "D", est: "15분", desc: "세안·보습·헤어 세팅 + 거울 자세 체크 (이미지 메이킹 II +1)", linkSkill: "img_2", linkCrit: "c1", critDelta: 1 } },
-    { id: "speech_1", parent: "img_1", slot: "CHA", rank: "B", color: "var(--cha)", name: "면접·화술 마스터 I", cond: "1분 자기소개·답변 소리내어 연습 10회", days: 14, rewardExp: 100, rewardGold: 20,
-      criteria: [{ key: "c1", label: "스피치 연습", target: 10, unit: "회" }],
-      quest: { id: "sq_speech_1", title: "1분 스피치 녹음·복기", rank: "D", est: "15분", desc: "질문 1개 골라 1분 답변 녹음 후 피드백 (화술 마스터 I +1)", linkSkill: "speech_1", linkCrit: "c1", critDelta: 1 } },
-    { id: "net_1", parent: "img_1", slot: "CHA", rank: "B", color: "var(--cha)", name: "인간관계 빌더 I", cond: "먼저 연락·감사 표현 8회 실천", days: 14, rewardExp: 100, rewardGold: 20,
-      criteria: [{ key: "c1", label: "먼저 연락", target: 8, unit: "회" }],
-      quest: { id: "sq_net_1", title: "먼저 안부·감사 메시지", rank: "E", est: "5분", desc: "지인 1명에게 먼저 감사·안부 1줄 보내기 (인간관계 빌더 I +1)", linkSkill: "net_1", linkCrit: "c1", critDelta: 1 } },
-
-    // FLEX: diet_1 -> 3 choices
-    { id: "diet_2", parent: "diet_1", slot: "FLEX", rank: "B", color: "var(--flex)", name: "식단 관리 II", cond: "단백질·수분 목표 달성 기록 14일", days: 21, rewardExp: 100, rewardGold: 20,
-      criteria: [{ key: "c1", label: "영양 기록", target: 14, unit: "일" }],
-      quest: { id: "sq_diet_2", title: "단백질·수분 목표 체크", rank: "D", est: "5분", desc: "단백질 2끼 이상 + 물 1.5L 기록 (식단 관리 II +1일)", linkSkill: "diet_2", linkCrit: "c1", critDelta: 1 } },
-    { id: "sleep_1", parent: "diet_1", slot: "FLEX", rank: "C", color: "var(--flex)", name: "수면 리듬 I", cond: "일정 시각 기상·7시간 수면 12회", days: 14, rewardExp: 50, rewardGold: 10,
-      criteria: [{ key: "c1", label: "수면 기록", target: 12, unit: "회" }],
-      quest: { id: "sq_sleep_1", title: "취침·기상 시각 기록", rank: "F", est: "3분", desc: "어젯밤 취침·오늘 기상 시각 체크 (수면 리듬 I +1회)", linkSkill: "sleep_1", linkCrit: "c1", critDelta: 1 } },
-    { id: "clean_1", parent: "diet_1", slot: "FLEX", rank: "C", color: "var(--flex)", name: "공간 정돈 I", cond: "책상·방 10분 정리 10회 완료", days: 14, rewardExp: 50, rewardGold: 10,
-      criteria: [{ key: "c1", label: "정리 완료", target: 10, unit: "회" }],
-      quest: { id: "sq_clean_1", title: "10분 공간 리셋", rank: "F", est: "10분", desc: "책상 위 물건 제자리·쓰레기 비우기 (공간 정돈 I +1회)", linkSkill: "clean_1", linkCrit: "c1", critDelta: 1 } }
-  ];
+  const UNLOCK_SKILL_DEFS = [];
 
   const ALL_SKILL_DEFS = [...INITIAL_SKILLS.filter(s => !s.empty), ...RESERVE_SKILL_DEFS, ...UNLOCK_SKILL_DEFS];
   const getUnlockedIds = () => getJSON("lrpg_unlocked_skills", []);
@@ -3873,79 +3748,7 @@
     { key: "CRT", name: "🎨 창작 (CRT)", desc: "글쓰기·제작·아이디어", subs: ["글쓰기", "제작·디자인", "아이디어", "완성·발행"] }
   ];
 
-  const OB_QUEST_BANK = {
-    INT: [
-      { id: "oq_int_job", title: "채용공고 분석 (스크랩·지원)", desc: "공고 3건 스크랩 + 지원 1건 또는 자소서 3줄", sub: "채용공고 분석" },
-      { id: "oq_int_term", title: "자격증 공부 (직무능력)", desc: "핵심 기출·이론 30분 공부·요약", sub: "자격증 공부" },
-      { id: "oq_int_lang", title: "언어 자격증 (OPIc·영어)", desc: "15분 말하기·듣기 또는 영문 표현 3개 암기", sub: "언어 자격증" },
-      { id: "oq_int_read", title: "인적성 검사 (사고력)", desc: "수리·추리 문제 1세트 풀고 오답 체크", sub: "인적성 검사" },
-      { id: "oq_int_resume", title: "자소서·포폴 주기적 갱신", desc: "문항 1개 수정·경험 소재 3줄 추가", sub: "자소서·포폴" },
-      { id: "oq_int_iv", title: "모의 면접·답변 연습", desc: "예상 질문 1개 1분 답변 말하기·메모", sub: "모의 면접" },
-      { id: "oq_int_vocab", title: "무역·직무 용어 5개 정리", desc: "핵심 용어 5개 뜻·예문 메모", sub: "무역·직무 용어" },
-      { id: "oq_int_news", title: "업계·기업 뉴스 1건 체크", desc: "관심 기업 뉴스 읽고 한 줄 인사이트", sub: "업계 뉴스" }
-    ],
-    PHY: [
-      { id: "oq_phy_gym", title: "헬스장 열심히 다니기", desc: "종목별 3세트 이상 수행·기록", sub: "헬스장" },
-      { id: "oq_phy_box", title: "복싱장 꾸준히 출석", desc: "줄넘기·샌드백 3라운드 이상 완료", sub: "복싱장" },
-      { id: "oq_phy_diet", title: "식단 한 줄 기록", desc: "아침·점심·저녁 먹은 메뉴 한 줄 체크", sub: "식단 기록" },
-      { id: "oq_phy_water", title: "물 1.5~2L 마시기", desc: "하루 목표 수분 섭취량 체크", sub: "물 1.5~2L" },
-      { id: "oq_phy_sleep", title: "수면 7시간 이상 확보", desc: "취침·기상 시각 기록하고 컨디션 체크", sub: "수면 7시간↑" },
-      { id: "oq_phy_stretch", title: "운동 전후 스트레칭 10분", desc: "어깨·허리·하체 풀기 완료", sub: "스트레칭" },
-      { id: "oq_phy_body", title: "체중·눈바디 추세 기록", desc: "공복 체중 또는 눈바디 메모", sub: "체중·눈바디" },
-      { id: "oq_phy_night", title: "야식·단 음료 줄이기", desc: "야식·액상과당 0회 성공 체크", sub: "야식 줄이기" }
-    ],
-    SPI: [
-      { id: "oq_spi_bible", title: "성경 일독 하루 4장", desc: "4장 완독 후 적용점 한 줄 체크", sub: "성경 일독" },
-      { id: "oq_spi_pray", title: "기도 루틴 30분 집중", desc: "타이머 30분 맞추고 집중 기도 1회", sub: "기도 30분" },
-      { id: "oq_spi_med", title: "말씀 묵상 한 줄 적용", desc: "오늘 지킬 적용점 1줄 기록", sub: "말씀 묵상" },
-      { id: "oq_spi_sun", title: "주일 예배 꾸준히 출석", desc: "예배 참석·설교 한 줄 메모", sub: "주일 예배" },
-      { id: "oq_spi_comm", title: "공동체 모임 참여하기", desc: "소그룹·나눔·연락 1회 챙기기", sub: "공동체 모임" },
-      { id: "oq_spi_ctrl", title: "절제 1가지 매일 지키기", desc: "야식·숏폼·늦잠 등 유혹 1개 관리", sub: "절제 습관" },
-      { id: "oq_spi_grat", title: "감사 기록 하루 3줄", desc: "오늘 감사한 일 3줄 돌아보기", sub: "감사 기록" },
-      { id: "oq_spi_read", title: "신앙 서적 독서 15분", desc: "15분 읽고 와닿은 문장 1개 메모", sub: "신앙 독서" }
-    ],
-    ECO: [
-      { id: "oq_eco_ledger", title: "가계부 전 건 기록", desc: "지출 전 건 기록(없으면 무지출 표시)", sub: "가계부 기록" },
-      { id: "oq_eco_inv", title: "종목 1건 분석 메모", desc: "보유·관심 종목 이유·리스크·목표 3줄", sub: "종목 분석" },
-      { id: "oq_eco_rebal", title: "월 1회 포트폴리오 점검", desc: "현금·국내·해외·펀드 비중 체크", sub: "월간 리밸런싱" },
-      { id: "oq_eco_read", title: "경제·투자 독서 15분", desc: "리포트·기사·책 읽고 요약 1줄", sub: "경제·투자 독서" },
-      { id: "oq_eco_cash", title: "CMA·현금 운용 계획", desc: "대기금·비상금 한 줄 점검", sub: "CMA·현금 관리" },
-      { id: "oq_eco_fund", title: "보유 펀드 구조 정리", desc: "보수·수익률·교체 여부 체크", sub: "펀드 정리" },
-      { id: "oq_eco_save", title: "고정 지출·구독 점검", desc: "충동소비·안 쓰는 구독 방어 체크", sub: "고정 지출 점검" },
-      { id: "oq_eco_side", title: "부가 수입 기회 탐색", desc: "알바·프로젝트·중고정리 1건 알아보기", sub: "부가 수입 탐색" }
-    ],
-    CHA: [
-      { id: "oq_cha_groom", title: "피부·헤어 기본 루틴", desc: "세안→보습 + 머리 감기·드라이", sub: "피부·헤어" },
-      { id: "oq_cha_style", title: "상황별 코디·스타일 관리", desc: "외출·면접용 깔끔한 핏 점검", sub: "코디·스타일" },
-      { id: "oq_cha_posture", title: "자세·표정·목소리 연습", desc: "어깨 펴기·밝은 발성 3분 체크", sub: "자세·표정·목소리" },
-      { id: "oq_cha_speech", title: "내 경험 1분 요약 연습", desc: "면접·대화용 1분 스피치 1회", sub: "1분 스토리" },
-      { id: "oq_cha_msg", title: "가족 안부 먼저 연락", desc: "가족에게 안부·감사 메시지 1통", sub: "가족 안부" },
-      { id: "oq_cha_friend", title: "지인·친구 먼저 챙기기", desc: "지인 1명에게 안부 톡 보내기", sub: "지인 연락" },
-      { id: "oq_cha_listen", title: "대화할 때 경청 연습", desc: "말 끊지 않고 끝까지 듣기 체크", sub: "경청 연습" },
-      { id: "oq_cha_read", title: "화술·소통 독서 15분", desc: "대화법·심리 책 읽고 한 줄 메모", sub: "화술·소통 독서" }
-    ],
-    LIF: [
-      { id: "oq_lif_sleep", title: "일정한 시간 기상하기", desc: "목표 기상 시각 체크·기록", sub: "규칙 기상" },
-      { id: "oq_lif_night", title: "취침 전 루틴 지키기", desc: "잠들기 30분 전 폰 내려놓기", sub: "취침 루틴" },
-      { id: "oq_lif_clean", title: "책상·방 10분 정리", desc: "물건 제자리·쓰레기 비우기", sub: "책상·방 정리" },
-      { id: "oq_lif_plan", title: "주간·내일 일정 TOP 3", desc: "우선순위 핵심 3가지 미리 적기", sub: "주간 계획" },
-      { id: "oq_lif_min", title: "물건 비우기 미니멀 관리", desc: "안 쓰는 물건 1개 정리하기", sub: "미니멀 관리" },
-      { id: "oq_lif_time", title: "약속 시간 여유 있게", desc: "외출·일정 10분 전 도착 체크", sub: "시간 엄수" },
-      { id: "oq_lif_app", title: "LIFE RPG 매일 체크", desc: "완료한 퀘스트 정산 기록 남기기", sub: "LIFE RPG 체크" },
-      { id: "oq_lif_end", title: "하루 3줄 마감 정리", desc: "오늘 잘한 점·아쉬운 점·내일 1개", sub: "하루 마감" }
-    ],
-    MND: [
-      { id: "oq_mnd_med", title: "명상·호흡 5분", desc: "눈 감고 천천히 호흡 5분 완료", sub: "명상습관" },
-      { id: "oq_mnd_diary", title: "감정·감사 일기 3줄", desc: "오늘 감정과 감사한 일 3줄 쓰기", sub: "감정조절" },
-      { id: "oq_mnd_read", title: "심리·마음 독서 15분", desc: "책 15분 읽고 한 줄 인사이트", sub: "독서" },
-      { id: "oq_mnd_focus", title: "폰 끄고 30분 몰입", desc: "알림 끄고 한 가지 일 30분 집중", sub: "집중력" }
-    ],
-    CRT: [
-      { id: "oq_crt_write", title: "글쓰기·기록 15분", desc: "블로그·아이디어·초안 5줄 작성", sub: "글쓰기" },
-      { id: "oq_crt_read", title: "창작·기획 독서 15분", desc: "레퍼런스·책 15분 읽고 아이디어 1개", sub: "독서" },
-      { id: "oq_crt_make", title: "콘텐츠·작업 30분 진행", desc: "만들고 있는 결과물 한 조각 완성", sub: "완성력" }
-    ]
-  };
+  const OB_QUEST_BANK = {};
 
   let obIsPreview = false;
   let obIsEdit = false;
