@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="LIFE RPG" />
-<link rel="manifest" href="manifest.json?v=35" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=35" />
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=35" />
-<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=35" />
+<link rel="manifest" href="manifest.json?v=36" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=36" />
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=36" />
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=36" />
 <style>
   /*
    * 3가지 물성 후보:
@@ -2224,10 +2224,11 @@
       document.getElementById("seasonPill").textContent = `D-${diffDays}`;
       document.getElementById("heroDateLine").textContent = `${TODAY} · 개막 D-${diffDays}`;
     } else {
+      const dayNum = Math.max(1, Math.floor((Date.now() - start.getTime()) / 86400000) + 1);
       document.getElementById("seasonTitle").textContent = "SEASON 01 LIVE";
-      document.getElementById("seasonDesc").textContent = "모험 진행 중";
-      document.getElementById("seasonPill").textContent = IS_SUNDAY ? "REST" : "ON";
-      document.getElementById("heroDateLine").textContent = `${TODAY} · 시즌 1`;
+      document.getElementById("seasonDesc").textContent = `DAY ${dayNum} / 365`;
+      document.getElementById("seasonPill").textContent = IS_SUNDAY ? "REST" : `DAY ${dayNum}`;
+      document.getElementById("heroDateLine").textContent = `${TODAY} · 시즌 1 · DAY ${dayNum}`;
     }
   }
 
