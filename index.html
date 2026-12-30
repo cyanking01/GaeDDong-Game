@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="LIFE RPG" />
-<link rel="manifest" href="manifest.json?v=17" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=17" />
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=17" />
-<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=17" />
+<link rel="manifest" href="manifest.json?v=18" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=18" />
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=18" />
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=18" />
 <style>
   /*
    * 3가지 물성 후보:
@@ -141,6 +141,14 @@
   }
   html[data-theme="paper"] .sk-q-box {
     color: var(--text);
+  }
+  html[data-theme="paper"] .player-name,
+  html[data-theme="paper"] .sec-title,
+  html[data-theme="paper"] .hub-core .player-name {
+    text-shadow: none !important;
+  }
+  html[data-theme="paper"] .player-name {
+    color: var(--text) !important;
   }
   .preset-chip-row {
     display: flex;
@@ -373,7 +381,7 @@
   .player-name {
     margin: 0;
     font-size: 18px;
-    color: #ffffff;
+    color: var(--text);
     text-shadow: 2px 2px 0 #060914;
   }
   .hero-title {
