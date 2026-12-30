@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="LIFE RPG" />
-<link rel="manifest" href="manifest.json?v=19" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=19" />
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=19" />
-<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=19" />
+<link rel="manifest" href="manifest.json?v=20" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=20" />
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=20" />
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=20" />
 <style>
   /*
    * 3가지 물성 후보:
@@ -1976,9 +1976,7 @@
         <span class="sec-sub">자동 저장</span>
       </div>
       <div class="field-label" style="margin-top:2px;">UI 스타일 스킨</div>
-      <div id="skinOptListInline" style="margin-bottom:12px;"></div>
-      <div class="field-label">배경 색상 테마</div>
-      <div id="themeOptListInline"></div>
+      <div id="skinOptListInline"></div>
       <div style="margin-top:12px;padding-top:10px;border-top:2px dashed rgba(255,255,255,0.16);display:flex;flex-direction:column;gap:8px;">
         <button class="btn-px" id="btnEditProfile" style="width:100%;">프로필 설정</button>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
@@ -3707,13 +3705,15 @@
     { id: "black", name: "다크 블랙 (기본)", color: "#050507" },
     { id: "paper", name: "라이트 양피지", color: "#efe8d8" }
   ];
-  function applySkin(sid, autoPairTheme) {
+  function applySkin(sid) {
     const valid = SKINS.find(s => s.id === sid) ? sid : "pixel";
     document.documentElement.setAttribute("data-skin", valid);
     localStorage.setItem("lrpg_skin", valid);
-    if (autoPairTheme && valid === "hunter") {
-      applyTheme("black");
-    }
+    const pairedTheme = valid === "hunter" ? "blue" : "black";
+    document.documentElement.setAttribute("data-theme", pairedTheme);
+    localStorage.setItem("lrpg_theme", pairedTheme);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", valid === "hunter" ? "#0b1024" : "#050507");
   }
   function applyTheme(tid) {
     const valid = THEMES.find(t => t.id === tid) ? tid : "black";
@@ -3723,9 +3723,9 @@
     if (meta) meta.setAttribute("content", valid === "paper" ? "#efe8d8" : (THEMES.find(t => t.id === valid).color));
   }
   const savedSkin = getStr("lrpg_skin", "pixel");
-  document.documentElement.setAttribute("data-skin", SKINS.find(s => s.id === savedSkin) ? savedSkin : "pixel");
-  const savedTheme = getStr("lrpg_theme", "black");
-  document.documentElement.setAttribute("data-theme", THEMES.find(t => t.id === savedTheme) ? savedTheme : "black");
+  const initSkin = SKINS.find(s => s.id === savedSkin) ? savedSkin : "pixel";
+  document.documentElement.setAttribute("data-skin", initSkin);
+  document.documentElement.setAttribute("data-theme", initSkin === "hunter" ? "blue" : "black");
 
   function openThemeModal() {
     const curSkin = getStr("lrpg_skin", "pixel");
@@ -3736,7 +3736,7 @@
         <span>${s.id === curSkin ? "적용중" : "선택"}</span>
       </button>
     `).join("");
-    document.getElementById("themeOptList").innerHTML = THEMES.map(t => `
+    const _toModal = document.getElementById("themeOptList"); if (_toModal) _toModal.innerHTML = THEMES.map(t => `
       <button class="theme-opt ${t.id === curTheme ? "active" : ""}" data-picktheme="${t.id}" type="button">
         <span><span class="theme-swatch" style="background:${t.color};"></span>${t.name}</span>
         <span>${t.id === curTheme ? "적용중" : "선택"}</span>
