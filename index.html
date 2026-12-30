@@ -478,12 +478,11 @@
     transform: translate(-50%, -50%) scale(0.95);
   }
 
-  /* Pentagon positions around center (72 deg apart, starting top 12 o'clock) */
+  /* Square/Diamond 4-menu positions around center */
   .pos-0 { left: 50%; top: 10%; }
-  .pos-1 { left: 87%; top: 37%; }
-  .pos-2 { left: 73%; top: 82%; }
-  .pos-3 { left: 27%; top: 82%; }
-  .pos-4 { left: 13%; top: 37%; }
+  .pos-1 { left: 88%; top: 50%; }
+  .pos-2 { left: 50%; top: 90%; }
+  .pos-3 { left: 12%; top: 50%; }
   .hub-core {
     cursor: pointer;
     transition: transform 0.14s ease, box-shadow 0.2s ease;
@@ -500,11 +499,11 @@
   }
   .hub-title-line strong { color: var(--gold); }
 
-  /* 5 stats strip */
+  /* Dynamic stats strip (fits 3~6 stats on one row!) */
   .hero-stats-strip {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 5px;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 4px;
     margin-top: 10px;
   }
   .hs-item {
@@ -1552,16 +1551,6 @@
     font-weight: 700;
   }
 </style>
-  <meta name="theme-color" content="#050507">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="LIFE RPG">
-  <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
 </head>
 <body>
 <!-- Retro Boot Splash Loader -->
@@ -1649,12 +1638,12 @@
         </div>
         <span class="lv-chip px-en" id="heroLv">LV.1</span>
         <h1 class="player-name px-en">Cyan Kim</h1>
-        <div class="hub-core-meta"><span id="heroGold">0 G</span> · 총 <span id="heroTotalStat">50</span></div>
+        <div class="hub-core-meta">총 <span id="heroTotalStat">50</span></div>
         <div class="hub-core-exp"><div class="hub-core-exp-fill" id="heroExpBar" style="width:0%"></div></div>
         <div class="hub-core-sub" id="heroExpText">0/100 (0%)</div>
       </div>
 
-      <!-- 5 Orbiting Menu Tabs (Pentagon; center core opens Titles & Achievements!) -->
+      <!-- 4 Orbiting Menu Tabs (Diamond; center core opens Profile/Achievements/Logs!) -->
       <button class="orbit-btn pos-0 tab-btn" data-tab="status" role="tab">
         <span class="ob-ico"><svg class="px-ico"><use href="#px-status"/></svg></span><span>상태창</span>
       </button>
@@ -1664,15 +1653,12 @@
       <button class="orbit-btn pos-2 tab-btn" data-tab="logs" role="tab">
         <span class="ob-ico"><svg class="px-ico"><use href="#px-logs"/></svg></span><span>설정</span>
       </button>
-      <button class="orbit-btn pos-3 tab-btn" data-tab="shop" role="tab">
-        <span class="ob-ico"><svg class="px-ico"><use href="#px-shop"/></svg></span><span>상점</span>
-      </button>
-      <button class="orbit-btn pos-4 tab-btn" data-tab="streak" role="tab">
+      <button class="orbit-btn pos-3 tab-btn" data-tab="streak" role="tab">
         <span class="ob-ico"><svg class="px-ico"><use href="#px-streak"/></svg></span><span>스트릭</span>
       </button>
     </div>
 
-    <div class="hub-title-line"><strong id="heroTitle">★ 모험의 시작</strong> · <span id="heroDateLine">2026-12-30 · 개막 D-2</span></div>
+    <div class="hub-title-line"><span id="heroDateLine">2026-12-30 · 개막 D-2</span></div>
     <div class="hero-stats-strip" id="heroStatsStrip"></div>
   </section>
 
@@ -1683,8 +1669,7 @@
       <button class="mini-tab-btn" data-mtab="status" type="button" aria-label="상태창"><svg class="px-ico"><use href="#px-status"/></svg></button>
       <button class="mini-tab-btn" data-mtab="quests" type="button" aria-label="퀘스트"><svg class="px-ico"><use href="#px-quests"/></svg></button>
       <button class="mini-tab-btn" data-mtab="streak" type="button" aria-label="스트릭"><svg class="px-ico"><use href="#px-streak"/></svg></button>
-      <button class="mini-tab-btn" data-mtab="shop" type="button" aria-label="상점"><svg class="px-ico"><use href="#px-shop"/></svg></button>
-      <button class="mini-tab-btn" data-mtab="titles" type="button" aria-label="프로필·칭호·로그"><svg class="px-ico"><use href="#px-titles"/></svg></button>
+      <button class="mini-tab-btn" data-mtab="titles" type="button" aria-label="프로필·업적·로그"><svg class="px-ico"><use href="#px-titles"/></svg></button>
       <button class="mini-tab-btn" data-mtab="logs" type="button" aria-label="설정"><svg class="px-ico"><use href="#px-logs"/></svg></button>
     </div>
   </div>
@@ -1734,18 +1719,22 @@
       <div class="sec-sub" style="margin-top:4px;">필수 퀘스트가 없습니다. 푹 쉬거나 원하는 스킬만 가볍게 진행하세요.</div>
     </div>
 
+    <div class="win" id="yearGoalBanner" style="display:none; background:var(--win-dark); border-color:var(--gold); margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div style="font-size:11px;color:var(--gold);font-weight:700;">🎯 2027 주 목적</div>
+        <span class="rank-tag" id="yearGoalClassTag" style="background:var(--gold);color:#111;">직업 · 마법사</span>
+      </div>
+      <div id="yearGoalText" style="font-size:13px;font-weight:700;color:#fff;margin-top:4px;line-height:1.35;"></div>
+    </div>
+
     <div class="win">
       <div class="sec-head">
         <h2 class="sec-title">▣ 일일 퀘스트 (스킬 성장)</h2>
         <span class="sec-sub" id="dailyProgressLabel">0 / 0</span>
       </div>
       <div id="skillQuestAccordion"></div>
-      <details class="reserve-fold" style="margin-top:10px;">
-        <summary>▸ 보유 스킬 후보 (10종) 보기</summary>
-        <div id="reserveSkillList" class="ach-grid" style="margin-top:10px;"></div>
-      </details>
       <div class="rule-note">
-        <strong>[정산 공식]</strong> 활동 1시간 = 20 EXP (소수점 버림) + 등급 보너스 EXP + 등급 골드(보너스의 20%). 조건 100% 달성 후 <strong>GM 검증</strong> 시 마스터 처리됩니다.
+        <strong>[정산 공식]</strong> 활동 1시간 = 20 EXP (소수점 버림) + 등급 보너스 EXP.
       </div>
     </div>
   </section>
@@ -1800,51 +1789,58 @@
 
     <div class="win">
       <div class="sec-head">
-        <h2 class="sec-title">▣ 보유 칭호 (6개)</h2>
-        <span class="sec-sub" id="titleChangeInfo">하루 1회 교체</span>
+        <h2 class="sec-title">▣ 내 업적 (직접 편집)</h2>
+        <button class="btn-px btn-gold" id="btnAddAch" type="button" style="min-height:28px;padding:0 10px;font-size:11px;">+ 추가</button>
       </div>
-      <div id="titleList"></div>
+      <div id="achFormWrap" style="display:none;margin-bottom:10px;padding:8px;background:var(--win-dark);border:1px solid var(--gold);">
+        <div style="display:grid;grid-template-columns:1.6fr 0.7fr;gap:6px;margin-bottom:6px;">
+          <input class="field-input" id="achInputTitle" style="font-size:12px;padding:6px 8px;" placeholder="업적 이름 (예: 자격증 합격)" />
+          <select class="field-input" id="achInputRank" style="font-size:12px;padding:6px 6px;">
+            <option value="S">S급</option>
+            <option value="A" selected>A급</option>
+            <option value="B">B급</option>
+            <option value="C">C급</option>
+            <option value="D">D급</option>
+            <option value="미정">미정</option>
+          </select>
+        </div>
+        <input class="field-input" id="achInputDesc" style="font-size:12px;padding:6px 8px;margin-bottom:7px;" placeholder="설명·근거 (예: 2026년 12월 취득)" />
+        <div style="display:flex;gap:6px;justify-content:flex-end;">
+          <button class="btn-px" id="btnAchDelete" type="button" style="display:none;min-height:32px;padding:0 10px;font-size:11px;color:#ff8a8a;border-color:#ff8a8a;">삭제</button>
+          <button class="btn-px" id="btnAchCancel" type="button" style="min-height:32px;padding:0 10px;font-size:11px;">취소</button>
+          <button class="btn-px btn-gold" id="btnAchSave" type="button" style="min-height:32px;padding:0 12px;font-size:11px;">저장</button>
+        </div>
+      </div>
+      <div class="ach-grid" id="customAchGrid"></div>
     </div>
 
     <div class="win">
       <div class="sec-head">
-        <h2 class="sec-title">▣ 기존 업적 (영구 소장)</h2>
-        <span class="sec-sub">EXP 미소급</span>
+        <h2 class="sec-title">▣ 결과물 목표 (직접 적기)</h2>
+        <button class="btn-px btn-gold" id="btnAddGoal" type="button" style="min-height:28px;padding:0 10px;font-size:11px;">+ 추가</button>
       </div>
-      <div class="ach-grid">
-        <div class="ach-chip"><strong>학문의 결실 [A]</strong><span>UC Irvine 학사</span></div>
-        <div class="ach-chip"><strong>언어의 경계를 넘어 [B]</strong><span>OPIc AL</span></div>
-        <div class="ach-chip"><strong>사무 능력의 증명 [C]</strong><span>컴활 2급</span></div>
-        <div class="ach-chip"><strong>의무를 다한 자 [미정]</strong><span>병역 의무 완료</span></div>
-        <div class="ach-chip"><strong>실전의 첫걸음 [미정]</strong><span>해외 실무 경험</span></div>
+      <div id="goalFormWrap" style="display:none;margin-bottom:10px;padding:8px;background:var(--win-dark);border:1px solid var(--gold);">
+        <div style="display:grid;grid-template-columns:1.6fr 0.7fr;gap:6px;margin-bottom:6px;">
+          <input class="field-input" id="goalInputTitle" style="font-size:12px;padding:6px 8px;" placeholder="목표 이름 (예: ○○ 자격증 합격)" />
+          <select class="field-input" id="goalInputRank" style="font-size:12px;padding:6px 6px;">
+            <option value="S">S급 (+300)</option>
+            <option value="A" selected>A급 (+150)</option>
+            <option value="B">B급 (+80)</option>
+            <option value="C">C급 (+50)</option>
+            <option value="D">D급 (+30)</option>
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:6px;margin-bottom:7px;">
+          <input class="field-input" id="goalInputDesc" style="font-size:12px;padding:6px 8px;" placeholder="달성 기준·메모 (예: 필기+실기)" />
+          <input class="field-input" type="date" id="goalInputDue" style="font-size:11px;padding:5px 6px;box-sizing:border-box;max-width:100%;min-width:0;" />
+        </div>
+        <div style="display:flex;gap:6px;justify-content:flex-end;">
+          <button class="btn-px" id="btnGoalDelete" type="button" style="display:none;min-height:32px;padding:0 10px;font-size:11px;color:#ff8a8a;border-color:#ff8a8a;">삭제</button>
+          <button class="btn-px" id="btnGoalCancel" type="button" style="min-height:32px;padding:0 10px;font-size:11px;">취소</button>
+          <button class="btn-px btn-gold" id="btnGoalSave" type="button" style="min-height:32px;padding:0 12px;font-size:11px;">저장</button>
+        </div>
       </div>
-    </div>
-
-    <div class="win">
-      <div class="sec-head">
-        <h2 class="sec-title">▣ 습득 가능 업적 (도감)</h2>
-        <span class="sec-sub">미달성 · 등급 잠정</span>
-      </div>
-      <div class="ach-grid">
-        <div class="ach-chip" style="border-style:dashed;opacity:0.9;"><strong>🔒 사회로의 첫발 [A]</strong><span>정규직 취업 달성</span></div>
-        <div class="ach-chip" style="border-style:dashed;opacity:0.9;"><strong>🔒 성경의 순례자 [A]</strong><span>성경 전체 첫 통독</span></div>
-        <div class="ach-chip" style="border-style:dashed;opacity:0.9;"><strong>🔒 강철의 육체 [B]</strong><span>벤치프레스 100kg (안전 검증)</span></div>
-        <div class="ach-chip" style="border-style:dashed;opacity:0.9;"><strong>🔒 경제적 자립 [S]</strong><span>본인 소득으로 생활비 충당</span></div>
-        <div class="ach-chip" style="border-style:dashed;opacity:0.9;"><strong>🔒 언어의 달인 [칭호]</strong><span>언어력 100 달성</span></div>
-        <div class="ach-chip" style="border-style:dashed;opacity:0.9;"><strong>🔒 철의 전사 [칭호]</strong><span>근력 100 달성</span></div>
-        <div class="ach-chip" style="border-style:dashed;opacity:0.9;"><strong>🔒 팔방미인 [칭호]</strong><span>5대 스탯 모두 100 달성</span></div>
-        <div class="ach-chip" style="border-style:dashed;opacity:0.9;"><strong>🔒 자수성가 [칭호]</strong><span>경제적 자립 업적 달성</span></div>
-        <div class="ach-chip" style="border-style:dashed;opacity:0.9;"><strong>🔒 레벨 칭호 도감</strong><span>Lv.10~500 구간별 해금</span></div>
-        <div class="ach-chip" style="border-style:dashed;border-color:var(--spi);opacity:0.9;"><strong style="color:var(--spi);">❓ 불굴의 의지 [히든]</strong><span>조건·효과 비공개</span></div>
-      </div>
-    </div>
-
-    <div class="win">
-      <div class="sec-head">
-        <h2 class="sec-title">▣ 환경 특성</h2>
-        <span class="sec-sub">별도 기록</span>
-      </div>
-      <div class="ach-chip"><strong>가족의 지원</strong><span>개인 수익력과 별도 기록</span></div>
+      <div id="customGoalList" style="display:flex;flex-direction:column;gap:7px;"></div>
     </div>
 
     <div class="grid-2">
@@ -1980,17 +1976,17 @@
     </div>
     <div class="unlock-banner px-en" id="obBanner">★ STEP 1 / 4 ★</div>
     <h3 id="obTitle">기본 정보</h3>
-    <p id="obDesc">이름, 나이, 현재 직업을 입력해 주세요.</p>
+    <p id="obDesc">이름, 생년월일, 현재 직업을 입력해 주세요.</p>
 
     <div id="obStep1">
       <label class="field-label" for="obName">이름 (닉네임)</label>
       <input class="field-input" id="obName" type="text" maxlength="20" placeholder="예: 홍길동" />
-      <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:10px;">
-        <div>
-          <label class="field-label" for="obAge">나이</label>
-          <input class="field-input" id="obAge" type="number" min="10" max="99" placeholder="예: 25" />
+      <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:8px;margin-top:10px;">
+        <div style="min-width:0;">
+          <label class="field-label" for="obBirth">생년월일 <span id="obAgePreview" style="color:var(--gold);font-weight:700;"></span></label>
+          <input class="field-input" id="obBirth" type="date" max="2026-12-30" />
         </div>
-        <div>
+        <div style="min-width:0;">
           <label class="field-label" for="obJob">직업</label>
           <select class="field-input" id="obJob">
             <option value="취준생">취준생</option>
@@ -2001,11 +1997,18 @@
           </select>
         </div>
       </div>
+      <label class="field-label" for="obYearGoal" style="margin-top:10px;">2027 주 목적 (한 줄)</label>
+      <input class="field-input" id="obYearGoal" type="text" maxlength="60" placeholder="예: 원하는 직무로 취업하기" />
     </div>
 
     <div id="obStep2" style="display:none;">
-      <div class="field-label">나만의 주 스탯 (3~6개 선택) <span id="obStatCount" style="color:var(--gold);">5/6</span></div>
-      <div id="obStatRow" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;"></div>
+      <div class="field-label">핵심 영역 선택 &amp; 우선순위 (3~6개) <span id="obStatCount" style="color:var(--gold);">5/6</span></div>
+      <div id="obClassPreview" style="margin:4px 0 8px;padding:7px 9px;background:var(--win-dark);border:1px solid var(--gold);font-size:11px;color:#fff;">
+        ▶ 1순위 기준 산정 직업: <strong style="color:var(--gold);">마법사</strong>
+      </div>
+      <div id="obStatRow" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;"></div>
+      <div class="field-label" style="margin-top:4px;">우선순위 정렬 (맨 위가 1순위 · 직업 결정!)</div>
+      <div id="obPriorityList" style="display:flex;flex-direction:column;gap:4px;margin-bottom:6px;"></div>
     </div>
 
     <div id="obStep3" style="display:none;">
@@ -2014,8 +2017,8 @@
     </div>
 
     <div id="obStep4" style="display:none;">
-      <div class="field-label">주 스탯별 추천 퀘스트 (각 최대 2개) <span id="obQuestCount" style="color:var(--gold);">0개</span></div>
-      <div id="obQuestArea" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <div class="field-label">내 퀘스트 직접 적기 · 무엇을 / 얼마나 <span id="obQuestCount" style="color:var(--gold);">0개</span></div>
+      <div id="obQuestArea" style="display:flex;flex-direction:column;gap:8px;"></div>
     </div>
 
     <div class="modal-actions" style="display:flex;gap:8px;">
@@ -2120,18 +2123,18 @@
   ];
 
   const INITIAL_SKILLS = [
-    { id: "trade_1", slot: "INT", rank: "C", color: "var(--int)", name: "무역 실무 I", cond: "무역 용어 50개 이해 및 인코텀즈 학습", days: 14, rewardExp: 50, rewardGold: 10,
-      criteria: [{ key: "c1", label: "무역 용어", target: 50, unit: "개" }, { key: "c2", label: "인코텀즈 학습", target: 1, unit: "회" }] },
-    { id: "body_1", slot: "PHY", rank: "C", color: "var(--phy)", name: "육체의 재구성 I", cond: "운동 8회 완료 (헬스·복싱)", days: 14, rewardExp: 50, rewardGold: 10,
-      criteria: [{ key: "c2", label: "운동", target: 8, unit: "회" }] },
-    { id: "pray_1", slot: "SPI", rank: "C", color: "var(--spi)", name: "기도의 습관 I", cond: "10분 기도 누적 12회", days: 14, rewardExp: 50, rewardGold: 10,
-      criteria: [{ key: "c1", label: "10분 기도", target: 12, unit: "회" }] },
-    { id: "inv_1", slot: "ECO", rank: "D", color: "var(--eco)", name: "투자자의 원칙 I", cond: "보유 종목 분석 및 투자 원칙 문서 작성", days: 7, rewardExp: 20, rewardGold: 4,
-      criteria: [{ key: "c1", label: "보유 종목 분석", target: 1, unit: "건" }, { key: "c2", label: "투자 원칙 문서", target: 1, unit: "건" }] },
-    { id: "img_1", slot: "CHA", rank: "C", color: "var(--cha)", name: "이미지 메이킹 I", cond: "피부·헤어 관리 12회", days: 14, rewardExp: 50, rewardGold: 10,
-      criteria: [{ key: "c1", label: "관리 루틴", target: 12, unit: "회" }] },
-    { id: "diet_1", slot: "FLEX", rank: "C", color: "var(--flex)", name: "식단 관리 I", cond: "아침·점심·저녁 식단 기록 14일", days: 14, rewardExp: 50, rewardGold: 10,
-      criteria: [{ key: "c1", label: "식단 기록", target: 14, unit: "일" }] }
+    { id: "trade_1", slot: "INT", rank: "C", color: "var(--int)", name: "무역 실무 I", cond: "2일 연속 달성 시 MASTER! (다음: 7일→14일→30일)", days: 2, stage: 1, rewardExp: 50, rewardGold: 10,
+      criteria: [{ key: "c1", label: "지식·취업 실천", target: 2, unit: "일" }, { key: "c2", label: "심화 학습 실천", target: 2, unit: "일" }] },
+    { id: "body_1", slot: "PHY", rank: "C", color: "var(--phy)", name: "육체의 재구성 I", cond: "2일 달성 시 MASTER! (다음: 7일→14일→30일)", days: 2, stage: 1, rewardExp: 50, rewardGold: 10,
+      criteria: [{ key: "c2", label: "운동 실천", target: 2, unit: "일" }] },
+    { id: "pray_1", slot: "SPI", rank: "C", color: "var(--spi)", name: "기도의 습관 I", cond: "2일 달성 시 MASTER! (다음: 7일→14일→30일)", days: 2, stage: 1, rewardExp: 50, rewardGold: 10,
+      criteria: [{ key: "c1", label: "신앙 루틴 실천", target: 2, unit: "일" }] },
+    { id: "inv_1", slot: "ECO", rank: "D", color: "var(--eco)", name: "투자자의 원칙 I", cond: "2일 달성 시 MASTER! (다음: 7일→14일→30일)", days: 2, stage: 1, rewardExp: 20, rewardGold: 4,
+      criteria: [{ key: "c1", label: "자산·가계부 실천", target: 2, unit: "일" }, { key: "c2", label: "종목·투자 실천", target: 2, unit: "일" }] },
+    { id: "img_1", slot: "CHA", rank: "C", color: "var(--cha)", name: "이미지 메이킹 I", cond: "2일 달성 시 MASTER! (다음: 7일→14일→30일)", days: 2, stage: 1, rewardExp: 50, rewardGold: 10,
+      criteria: [{ key: "c1", label: "관리·관계 실천", target: 2, unit: "일" }] },
+    { id: "diet_1", slot: "FLEX", rank: "C", color: "var(--flex)", name: "생활·루틴 I", cond: "2일 달성 시 MASTER! (다음: 7일→14일→30일)", days: 2, stage: 1, rewardExp: 50, rewardGold: 10,
+      criteria: [{ key: "c1", label: "꾸준함 실천", target: 2, unit: "일" }] }
   ];
 
   const RESERVE_SKILLS = [
@@ -2216,20 +2219,84 @@
   const getEquippedTitle = () => getStr("lrpg_title_eq", "t_start");
   const getTitleLastChanged = () => getStr("lrpg_title_changed_date", "");
   const getCondition = () => getStr("lrpg_cond:" + TODAY, "보통");
+  function calcAgeFromBirth(birthStr) {
+    if (!birthStr || !/^\d{4}-\d{2}-\d{2}$/.test(birthStr)) return "";
+    const [by, bm, bd] = birthStr.split("-").map(Number);
+    const now = kstNow();
+    let age = now.getFullYear() - by;
+    const mDiff = (now.getMonth() + 1) - bm;
+    if (mDiff < 0 || (mDiff === 0 && now.getDate() < bd)) age--;
+    return age >= 0 ? String(age) : "";
+  }
+  function getDisplayAge() {
+    const birth = getStr("lrpg_player_birth", "");
+    if (birth) {
+      const a = calcAgeFromBirth(birth);
+      if (a) return a;
+    }
+    return getStr("lrpg_player_age", "");
+  }
 
   function getStatVal(id, base) {
     const saved = localStorage.getItem("lrpg_stat:" + id);
     if (saved === null) return { val: base, peak: base };
     try { const o = JSON.parse(saved); return { val: Number(o.val)||base, peak: Number(o.peak)||base }; } catch(e){ return { val: base, peak: base }; }
   }
+  const STAT_COLOR_MAP = {
+    INT: "var(--int)", PHY: "var(--phy)", SPI: "var(--spi)",
+    ECO: "var(--eco)", CHA: "var(--cha)", LIF: "#f59e0b",
+    MND: "#60a5fa", CRT: "#facc15", FLEX: "var(--flex)"
+  };
+  const dynSubKey = (sk, sub) => `dyn_${sk}_${sub}`;
+  function findObQuestMeta(qid) {
+    if (!qid || typeof OB_QUEST_BANK === "undefined") return null;
+    for (const sk of Object.keys(OB_QUEST_BANK)) {
+      const hit = (OB_QUEST_BANK[sk] || []).find(q => q.id === qid);
+      if (hit) return { ...hit, sk };
+    }
+    return null;
+  }
   function getGroupStats() {
     let total = 0;
-    const groups = STAT_GROUPS.map(g => {
-      const subs = g.items.map(it => ({ ...it, ...getStatVal(it.id, it.base) }));
-      const avg = Math.round(subs.reduce((s, x) => s + x.val, 0) / subs.length);
-      total += avg;
-      return { ...g, avg, subs };
-    });
+    const isOnb = getStr("lrpg_onboarded", "") === "1";
+    const pickedStats = getJSON("lrpg_main_stats", []);
+    const pickedSubsMap = getJSON("lrpg_sub_stats", {});
+    let groups;
+    if (isOnb && Array.isArray(pickedStats) && pickedStats.length > 0 && typeof MAIN_STAT_POOL !== "undefined") {
+      groups = pickedStats.map(k => {
+        const meta = MAIN_STAT_POOL.find(s => s.key === k);
+        const validSubs = meta ? meta.subs : [];
+        const rawSubs = Array.isArray(pickedSubsMap[k]) ? pickedSubsMap[k] : [];
+        const cleaned = rawSubs.filter(x => validSubs.length === 0 || validSubs.includes(x));
+        const finalSubs = cleaned.length > 0 ? cleaned : (validSubs.slice(0, 3));
+        const items = finalSubs.map(subName => ({
+          id: dynSubKey(k, subName),
+          name: subName,
+          base: 10
+        }));
+        const subs = items.map(it => ({ ...it, ...getStatVal(it.id, it.base) }));
+        const avg = subs.length ? Math.round(subs.reduce((s, x) => s + x.val, 0) / subs.length) : 10;
+        total += avg;
+        const shortName = meta ? meta.name.replace(/^[^\s]+\s+/, "").replace(/\s*\([^)]+\)\s*$/, "") : k;
+        return { key: k, name: shortName, color: STAT_COLOR_MAP[k] || "var(--gold)", avg, subs };
+      });
+    } else {
+      groups = STAT_GROUPS.map(g => {
+        const subs = g.items.map(it => ({ ...it, ...getStatVal(it.id, it.base) }));
+        const avg = Math.round(subs.reduce((s, x) => s + x.val, 0) / subs.length);
+        total += avg;
+        return { ...g, avg, subs };
+      });
+    }
+    const totalSubCount = groups.reduce((s, g) => s + g.subs.length, 0);
+    const ssFold = document.getElementById("subStatFold");
+    const ssSum = document.getElementById("subStatFoldSummary");
+    if (ssSum) {
+      const open = ssFold && ssFold.open;
+      ssSum.innerHTML = open
+        ? `<span>▾ 세부 능력치 접기 (${totalSubCount}종)</span><span style="font-size:10px;color:var(--text-muted);font-weight:400;">탭해서 접기</span>`
+        : `<span>▸ 세부 능력치 보기 (${totalSubCount}종)</span><span style="font-size:10px;color:var(--text-muted);font-weight:400;">탭해서 펼치기</span>`;
+    }
     return { groups, total };
   }
   function getSkillState(sk) {
@@ -2291,21 +2358,44 @@
     }
   }
 
+  const STAT_CLASS_MAP = {
+    INT: { id: "mage",     name: "마법사",   desc: "지식·직무·어학 중심" },
+    PHY: { id: "warrior",  name: "전사",     desc: "체력·운동·건강 중심" },
+    SPI: { id: "paladin",  name: "성기사",   desc: "신앙·기도·절제 중심" },
+    MND: { id: "sage",     name: "현자",     desc: "멘탈·회복·집중 중심" },
+    ECO: { id: "merchant", name: "상인",     desc: "경제·투자·수익 중심" },
+    CHA: { id: "bard",     name: "음유시인", desc: "매력·화술·관계 중심" },
+    CRT: { id: "artisan",  name: "장인",     desc: "창작·글쓰기·디자인 중심" },
+    LIF: { id: "ranger",   name: "레인저",   desc: "생활·루틴·정리 중심" }
+  };
+  const getPriorityStats = () => {
+    const ms = getJSON("lrpg_main_stats", []);
+    return Array.isArray(ms) && ms.length > 0 ? ms : ["INT", "PHY", "SPI", "ECO", "CHA"];
+  };
+  const getPrimaryStat = () => getPriorityStats()[0] || "INT";
+  const getAssignedClass = () => STAT_CLASS_MAP[getPrimaryStat()] || STAT_CLASS_MAP.INT;
+  const getYearGoal = () => getStr("lrpg_year_goal", "");
+
   function renderHero() {
     const lv = calcLevelState(getTotalExp());
     const pct = Math.min(100, Math.round((lv.cur / lv.need) * 100));
     const { groups, total } = getGroupStats();
     const eqTitle = TITLES.find(t => t.id === getEquippedTitle()) || TITLES[0];
+    const jobCls = getAssignedClass();
 
     document.getElementById("heroLv").textContent = `LV.${lv.level}`;
-    document.getElementById("heroGold").textContent = `${getGold().toLocaleString()} G`;
+    const hgEl = document.getElementById("heroGold");
+    if (hgEl) hgEl.textContent = "";
     document.getElementById("heroTotalStat").textContent = String(total);
     document.getElementById("totalStatLabel").textContent = `합계 ${total}`;
-    document.getElementById("heroTitle").textContent = `★ ${eqTitle.name}`;
+    const htEl = document.getElementById("heroTitle");
+    if (htEl) htEl.textContent = "";
     document.getElementById("heroExpText").textContent = `${lv.cur}/${lv.need} (${pct}%)`;
     document.getElementById("heroExpBar").style.width = `${pct}%`;
 
-    document.getElementById("heroStatsStrip").innerHTML = groups.map(g => `
+    const hsEl = document.getElementById("heroStatsStrip");
+    hsEl.style.gridTemplateColumns = `repeat(${Math.max(1, groups.length)}, minmax(0, 1fr))`;
+    hsEl.innerHTML = groups.map(g => `
       <div class="hs-item">
         <span class="hs-k px-en" style="color:${g.color}">${g.key}</span>
         <span class="hs-v">${g.avg}</span>
@@ -2476,7 +2566,12 @@
     const set = new Set([...getUnlockedIds(), ...ids]);
     localStorage.setItem("lrpg_unlocked_skills", JSON.stringify([...set]));
   };
-  const findSkillDef = (id) => ALL_SKILL_DEFS.find(s => s.id === id);
+  const getDynSkillDefs = () => getJSON("lrpg_dyn_skills", []);
+  const saveDynSkillDef = (def) => {
+    const cur = getDynSkillDefs().filter(x => x.id !== def.id);
+    localStorage.setItem("lrpg_dyn_skills", JSON.stringify([...cur, def]));
+  };
+  const findSkillDef = (id) => ALL_SKILL_DEFS.find(s => s.id === id) || getDynSkillDefs().find(s => s.id === id);
   const getEquippedSkills = () => {
     const slots = ["INT", "PHY", "SPI", "ECO", "CHA", "FLEX"];
     return slots.map(slot => {
@@ -2506,9 +2601,35 @@
     return FIXED_QUESTS;
   };
 
+  const getCustomQuestsMap = () => getJSON("lrpg_custom_quests", {});
+  const findCustomQuestById = (qid) => {
+    const map = getCustomQuestsMap();
+    for (const sk of Object.keys(map)) {
+      const hit = (map[sk] || []).find(q => q.id === qid);
+      if (hit) return { ...hit, sk };
+    }
+    return null;
+  };
   const getAllQuestPool = () => {
     const extra = [...RESERVE_SKILL_DEFS, ...UNLOCK_SKILL_DEFS].map(s => s.quest).filter(Boolean);
-    return [...getActiveFixedQuests(), ...FIXED_QUESTS, ...SKILL_QUESTS, ...extra];
+    const customFlat = [];
+    const cmap = getCustomQuestsMap();
+    Object.keys(cmap).forEach(sk => {
+      (cmap[sk] || []).forEach(cq => {
+        if (cq.what && cq.what.trim()) {
+          customFlat.push({
+            id: cq.id,
+            title: cq.amount && cq.amount.trim() ? `${cq.what.trim()} — ${cq.amount.trim()}` : cq.what.trim(),
+            rank: "E",
+            est: cq.amount || "매일",
+            desc: `${cq.sub ? `[${cq.sub}] ` : ""}${cq.what.trim()}${cq.amount ? ` · ${cq.amount.trim()}` : ""}`,
+            statKey: sk,
+            subName: cq.sub || ""
+          });
+        }
+      });
+    });
+    return [...customFlat, ...getActiveFixedQuests(), ...FIXED_QUESTS, ...SKILL_QUESTS, ...extra];
   };
 
   const getEffectiveQuest = (baseQ) => {
@@ -2519,6 +2640,18 @@
 
   function renderQuests() {
     document.getElementById("sundayBanner").style.display = IS_SUNDAY ? "block" : "none";
+    const ygBanner = document.getElementById("yearGoalBanner");
+    const ygText = document.getElementById("yearGoalText");
+    const ygClass = document.getElementById("yearGoalClassTag");
+    const priorityOrder = getPriorityStats();
+    const primaryStat = priorityOrder[0] || "INT";
+    const assignedCls = getAssignedClass();
+    const yearGoal = getYearGoal();
+    if (ygBanner && ygText && ygClass) {
+      ygBanner.style.display = "block";
+      ygClass.textContent = `1순위 ${primaryStat}`;
+      ygText.textContent = yearGoal || "설정 > 프로필 수정에서 2027 주 목적을 입력해 보세요!";
+    }
     let fixedDone = 0;
     const makeFixedCard = (baseQ) => {
       const q = getEffectiveQuest(baseQ);
@@ -2534,7 +2667,7 @@
           <h3 class="quest-title">${q.title}</h3>
           <div class="quest-desc">${q.desc}</div>
           <div class="quest-foot">
-            <div class="quest-reward">+${r.exp} EXP · +${r.gold} G</div>
+            <div class="quest-reward">+${r.exp} EXP</div>
             <div style="display:flex;gap:6px;">
               ${doneData ? "" : `<button class="btn-px" style="padding:0 10px;" data-qedit="${q.id}">변경</button>`}
               <button class="btn-px ${doneData ? "btn-ok" : "btn-gold"}" data-qid="${q.id}" ${doneData ? "disabled" : ""}>
@@ -2551,30 +2684,67 @@
     const slotOrder = ["INT", "PHY", "SPI", "ECO", "CHA", "FLEX"];
     const slotSkillMap = {};
     activeSkills.forEach((sk, idx) => { slotSkillMap[slotOrder[idx] || sk.slot] = sk; });
-    if (getStr("lrpg_onboarded", "") === "1" && Array.isArray(chosenIds) && chosenIds.length > 0) {
+    const statToSlotMap = {};
+    const flexExtraKeys = [];
+    const customMap = getCustomQuestsMap();
+    const hasCustomQuests = Object.values(customMap).some(arr => Array.isArray(arr) && arr.some(q => q && q.what && q.what.trim()));
+    if (getStr("lrpg_onboarded", "") === "1" && hasCustomQuests) {
+      Object.keys(customMap).forEach(skKey => {
+        const list = (customMap[skKey] || []).filter(q => q && q.what && q.what.trim());
+        if (list.length === 0) return;
+        const mappedSlot = slotSkillMap[skKey] ? skKey : "FLEX";
+        const ownerSkill = slotSkillMap[mappedSlot];
+        if (!ownerSkill || !INITIAL_SKILLS.some(def => def.id === ownerSkill.id)) return;
+        const crits = (ownerSkill.criteria && ownerSkill.criteria.length > 0) ? ownerSkill.criteria : [{ key: "c1" }];
+        if (mappedSlot === "FLEX") flexExtraKeys.push(skKey);
+        statToSlotMap[skKey] = mappedSlot;
+        list.forEach((cq, idx) => {
+          if (!chosenByStat[mappedSlot]) chosenByStat[mappedSlot] = [];
+          const targetCrit = crits[idx % crits.length];
+          const labelAmt = (cq.amount || "").trim();
+          chosenByStat[mappedSlot].push({
+            id: cq.id,
+            title: labelAmt ? `${cq.what.trim()} — ${labelAmt}` : cq.what.trim(),
+            rank: "E",
+            est: labelAmt || "매일",
+            desc: `${cq.sub ? `[${cq.sub}] ` : ""}${cq.what.trim()}${labelAmt ? ` · ${labelAmt}` : ""}`,
+            statKey: skKey,
+            subName: cq.sub || "",
+            linkSkill: ownerSkill ? ownerSkill.id : "",
+            linkCrit: targetCrit.key,
+            critDelta: 1
+          });
+        });
+      });
+    } else if (getStr("lrpg_onboarded", "") === "1" && Array.isArray(chosenIds) && chosenIds.length > 0) {
       Object.keys(OB_QUEST_BANK).forEach(skKey => {
-        const ownerSkill = slotSkillMap[skKey];
+        let mappedSlot = slotSkillMap[skKey] ? skKey : "FLEX";
+        const ownerSkill = slotSkillMap[mappedSlot];
         if (!ownerSkill || !INITIAL_SKILLS.some(def => def.id === ownerSkill.id)) return;
         const crits = (ownerSkill.criteria && ownerSkill.criteria.length > 0)
           ? ownerSkill.criteria
           : [{ key: "c1" }];
         let pickedIdx = 0;
-        (OB_QUEST_BANK[skKey] || []).forEach(q => {
-          if (chosenIds.includes(q.id)) {
-            if (!chosenByStat[skKey]) chosenByStat[skKey] = [];
-            const targetCrit = crits[pickedIdx % crits.length];
-            pickedIdx++;
-            chosenByStat[skKey].push({
-              id: q.id,
-              title: q.title,
-              rank: "E",
-              est: "15분",
-              desc: `${q.desc} (${q.sub})`,
-              linkSkill: ownerSkill ? ownerSkill.id : "",
-              linkCrit: targetCrit.key,
-              critDelta: 1
-            });
-          }
+        const matchedHere = (OB_QUEST_BANK[skKey] || []).filter(q => chosenIds.includes(q.id));
+        if (matchedHere.length === 0) return;
+        if (mappedSlot === "FLEX") flexExtraKeys.push(skKey);
+        statToSlotMap[skKey] = mappedSlot;
+        matchedHere.forEach(q => {
+          if (!chosenByStat[mappedSlot]) chosenByStat[mappedSlot] = [];
+          const targetCrit = crits[pickedIdx % crits.length];
+          pickedIdx++;
+          chosenByStat[mappedSlot].push({
+            id: q.id,
+            title: q.title,
+            rank: "E",
+            est: "15분",
+            desc: `${q.desc} (${q.sub})`,
+            statKey: skKey,
+            subName: q.sub,
+            linkSkill: ownerSkill ? ownerSkill.id : "",
+            linkCrit: targetCrit.key,
+            critDelta: 1
+          });
         });
       });
     }
@@ -2612,8 +2782,22 @@
         });
       }
     });
-    document.getElementById("skillQuestAccordion").innerHTML = activeSkills.map((sk, idx) => {
-      const displaySlot = slotOrder[idx] || sk.slot;
+    const pairedSkills = activeSkills.map((sk, idx) => {
+      const baseSlot = slotOrder[idx] || sk.slot;
+      const effectiveStatKey = (baseSlot === "FLEX" && flexExtraKeys.length > 0) ? flexExtraKeys[0] : baseSlot;
+      return { sk, displaySlot: baseSlot, effectiveStatKey };
+    });
+    pairedSkills.sort((a, b) => {
+      const ia = priorityOrder.indexOf(a.effectiveStatKey);
+      const ib = priorityOrder.indexOf(b.effectiveStatKey);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return 0;
+    });
+    document.getElementById("skillQuestAccordion").innerHTML = pairedSkills.map(({ sk, displaySlot, effectiveStatKey }) => {
+      const pIdx = priorityOrder.indexOf(effectiveStatKey);
+      const isPrimarySlot = effectiveStatKey === primaryStat;
       const st = getSkillState(sk);
       const isOpen = openSkillIds.has(sk.id);
       const skillLinked = allQ.filter(q => q.linkSkill === sk.id);
@@ -2626,16 +2810,18 @@
       const qBoxes = linkedQuests.map(q => {
         const doneData = getJSON(`lrpg_qdone:${TODAY}:${q.id}`, null);
         const r = RANK_REWARD[q.rank] || RANK_REWARD.F;
+        const qExp = isPrimarySlot ? Math.round(r.exp * 1.2) : r.exp;
         return `
           <div class="sk-q-box ${doneData ? "done" : ""}">
             <div class="badges">
               <span class="rank-tag rank-${q.rank}">${q.rank}급</span>
               <span class="soft-tag">${q.est}</span>
+              ${isPrimarySlot ? `<span class="soft-tag" style="color:var(--gold);border-color:var(--gold);">EXP ×1.2</span>` : ""}
             </div>
             <div style="font-weight:700;color:#fff;font-size:13px;">${q.title}</div>
             <div class="quest-desc">${q.desc}</div>
             <div class="quest-foot" style="margin-top:8px;padding-top:6px;">
-              <span class="quest-reward">+${r.exp} EXP · +${r.gold} G</span>
+              <span class="quest-reward">+${qExp} EXP</span>
               <div style="display:flex;gap:6px;">
                 ${doneData ? "" : `<button class="btn-px" style="padding:0 10px;" data-qedit="${q.id}">변경</button>`}
                 <button class="btn-px ${doneData ? "btn-ok" : "btn-gold"}" data-qid="${q.id}" ${doneData ? "disabled" : ""}>
@@ -2673,16 +2859,17 @@
         MND: "멘탈·회복 I", ECO: "경제·자산 I", CHA: "매력·표현 I",
         CRT: "창작·표현 I", LIF: "생활·루틴 I", FLEX: "자유 루틴 I"
       };
-      const displaySkillName = (isInitialSlotSkill && pickedForThisStat.length > 0 && genericTitleMap[displaySlot])
-        ? genericTitleMap[displaySlot]
+      const displaySkillName = (isInitialSlotSkill && pickedForThisStat.length > 0 && genericTitleMap[effectiveStatKey])
+        ? genericTitleMap[effectiveStatKey]
         : sk.name;
 
       return `
-        <div class="sk-acc ${isOpen ? "open" : ""}" data-acc="${sk.id}">
+        <div class="sk-acc ${isOpen ? "open" : ""}" data-acc="${sk.id}" ${isPrimarySlot ? `style="border-color:var(--gold);"` : ""}>
           <button class="sk-acc-head" type="button" data-toggle="${sk.id}">
             <div class="skill-top">
               <div>
-                <span class="slot-tag" style="background:${displaySlot === "FLEX" ? "var(--flex)" : sk.color}">${displaySlot} · ${sk.rank}급</span>
+                <span class="slot-tag" style="background:${displaySlot === "FLEX" ? (STAT_COLOR_MAP[effectiveStatKey] || "var(--flex)") : sk.color}">${pIdx >= 0 ? `${pIdx + 1}순위 · ` : ""}${effectiveStatKey} · ${sk.rank}급</span>
+                ${isPrimarySlot ? `<span class="soft-tag" style="margin-left:4px;color:var(--gold);border-color:var(--gold);">★ 1순위</span>` : ""}
                 <h3 class="skill-name">${displaySkillName}</h3>
                 <div class="shop-sub" style="margin-top:2px;">오늘 연동 퀘스트 ${linkedQuests.length}건${doneCount ? ` (${doneCount} 완료)` : ""}</div>
               </div>
@@ -2697,27 +2884,18 @@
           </button>
           <div class="sk-acc-body">
             ${qBoxes}
-            <div style="margin-top:10px;">
-              <div class="shop-sub" style="margin-bottom:4px;color:var(--gold);">[마스터 조건 진행] ${condSummaryText}</div>
-              ${critHtml}
-            </div>
-            <div class="skill-foot" style="margin-top:8px;">
-              <span>예상 ${sk.days}일 · 보상 ${sk.rewardExp} EXP / ${sk.rewardGold} G</span>
-              <div style="display:flex;gap:6px;">
-                <button class="btn-px" style="padding:0 10px;" data-swap="${displaySlot}">스킬 교체</button>
-                ${st.mastered ? `<strong style="color:var(--gold);align-self:center;">마스터 완료</strong>` :
-                  `<button class="btn-px btn-gold" data-master="${sk.id}" ${st.pct < 100 ? "disabled" : ""}>마스터 검증</button>`}
-              </div>
-            </div>
           </div>
         </div>`;
     }).join("");
 
-    const unlockedSet = new Set(getUnlockedIds());
-    const extraUnlocked = UNLOCK_SKILL_DEFS.filter(u => unlockedSet.has(u.id)).map(u => ({ slot: u.slot, name: u.name, note: "해금된 보유 후보" }));
-    document.getElementById("reserveSkillList").innerHTML = [...RESERVE_SKILLS, ...extraUnlocked].map(r => `
-      <div class="ach-chip"><strong>[${r.slot}] ${r.name}</strong><span>${r.note}</span></div>
-    `).join("");
+    const resEl = document.getElementById("reserveSkillList");
+    if (resEl) {
+      const unlockedSet = new Set(getUnlockedIds());
+      const extraUnlocked = UNLOCK_SKILL_DEFS.filter(u => unlockedSet.has(u.id)).map(u => ({ slot: u.slot, name: u.name, note: "해금된 보유 후보" }));
+      resEl.innerHTML = [...RESERVE_SKILLS, ...extraUnlocked].map(r => `
+        <div class="ach-chip"><strong>[${r.slot}] ${r.name}</strong><span>${r.note}</span></div>
+      `).join("");
+    }
 
     document.querySelectorAll("[data-toggle]").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -2764,6 +2942,9 @@
   }
 
   function renderShop() {
+    // Shop feature removed to keep the app clean and focused.
+  }
+  function _unusedRenderShop() {
     const gold = getGold();
     document.getElementById("shopGoldLabel").textContent = `${gold.toLocaleString()} G`;
     const draw = arr => arr.map(it => `
@@ -2809,51 +2990,191 @@
     });
   }
 
-  let pendingTitleId = null;
-  function renderTitles() {
-    const eq = getEquippedTitle();
-    const canChange = getTitleLastChanged() !== TODAY;
-    if (!canChange) pendingTitleId = null;
-    const selectedId = (pendingTitleId && pendingTitleId !== eq) ? pendingTitleId : null;
-    const selObj = selectedId ? TITLES.find(t => t.id === selectedId) : null;
-    document.getElementById("titleChangeInfo").textContent = canChange ? "오늘 교체 가능" : "자정 이후 교체 가능";
-    const lockNote = canChange
-      ? (selObj
-        ? `<div class="rule-note" style="margin-top:10px;border-color:var(--gold);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span>선택: <strong style="color:var(--gold);">${selObj.name}</strong><br><span style="font-size:10px;color:var(--text-muted);">적용 시 오늘 자정(00:00)까지 변경 불가</span></span>
-            <button class="btn-px btn-gold" id="btnApplyTitle" type="button">적용하기</button>
-          </div>`
-        : `<div class="rule-note" style="margin-top:8px;">바꿀 칭호를 먼저 <strong>선택</strong>한 뒤, 아래 <strong>적용하기</strong>를 눌러야 확정됩니다.</div>`)
-      : `<div class="rule-note" style="margin-top:8px;border-color:var(--gold);color:var(--gold);">🔒 오늘 이미 칭호를 교체했어요. <strong>오늘 자정(00:00) 지나고</strong> 다시 수정할 수 있습니다.</div>`;
-    document.getElementById("titleList").innerHTML = TITLES.map(t => {
-      const isEq = t.id === eq;
-      const isSel = t.id === selectedId;
-      return `<div class="title-card ${isEq ? "equipped" : ""}" style="${isSel ? "border-color:var(--gold);box-shadow:0 0 10px rgba(255,216,77,0.28);" : ""}">
-        <div>
-          <div style="font-weight:700;color:#fff;font-size:13px;">${t.name} <span class="soft-tag">${t.rarity}</span></div>
-          <div class="shop-sub" style="margin-top:3px;">${t.effect}</div>
-        </div>
-        <button class="btn-px ${isEq || isSel ? "btn-gold" : ""}" data-title="${t.id}" ${isEq || !canChange ? "disabled" : ""}>${isEq ? "장착중" : (isSel ? "선택됨" : "선택")}</button>
-      </div>`;
-    }).join("") + lockNote;
-    document.querySelectorAll("[data-title]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        if (getTitleLastChanged() === TODAY) return;
-        pendingTitleId = (pendingTitleId === btn.dataset.title) ? null : btn.dataset.title;
-        renderTitles();
-      });
-    });
-    const applyBtn = document.getElementById("btnApplyTitle");
-    if (applyBtn && selectedId) {
-      applyBtn.addEventListener("click", () => {
-        if (getTitleLastChanged() === TODAY) return;
-        localStorage.setItem("lrpg_title_eq", selectedId);
-        localStorage.setItem("lrpg_title_changed_date", TODAY);
-        pendingTitleId = null;
-        renderAll();
-        showToast("칭호 적용 완료! 오늘 자정(00:00) 지나고 다시 변경 가능해요.");
-      });
+  const DEFAULT_ACHS = [];
+  const getCustomAchs = () => {
+    const saved = getJSON("lrpg_custom_achs", null);
+    return Array.isArray(saved) ? saved : DEFAULT_ACHS;
+  };
+  let editingAchId = null;
+  function renderCustomAchs() {
+    const grid = document.getElementById("customAchGrid");
+    if (!grid) return;
+    const list = getCustomAchs();
+    if (list.length === 0) {
+      grid.innerHTML = `<div class="rule-note" style="grid-column:1/-1;">아직 등록된 업적이 없어요. 오른쪽 위 <strong>+ 추가</strong>를 눌러 직접 넣어 보세요!</div>`;
+      return;
     }
+    grid.innerHTML = list.map(a =>
+      `<button type="button" class="ach-chip" data-achedit="${a.id}" style="text-align:left;cursor:pointer;width:100%;font-family:inherit;">
+        <strong>${a.title} [${a.rank || "미정"}]</strong>
+        <span>${a.desc || ""}</span>
+      </button>`
+    ).join("");
+    grid.querySelectorAll("[data-achedit]").forEach(btn => btn.addEventListener("click", () => {
+      const hit = getCustomAchs().find(x => x.id === btn.dataset.achedit);
+      if (!hit) return;
+      editingAchId = hit.id;
+      document.getElementById("achInputTitle").value = hit.title || "";
+      document.getElementById("achInputDesc").value = hit.desc || "";
+      document.getElementById("achInputRank").value = hit.rank || "A";
+      document.getElementById("btnAchDelete").style.display = "inline-flex";
+      document.getElementById("achFormWrap").style.display = "block";
+    }));
+  }
+  const btnAddAch = document.getElementById("btnAddAch");
+  if (btnAddAch) btnAddAch.addEventListener("click", () => {
+    editingAchId = null;
+    document.getElementById("achInputTitle").value = "";
+    document.getElementById("achInputDesc").value = "";
+    document.getElementById("achInputRank").value = "A";
+    document.getElementById("btnAchDelete").style.display = "none";
+    document.getElementById("achFormWrap").style.display = "block";
+  });
+  const btnAchCancel = document.getElementById("btnAchCancel");
+  if (btnAchCancel) btnAchCancel.addEventListener("click", () => {
+    editingAchId = null;
+    document.getElementById("achFormWrap").style.display = "none";
+  });
+  const btnAchSave = document.getElementById("btnAchSave");
+  if (btnAchSave) btnAchSave.addEventListener("click", () => {
+    const title = document.getElementById("achInputTitle").value.trim();
+    const desc = document.getElementById("achInputDesc").value.trim();
+    const rank = document.getElementById("achInputRank").value || "A";
+    if (!title) { showToast("업적 이름을 입력해 주세요!"); return; }
+    const list = [...getCustomAchs()];
+    if (editingAchId) {
+      const idx = list.findIndex(x => x.id === editingAchId);
+      if (idx >= 0) list[idx] = { ...list[idx], title, desc, rank };
+    } else {
+      list.push({ id: "ach_" + Date.now(), title, desc, rank });
+    }
+    localStorage.setItem("lrpg_custom_achs", JSON.stringify(list));
+    document.getElementById("achFormWrap").style.display = "none";
+    editingAchId = null;
+    renderCustomAchs();
+    showToast("업적 저장 완료!");
+  });
+  const btnAchDelete = document.getElementById("btnAchDelete");
+  if (btnAchDelete) btnAchDelete.addEventListener("click", () => {
+    if (!editingAchId) return;
+    const list = getCustomAchs().filter(x => x.id !== editingAchId);
+    localStorage.setItem("lrpg_custom_achs", JSON.stringify(list));
+    document.getElementById("achFormWrap").style.display = "none";
+    editingAchId = null;
+    renderCustomAchs();
+    showToast("업적을 삭제했어요.");
+  });
+
+  const GOAL_REWARD = { S: { exp: 300, gold: 60 }, A: { exp: 150, gold: 30 }, B: { exp: 80, gold: 16 }, C: { exp: 50, gold: 10 }, D: { exp: 30, gold: 6 } };
+  const getCustomGoals = () => {
+    const saved = getJSON("lrpg_custom_goals", null);
+    return Array.isArray(saved) ? saved : [];
+  };
+  let editingGoalId = null;
+  function calcDday(due) {
+    if (!due) return "";
+    const diff = Math.ceil((new Date(due + "T00:00:00") - new Date(TODAY + "T00:00:00")) / 86400000);
+    return diff === 0 ? "D-DAY" : (diff > 0 ? `D-${diff}` : `D+${Math.abs(diff)}`);
+  }
+  function renderCustomGoals() {
+    const box = document.getElementById("customGoalList");
+    if (!box) return;
+    const list = getCustomGoals();
+    if (list.length === 0) {
+      box.innerHTML = `<div class="rule-note">아직 등록한 결과물 목표가 없어요. <strong>+ 추가</strong>를 눌러 자격증·취업·완독 등 큰 목표를 적어 보세요! (달성 시 자동으로 <strong>내 업적</strong>으로 이동)</div>`;
+      return;
+    }
+    box.innerHTML = list.map(g => {
+      const rw = GOAL_REWARD[g.rank] || GOAL_REWARD.A;
+      const dday = calcDday(g.due);
+      return `<div style="padding:8px 10px;background:var(--win-dark);border:1px dashed var(--gold);display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div style="min-width:0;flex:1;cursor:pointer;" data-goaledit="${g.id}">
+          <div style="font-size:12px;font-weight:700;color:#fff;">🎯 ${g.title} <span class="soft-tag">[${g.rank}]</span> ${dday ? `<span class="soft-tag" style="color:var(--gold);">${dday}</span>` : ""}</div>
+          <div class="shop-sub" style="margin-top:2px;">${g.desc || "탭해서 수정"} · 보상 +${rw.exp} EXP</div>
+        </div>
+        <button type="button" class="btn-px btn-gold" data-goaldone="${g.id}" style="min-height:34px;padding:0 10px;font-size:11px;flex-shrink:0;">달성!</button>
+      </div>`;
+    }).join("");
+    box.querySelectorAll("[data-goaledit]").forEach(el => el.addEventListener("click", () => {
+      const hit = getCustomGoals().find(x => x.id === el.dataset.goaledit);
+      if (!hit) return;
+      editingGoalId = hit.id;
+      document.getElementById("goalInputTitle").value = hit.title || "";
+      document.getElementById("goalInputDesc").value = hit.desc || "";
+      document.getElementById("goalInputRank").value = hit.rank || "A";
+      document.getElementById("goalInputDue").value = hit.due || "";
+      document.getElementById("btnGoalDelete").style.display = "inline-flex";
+      document.getElementById("goalFormWrap").style.display = "block";
+    }));
+    box.querySelectorAll("[data-goaldone]").forEach(btn => btn.addEventListener("click", () => {
+      const g = getCustomGoals().find(x => x.id === btn.dataset.goaldone);
+      if (!g) return;
+      const rw = GOAL_REWARD[g.rank] || GOAL_REWARD.A;
+      // Move to 내 업적
+      const achs = [...getCustomAchs()];
+      achs.push({ id: "ach_" + Date.now(), title: g.title, desc: `${g.desc ? g.desc + " · " : ""}${TODAY} 달성`, rank: g.rank });
+      localStorage.setItem("lrpg_custom_achs", JSON.stringify(achs));
+      // Remove from active goals
+      const rest = getCustomGoals().filter(x => x.id !== g.id);
+      localStorage.setItem("lrpg_custom_goals", JSON.stringify(rest));
+      // Award EXP & Gold + log + celebration FX!
+      localStorage.setItem("lrpg_exp_total", String(getExpTotal() + rw.exp));
+      localStorage.setItem("lrpg_gold", String(getGold() + rw.gold));
+      addLog({ id: `goal_${Date.now()}`, type: "master", title: `목표 달성 · ${g.title}`, exp: rw.exp, gold: rw.gold, mins: 0 });
+      if (typeof playUnlockFx === "function") playUnlockFx(`★ ${g.title} 달성! ★`);
+      renderAll();
+      showToast(`축하해요! +${rw.exp} EXP & '내 업적' 등록 완료!`);
+    }));
+  }
+  const btnAddGoal = document.getElementById("btnAddGoal");
+  if (btnAddGoal) btnAddGoal.addEventListener("click", () => {
+    editingGoalId = null;
+    document.getElementById("goalInputTitle").value = "";
+    document.getElementById("goalInputDesc").value = "";
+    document.getElementById("goalInputRank").value = "A";
+    document.getElementById("goalInputDue").value = "";
+    document.getElementById("btnGoalDelete").style.display = "none";
+    document.getElementById("goalFormWrap").style.display = "block";
+  });
+  const btnGoalCancel = document.getElementById("btnGoalCancel");
+  if (btnGoalCancel) btnGoalCancel.addEventListener("click", () => {
+    editingGoalId = null;
+    document.getElementById("goalFormWrap").style.display = "none";
+  });
+  const btnGoalSave = document.getElementById("btnGoalSave");
+  if (btnGoalSave) btnGoalSave.addEventListener("click", () => {
+    const title = document.getElementById("goalInputTitle").value.trim();
+    const desc = document.getElementById("goalInputDesc").value.trim();
+    const rank = document.getElementById("goalInputRank").value || "A";
+    const due = document.getElementById("goalInputDue").value || "";
+    if (!title) { showToast("목표 이름을 입력해 주세요!"); return; }
+    const list = [...getCustomGoals()];
+    if (editingGoalId) {
+      const idx = list.findIndex(x => x.id === editingGoalId);
+      if (idx >= 0) list[idx] = { ...list[idx], title, desc, rank, due };
+    } else {
+      list.push({ id: "goal_" + Date.now(), title, desc, rank, due });
+    }
+    localStorage.setItem("lrpg_custom_goals", JSON.stringify(list));
+    document.getElementById("goalFormWrap").style.display = "none";
+    editingGoalId = null;
+    renderCustomGoals();
+    showToast("결과물 목표 저장 완료!");
+  });
+  const btnGoalDelete = document.getElementById("btnGoalDelete");
+  if (btnGoalDelete) btnGoalDelete.addEventListener("click", () => {
+    if (!editingGoalId) return;
+    const list = getCustomGoals().filter(x => x.id !== editingGoalId);
+    localStorage.setItem("lrpg_custom_goals", JSON.stringify(list));
+    document.getElementById("goalFormWrap").style.display = "none";
+    editingGoalId = null;
+    renderCustomGoals();
+    showToast("목표를 삭제했어요.");
+  });
+
+  function renderTitles() {
+    renderCustomAchs();
+    renderCustomGoals();
   }
 
   function renderLogs() {
@@ -2879,10 +3200,21 @@
   }
 
   let pendingQuest = null;
+  function isQuestPrimary(q) {
+    if (!q) return false;
+    const pStat = getPrimaryStat();
+    if (q.id && q.id.toUpperCase().startsWith("OQ_" + pStat + "_")) return true;
+    if (q.linkSkill) {
+      const sk = findSkillDef(q.linkSkill);
+      if (sk && sk.slot === pStat) return true;
+    }
+    return false;
+  }
   function openQuestModal(q) {
     pendingQuest = q;
-    document.getElementById("qmTitle").textContent = `[${q.rank}급] ${q.title}`;
-    document.getElementById("qmDesc").textContent = q.desc;
+    const prim = isQuestPrimary(q);
+    document.getElementById("qmTitle").textContent = `${prim ? "★ " : ""}[${q.rank}급] ${q.title}`;
+    document.getElementById("qmDesc").textContent = q.desc + (prim ? " (1순위 보너스: EXP ×1.2)" : "");
     document.getElementById("qmMinutes").value = "0";
     updateQuestPreview();
     document.getElementById("questModal").classList.add("open");
@@ -2892,9 +3224,11 @@
     const mins = Math.max(0, Math.floor(Number(document.getElementById("qmMinutes").value) || 0));
     const actExp = Math.floor((mins / 60) * 20);
     const r = RANK_REWARD[pendingQuest.rank];
+    const prim = isQuestPrimary(pendingQuest);
+    const bonusExp = prim ? Math.round(r.exp * 1.2) : r.exp;
     document.getElementById("qmPreview").innerHTML =
-      `활동 EXP: <strong>${actExp}</strong> (${mins}분) + 보너스: <strong>+${r.exp} EXP / +${r.gold} G</strong><br>` +
-      `합계: <strong>+${actExp + r.exp} EXP · +${r.gold} G</strong>`;
+      `활동 EXP: <strong>${actExp}</strong> (${mins}분) + 보너스: <strong>+${bonusExp} EXP${prim ? " (×1.2)" : ""}</strong><br>` +
+      `합계: <strong>+${actExp + bonusExp} EXP</strong>`;
   }
   document.getElementById("qmMinutes").addEventListener("input", updateQuestPreview);
   document.getElementById("qmCancel").addEventListener("click", () => { document.getElementById("questModal").classList.remove("open"); pendingQuest = null; });
@@ -2905,7 +3239,8 @@
     if (localStorage.getItem(doneKey)) { document.getElementById("questModal").classList.remove("open"); return; }
     const mins = Math.max(0, Math.floor(Number(document.getElementById("qmMinutes").value) || 0));
     const r = RANK_REWARD[q.rank];
-    const gainExp = Math.floor((mins / 60) * 20) + r.exp;
+    const bonusExp = isQuestPrimary(q) ? Math.round(r.exp * 1.2) : r.exp;
+    const gainExp = Math.floor((mins / 60) * 20) + bonusExp;
     const prevLv = calcLevelState(getTotalExp()).level;
     localStorage.setItem("lrpg_exp_total", String(getTotalExp() + gainExp));
     localStorage.setItem("lrpg_gold", String(getGold() + r.gold));
@@ -2914,19 +3249,39 @@
       const sk = findSkillDef(q.linkSkill);
       const c = sk && sk.criteria.find(x => x.key === q.linkCrit);
       if (sk && c) {
+        const rawSkillObj = getJSON("lrpg_skill:" + sk.id, {}) || {};
         const st = getSkillState(sk);
         if (!st.mastered) {
-          const nextVal = Math.min(c.target, (Number(st.crit[q.linkCrit]) || 0) + q.critDelta);
-          localStorage.setItem("lrpg_skill:" + sk.id, JSON.stringify({ crit: { ...st.crit, [q.linkCrit]: nextVal }, mastered: false }));
+          const dayMap = (rawSkillObj.dayMap && typeof rawSkillObj.dayMap === "object") ? rawSkillObj.dayMap : {};
+          const alreadyCountedToday = dayMap[q.linkCrit] === TODAY;
+          if (!alreadyCountedToday || c.unit !== "일") {
+            const nextVal = Math.min(c.target, (Number(st.crit[q.linkCrit]) || 0) + q.critDelta);
+            const nextDayMap = { ...dayMap, [q.linkCrit]: TODAY };
+            localStorage.setItem("lrpg_skill:" + sk.id, JSON.stringify({ crit: { ...st.crit, [q.linkCrit]: nextVal }, dayMap: nextDayMap, mastered: false }));
+          }
         }
       }
     }
-    addLog({ id: `q_${TODAY}_${q.id}`, type: "quest", title: `[${q.rank}] ${q.title}`, exp: gainExp, gold: r.gold, mins });
+    // Auto-increment linked sub-stat bar in status screen!
+    let statGainMsg = "";
+    const cqHit = findCustomQuestById(q.id);
+    const obMetaHit = findObQuestMeta(q.id);
+    const targetStatKey = q.statKey || (cqHit ? cqHit.sk : (obMetaHit ? obMetaHit.sk : ""));
+    const targetSubName = q.subName || (cqHit ? cqHit.sub : (obMetaHit ? obMetaHit.sub : ""));
+    if (targetStatKey && targetSubName) {
+      const sKey = dynSubKey(targetStatKey, targetSubName);
+      const curObj = getStatVal(sKey, 10);
+      const delta = isQuestPrimary(q) ? 2 : 1;
+      const nextVal = Math.min(100, curObj.val + delta);
+      localStorage.setItem("lrpg_stat:" + sKey, JSON.stringify({ val: nextVal, peak: Math.max(curObj.peak, nextVal) }));
+      statGainMsg = ` · ${targetSubName} +${delta}`;
+    }
+    addLog({ id: `q_${TODAY}_${q.id}`, type: "quest", title: `[${q.rank}] ${q.title}${statGainMsg}`, exp: gainExp, gold: r.gold, mins });
     const nextLv = calcLevelState(getTotalExp()).level;
     document.getElementById("questModal").classList.remove("open");
     pendingQuest = null;
     renderAll();
-    showToast(nextLv > prevLv ? `★ LEVEL UP! LV.${nextLv} 달성!` : `+${gainExp} EXP · +${r.gold} G 획득!`);
+    showToast(nextLv > prevLv ? `★ LEVEL UP! LV.${nextLv} 달성!${statGainMsg}` : `+${gainExp} EXP${statGainMsg}`);
   });
 
   let editingBaseQuest = null;
@@ -3080,14 +3435,53 @@
     burst(28, 120, 310, 8, 160);
   }
 
+  const STAGE_DAYS = [2, 7, 14, 30];
+  const STAGE_ROMAN = ["I", "II", "III", "IV"];
+  const STAGE_RANKS = ["D", "C", "B", "A"];
+  const STAGE_EXP   = [30, 80, 150, 300];
+  const STAGE_GOLD  = [6, 16, 30, 60];
+
+  function buildNextDurationSkill(masteredSk) {
+    const curDays = masteredSk.days || 2;
+    const curIdx = STAGE_DAYS.indexOf(curDays);
+    const nextIdx = curIdx >= 0 ? Math.min(STAGE_DAYS.length - 1, curIdx + 1) : 1;
+    if (curDays >= 30) return null;
+    const nextDays = STAGE_DAYS[nextIdx];
+    const baseName = masteredSk.name.replace(/\s+(I|II|III|IV)$/, "").replace(/\s*\(\d+일\)$/, "");
+    const nextId = `${masteredSk.id.replace(/_d\d+$/, "")}_d${nextDays}`;
+    const def = {
+      id: nextId,
+      slot: masteredSk.slot,
+      rank: STAGE_RANKS[nextIdx] || "B",
+      color: masteredSk.color || "var(--gold)",
+      name: `${baseName} ${STAGE_ROMAN[nextIdx]} (${nextDays}일)`,
+      cond: `꾸준함 업그레이드 · ${nextDays}일 달성 시 MASTER!`,
+      days: nextDays,
+      stage: nextIdx + 1,
+      rewardExp: STAGE_EXP[nextIdx] || 100,
+      rewardGold: STAGE_GOLD[nextIdx] || 20,
+      criteria: (masteredSk.criteria && masteredSk.criteria.length > 0
+        ? masteredSk.criteria.map(c => ({ ...c, target: nextDays, unit: "일" }))
+        : [{ key: "c1", label: "꾸준함 실천", target: nextDays, unit: "일" }])
+    };
+    saveDynSkillDef(def);
+    return def;
+  }
+
   function getNext3Choices(masteredSk) {
+    const stepUp = buildNextDurationSkill(masteredSk);
     const direct = UNLOCK_SKILL_DEFS.filter(u => u.parent === masteredSk.id);
-    if (direct.length >= 3) return direct.slice(0, 3);
     const pool = ALL_SKILL_DEFS.filter(s =>
       s.id !== masteredSk.id && !getSkillState(s).mastered &&
       (s.slot === masteredSk.slot || s.slot === "FLEX")
     );
-    return pool.slice(0, 3);
+    const out = [];
+    if (stepUp) out.push(stepUp);
+    for (const cand of [...direct, ...pool]) {
+      if (out.length >= 3) break;
+      if (!out.some(x => x.id === cand.id)) out.push(cand);
+    }
+    return out;
   }
 
   function openUnlockModal(masteredSk, slot, expGain, goldGain) {
@@ -3361,10 +3755,10 @@
     grid.innerHTML = cells.join("");
 
     if (note) {
-      const age = getStr("lrpg_player_age", "");
+      const age = getDisplayAge();
       const job = getStr("lrpg_player_job", "");
       const ms = getJSON("lrpg_main_stats", []);
-      const prof = (age || job) ? `${job}${age ? " · " + age + "세" : ""}${ms.length ? " · 주 스탯 " + ms.length + "개" : ""}` : "";
+      const prof = (age || job) ? `${job}${age ? " · 만 " + age + "세" : ""}${ms.length ? " · 주 스탯 " + ms.length + "개" : ""}` : "";
       note.textContent = prof
         ? `[프로필] ${prof} — 완료 시 오늘 칸이 채워집니다.`
         : "퀘스트 완료를 할 때마다 오늘 칸이 자동으로 채워집니다!";
@@ -3372,8 +3766,14 @@
   }
 
   const AVATAR_CLASSES = [
-    { id: "warrior", name: "전사" },
     { id: "mage", name: "마법사" },
+    { id: "warrior", name: "전사" },
+    { id: "paladin", name: "성기사" },
+    { id: "sage", name: "현자" },
+    { id: "merchant", name: "상인" },
+    { id: "bard", name: "음유시인" },
+    { id: "artisan", name: "장인" },
+    { id: "ranger", name: "레인저" },
     { id: "archer", name: "궁수" },
     { id: "rogue", name: "도적" }
   ];
@@ -3404,6 +3804,72 @@
         `<rect x="12" y="8" width="1" height="3" fill="#ffdfc4"/>` +
         `<rect x="13" y="3" width="1" height="10" fill="#a16207"/>` +
         `<rect x="12" y="2" width="3" height="2" fill="#5ce1e6"/>` + legs;
+    }
+    if (cls === "paladin") {
+      return `<rect x="5" y="0" width="6" height="1" fill="${c.trim}"/>` +
+        `<rect x="4" y="2" width="8" height="2" fill="#e2e8f0"/>` +
+        headBase +
+        `<rect x="4" y="8" width="8" height="4" fill="#f8fafc"/>` +
+        `<rect x="7" y="8" width="2" height="4" fill="${c.trim}"/>` +
+        `<rect x="5" y="9" width="6" height="1" fill="${c.trim}"/>` +
+        `<rect x="1" y="7" width="3" height="5" fill="${c.body}"/>` +
+        `<rect x="2" y="8" width="1" height="3" fill="${c.trim}"/>` +
+        `<rect x="12" y="8" width="1" height="3" fill="#ffdfc4"/>` + legs;
+    }
+    if (cls === "sage") {
+      return `<rect x="4" y="1" width="8" height="1" fill="${c.trim}"/>` +
+        `<rect x="4" y="2" width="8" height="2" fill="${c.hair}"/>` +
+        headBase +
+        `<rect x="4" y="8" width="8" height="4" fill="${c.body}"/>` +
+        `<rect x="5" y="8" width="6" height="2" fill="#f8fafc"/>` +
+        `<rect x="3" y="8" width="1" height="3" fill="#ffdfc4"/>` +
+        `<rect x="12" y="8" width="1" height="3" fill="#ffdfc4"/>` +
+        `<rect x="13" y="4" width="1" height="8" fill="#cbd5e1"/>` +
+        `<rect x="12" y="2" width="3" height="2" fill="#a78bfa"/>` + legs;
+    }
+    if (cls === "merchant") {
+      return `<rect x="4" y="1" width="8" height="2" fill="${c.body}"/>` +
+        `<rect x="3" y="3" width="10" height="1" fill="${c.trim}"/>` +
+        headBase +
+        `<rect x="4" y="8" width="8" height="4" fill="${c.body}"/>` +
+        `<rect x="6" y="8" width="4" height="4" fill="#fef3c7"/>` +
+        `<rect x="3" y="8" width="1" height="3" fill="#ffdfc4"/>` +
+        `<rect x="12" y="8" width="1" height="3" fill="#ffdfc4"/>` +
+        `<rect x="12" y="9" width="3" height="3" fill="#eab308"/>` +
+        `<rect x="13" y="8" width="1" height="1" fill="#fef08a"/>` + legs;
+    }
+    if (cls === "bard") {
+      return `<rect x="4" y="2" width="8" height="2" fill="${c.body}"/>` +
+        `<rect x="11" y="0" width="2" height="3" fill="#f87171"/>` +
+        headBase +
+        `<rect x="4" y="8" width="8" height="4" fill="${c.body}"/>` +
+        `<rect x="5" y="9" width="6" height="1" fill="${c.trim}"/>` +
+        `<rect x="3" y="8" width="1" height="3" fill="#ffdfc4"/>` +
+        `<rect x="12" y="8" width="1" height="3" fill="#ffdfc4"/>` +
+        `<rect x="12" y="7" width="3" height="4" fill="#b45309"/>` +
+        `<rect x="13" y="4" width="1" height="4" fill="#fde68a"/>` + legs;
+    }
+    if (cls === "artisan") {
+      return `<rect x="3" y="1" width="10" height="2" fill="${c.body}"/>` +
+        `<rect x="7" y="0" width="2" height="1" fill="${c.trim}"/>` +
+        headBase +
+        `<rect x="4" y="8" width="8" height="4" fill="#f8fafc"/>` +
+        `<rect x="5" y="9" width="6" height="3" fill="${c.body}"/>` +
+        `<rect x="3" y="8" width="1" height="3" fill="#ffdfc4"/>` +
+        `<rect x="12" y="8" width="1" height="3" fill="#ffdfc4"/>` +
+        `<rect x="13" y="5" width="1" height="6" fill="#a16207"/>` +
+        `<rect x="12" y="3" width="3" height="2" fill="#38bdf8"/>` + legs;
+    }
+    if (cls === "ranger") {
+      return `<rect x="4" y="1" width="8" height="3" fill="#15803d"/>` +
+        `<rect x="3" y="3" width="1" height="6" fill="#166534"/>` +
+        headBase +
+        `<rect x="4" y="8" width="8" height="4" fill="#166534"/>` +
+        `<rect x="5" y="8" width="6" height="1" fill="${c.trim}"/>` +
+        `<rect x="3" y="8" width="1" height="3" fill="#ffdfc4"/>` +
+        `<rect x="12" y="8" width="1" height="3" fill="#ffdfc4"/>` +
+        `<rect x="13" y="5" width="2" height="2" fill="#38bdf8"/>` +
+        `<rect x="13" y="7" width="1" height="5" fill="#92400e"/>` + legs;
     }
     if (cls === "archer") {
       return `<rect x="4" y="1" width="8" height="3" fill="${c.body}"/>` +
@@ -3524,34 +3990,76 @@
     renderLogs();
   }
   const MAIN_STAT_POOL = [
-    { key: "INT", name: "📚 지식 (INT)", desc: "학습·직무·언어", subs: ["직무능력", "사고력", "언어력", "교양", "독서"] },
-    { key: "PHY", name: "💪 신체 (PHY)", desc: "운동·체력·건강", subs: ["근력", "지구력", "전투력", "건강관리", "유연성"] },
-    { key: "SPI", name: "🙏 신앙 (SPI)", desc: "말씀·기도·절제", subs: ["신앙지식", "묵상력", "절제력", "회복력", "신앙독서"] },
-    { key: "MND", name: "🧠 멘탈 (MND)", desc: "마음·명상·회복", subs: ["감정조절", "집중력", "회복탄력성", "명상습관", "독서"] },
-    { key: "ECO", name: "💰 경제 (ECO)", desc: "커리어·투자·자산", subs: ["수익력", "투자력", "자산관리", "절약습관", "독서"] },
-    { key: "CHA", name: "✨ 매력 (CHA)", desc: "외모·화술·관계", subs: ["외적관리", "스타일", "화술", "사회성", "독서"] },
-    { key: "CRT", name: "🎨 창작 (CRT)", desc: "취미·글·콘텐츠", subs: ["글쓰기", "디자인·영상", "아이디어", "완성력", "독서"] },
-    { key: "LIF", name: "🏠 생활 (LIF)", desc: "루틴·정돈·수면", subs: ["기상·수면", "공간정돈", "시간관리", "식단습관"] }
+    { key: "INT", name: "📚 지식 (INT)", desc: "학습·직무·외국어", subs: ["직무·자격증", "외국어", "독서", "사고력·분석"] },
+    { key: "PHY", name: "💪 신체 (PHY)", desc: "근력·유산소·식단·수면", subs: ["근력", "유산소", "유연성", "식단", "수면"] },
+    { key: "ECO", name: "💰 경제 (ECO)", desc: "저축·투자·수익·공부", subs: ["저축·가계부", "투자", "수익", "경제 공부"] },
+    { key: "CHA", name: "✨ 매력 (CHA)", desc: "외모·스타일·화술·관계", subs: ["외모 관리", "스타일", "화술", "관계"] },
+    { key: "LIF", name: "🏠 생활 (LIF)", desc: "기상·정리·시간·절제", subs: ["기상·루틴", "정리정돈", "시간 관리", "디지털 절제"] },
+    { key: "SPI", name: "🙏 신앙 (SPI)", desc: "말씀·기도·예배·절제", subs: ["말씀", "기도", "예배·공동체", "절제·감사"] },
+    { key: "MND", name: "🧠 멘탈 (MND)", desc: "집중·감정·휴식·기록", subs: ["집중", "감정 관리", "휴식·회복", "기록·회고"] },
+    { key: "CRT", name: "🎨 창작 (CRT)", desc: "글쓰기·제작·아이디어", subs: ["글쓰기", "제작·디자인", "아이디어", "완성·발행"] }
   ];
 
   const OB_QUEST_BANK = {
     INT: [
-      { id: "oq_int_job", title: "직무·공고 3건 분석", desc: "공고 3건 스크랩 + 지원 1건 또는 자소서 3줄", sub: "직무능력" },
-      { id: "oq_int_term", title: "전공·직무 용어 5개 정리", desc: "핵심 용어 5개 뜻·예문 메모", sub: "사고력" },
-      { id: "oq_int_lang", title: "외국어 15분 말하기·듣기", desc: "섀도잉 또는 영문 표현 3개 암기", sub: "언어력" },
-      { id: "oq_int_read", title: "지식·교양 독서 20분", desc: "책 20분 읽고 핵심 1줄 기록", sub: "독서" }
+      { id: "oq_int_job", title: "채용공고 분석 (스크랩·지원)", desc: "공고 3건 스크랩 + 지원 1건 또는 자소서 3줄", sub: "채용공고 분석" },
+      { id: "oq_int_term", title: "자격증 공부 (직무능력)", desc: "핵심 기출·이론 30분 공부·요약", sub: "자격증 공부" },
+      { id: "oq_int_lang", title: "언어 자격증 (OPIc·영어)", desc: "15분 말하기·듣기 또는 영문 표현 3개 암기", sub: "언어 자격증" },
+      { id: "oq_int_read", title: "인적성 검사 (사고력)", desc: "수리·추리 문제 1세트 풀고 오답 체크", sub: "인적성 검사" },
+      { id: "oq_int_resume", title: "자소서·포폴 주기적 갱신", desc: "문항 1개 수정·경험 소재 3줄 추가", sub: "자소서·포폴" },
+      { id: "oq_int_iv", title: "모의 면접·답변 연습", desc: "예상 질문 1개 1분 답변 말하기·메모", sub: "모의 면접" },
+      { id: "oq_int_vocab", title: "무역·직무 용어 5개 정리", desc: "핵심 용어 5개 뜻·예문 메모", sub: "무역·직무 용어" },
+      { id: "oq_int_news", title: "업계·기업 뉴스 1건 체크", desc: "관심 기업 뉴스 읽고 한 줄 인사이트", sub: "업계 뉴스" }
     ],
     PHY: [
-      { id: "oq_phy_gym", title: "근력 운동 1회 완료", desc: "종목별 3세트 이상 수행·기록", sub: "근력" },
-      { id: "oq_phy_cardio", title: "유산소·러닝 30분", desc: "걷기·조깅·싸이클 30분 연속", sub: "지구력" },
-      { id: "oq_phy_stretch", title: "스트레칭·체형 교정 10분", desc: "어깨·허리·하체 10분 풀기", sub: "유연성" },
-      { id: "oq_phy_box", title: "복싱·전신 훈련 1타임", desc: "줄넘기·샌드백 3라운드 완료", sub: "전투력" }
+      { id: "oq_phy_gym", title: "헬스장 열심히 다니기", desc: "종목별 3세트 이상 수행·기록", sub: "헬스장" },
+      { id: "oq_phy_box", title: "복싱장 꾸준히 출석", desc: "줄넘기·샌드백 3라운드 이상 완료", sub: "복싱장" },
+      { id: "oq_phy_diet", title: "식단 한 줄 기록", desc: "아침·점심·저녁 먹은 메뉴 한 줄 체크", sub: "식단 기록" },
+      { id: "oq_phy_water", title: "물 1.5~2L 마시기", desc: "하루 목표 수분 섭취량 체크", sub: "물 1.5~2L" },
+      { id: "oq_phy_sleep", title: "수면 7시간 이상 확보", desc: "취침·기상 시각 기록하고 컨디션 체크", sub: "수면 7시간↑" },
+      { id: "oq_phy_stretch", title: "운동 전후 스트레칭 10분", desc: "어깨·허리·하체 풀기 완료", sub: "스트레칭" },
+      { id: "oq_phy_body", title: "체중·눈바디 추세 기록", desc: "공복 체중 또는 눈바디 메모", sub: "체중·눈바디" },
+      { id: "oq_phy_night", title: "야식·단 음료 줄이기", desc: "야식·액상과당 0회 성공 체크", sub: "야식 줄이기" }
     ],
     SPI: [
-      { id: "oq_spi_bible", title: "성경 4장 일독", desc: "4장 완독 후 적용점 한 줄 체크", sub: "신앙지식" },
-      { id: "oq_spi_pray", title: "집중 기도 10분", desc: "타이머 10분 맞추고 기도 1회", sub: "묵상력" },
-      { id: "oq_spi_read", title: "신앙 서적 독서 15분", desc: "15분 읽고 와닿은 문장 1개 메모", sub: "신앙독서" },
-      { id: "oq_spi_ctrl", title: "유혹 절제·루틴 점검", desc: "숏폼·야식 등 오늘 목표 1개 지키기", sub: "절제력" }
+      { id: "oq_spi_bible", title: "성경 일독 하루 4장", desc: "4장 완독 후 적용점 한 줄 체크", sub: "성경 일독" },
+      { id: "oq_spi_pray", title: "기도 루틴 30분 집중", desc: "타이머 30분 맞추고 집중 기도 1회", sub: "기도 30분" },
+      { id: "oq_spi_med", title: "말씀 묵상 한 줄 적용", desc: "오늘 지킬 적용점 1줄 기록", sub: "말씀 묵상" },
+      { id: "oq_spi_sun", title: "주일 예배 꾸준히 출석", desc: "예배 참석·설교 한 줄 메모", sub: "주일 예배" },
+      { id: "oq_spi_comm", title: "공동체 모임 참여하기", desc: "소그룹·나눔·연락 1회 챙기기", sub: "공동체 모임" },
+      { id: "oq_spi_ctrl", title: "절제 1가지 매일 지키기", desc: "야식·숏폼·늦잠 등 유혹 1개 관리", sub: "절제 습관" },
+      { id: "oq_spi_grat", title: "감사 기록 하루 3줄", desc: "오늘 감사한 일 3줄 돌아보기", sub: "감사 기록" },
+      { id: "oq_spi_read", title: "신앙 서적 독서 15분", desc: "15분 읽고 와닿은 문장 1개 메모", sub: "신앙 독서" }
+    ],
+    ECO: [
+      { id: "oq_eco_ledger", title: "가계부 전 건 기록", desc: "지출 전 건 기록(없으면 무지출 표시)", sub: "가계부 기록" },
+      { id: "oq_eco_inv", title: "종목 1건 분석 메모", desc: "보유·관심 종목 이유·리스크·목표 3줄", sub: "종목 분석" },
+      { id: "oq_eco_rebal", title: "월 1회 포트폴리오 점검", desc: "현금·국내·해외·펀드 비중 체크", sub: "월간 리밸런싱" },
+      { id: "oq_eco_read", title: "경제·투자 독서 15분", desc: "리포트·기사·책 읽고 요약 1줄", sub: "경제·투자 독서" },
+      { id: "oq_eco_cash", title: "CMA·현금 운용 계획", desc: "대기금·비상금 한 줄 점검", sub: "CMA·현금 관리" },
+      { id: "oq_eco_fund", title: "보유 펀드 구조 정리", desc: "보수·수익률·교체 여부 체크", sub: "펀드 정리" },
+      { id: "oq_eco_save", title: "고정 지출·구독 점검", desc: "충동소비·안 쓰는 구독 방어 체크", sub: "고정 지출 점검" },
+      { id: "oq_eco_side", title: "부가 수입 기회 탐색", desc: "알바·프로젝트·중고정리 1건 알아보기", sub: "부가 수입 탐색" }
+    ],
+    CHA: [
+      { id: "oq_cha_groom", title: "피부·헤어 기본 루틴", desc: "세안→보습 + 머리 감기·드라이", sub: "피부·헤어" },
+      { id: "oq_cha_style", title: "상황별 코디·스타일 관리", desc: "외출·면접용 깔끔한 핏 점검", sub: "코디·스타일" },
+      { id: "oq_cha_posture", title: "자세·표정·목소리 연습", desc: "어깨 펴기·밝은 발성 3분 체크", sub: "자세·표정·목소리" },
+      { id: "oq_cha_speech", title: "내 경험 1분 요약 연습", desc: "면접·대화용 1분 스피치 1회", sub: "1분 스토리" },
+      { id: "oq_cha_msg", title: "가족 안부 먼저 연락", desc: "가족에게 안부·감사 메시지 1통", sub: "가족 안부" },
+      { id: "oq_cha_friend", title: "지인·친구 먼저 챙기기", desc: "지인 1명에게 안부 톡 보내기", sub: "지인 연락" },
+      { id: "oq_cha_listen", title: "대화할 때 경청 연습", desc: "말 끊지 않고 끝까지 듣기 체크", sub: "경청 연습" },
+      { id: "oq_cha_read", title: "화술·소통 독서 15분", desc: "대화법·심리 책 읽고 한 줄 메모", sub: "화술·소통 독서" }
+    ],
+    LIF: [
+      { id: "oq_lif_sleep", title: "일정한 시간 기상하기", desc: "목표 기상 시각 체크·기록", sub: "규칙 기상" },
+      { id: "oq_lif_night", title: "취침 전 루틴 지키기", desc: "잠들기 30분 전 폰 내려놓기", sub: "취침 루틴" },
+      { id: "oq_lif_clean", title: "책상·방 10분 정리", desc: "물건 제자리·쓰레기 비우기", sub: "책상·방 정리" },
+      { id: "oq_lif_plan", title: "주간·내일 일정 TOP 3", desc: "우선순위 핵심 3가지 미리 적기", sub: "주간 계획" },
+      { id: "oq_lif_min", title: "물건 비우기 미니멀 관리", desc: "안 쓰는 물건 1개 정리하기", sub: "미니멀 관리" },
+      { id: "oq_lif_time", title: "약속 시간 여유 있게", desc: "외출·일정 10분 전 도착 체크", sub: "시간 엄수" },
+      { id: "oq_lif_app", title: "LIFE RPG 매일 체크", desc: "완료한 퀘스트 정산 기록 남기기", sub: "LIFE RPG 체크" },
+      { id: "oq_lif_end", title: "하루 3줄 마감 정리", desc: "오늘 잘한 점·아쉬운 점·내일 1개", sub: "하루 마감" }
     ],
     MND: [
       { id: "oq_mnd_med", title: "명상·호흡 5분", desc: "눈 감고 천천히 호흡 5분 완료", sub: "명상습관" },
@@ -3559,42 +4067,25 @@
       { id: "oq_mnd_read", title: "심리·마음 독서 15분", desc: "책 15분 읽고 한 줄 인사이트", sub: "독서" },
       { id: "oq_mnd_focus", title: "폰 끄고 30분 몰입", desc: "알림 끄고 한 가지 일 30분 집중", sub: "집중력" }
     ],
-    ECO: [
-      { id: "oq_eco_ledger", title: "가계부 전 건 기록", desc: "지출 전 건 기록(없으면 무지출 표시)", sub: "자산관리" },
-      { id: "oq_eco_inv", title: "관심·보유 종목 1건 분석", desc: "이유·리스크·목표 3줄 메모", sub: "투자력" },
-      { id: "oq_eco_read", title: "경제·투자 독서 15분", desc: "경제 기사·책 15분 읽고 요약 1줄", sub: "독서" },
-      { id: "oq_eco_save", title: "불필요 지출 0건 체크", desc: "충동소비 방어 성공 여부 기록", sub: "절약습관" }
-    ],
-    CHA: [
-      { id: "oq_cha_groom", title: "피부·헤어 루틴", desc: "세안→보습 + 머리 감기·드라이", sub: "외적관리" },
-      { id: "oq_cha_speech", title: "1분 화술·스피치 연습", desc: "주제 1개 골라 1분 말하기 녹음", sub: "화술" },
-      { id: "oq_cha_read", title: "화술·인간관계 독서 15분", desc: "대화법·심리 책 15분 읽기", sub: "독서" },
-      { id: "oq_cha_msg", title: "지인에게 먼저 안부 연락", desc: "1명에게 안부·감사 메시지 1통", sub: "사회성" }
-    ],
     CRT: [
       { id: "oq_crt_write", title: "글쓰기·기록 15분", desc: "블로그·아이디어·초안 5줄 작성", sub: "글쓰기" },
       { id: "oq_crt_read", title: "창작·기획 독서 15분", desc: "레퍼런스·책 15분 읽고 아이디어 1개", sub: "독서" },
       { id: "oq_crt_make", title: "콘텐츠·작업 30분 진행", desc: "만들고 있는 결과물 한 조각 완성", sub: "완성력" }
-    ],
-    LIF: [
-      { id: "oq_lif_sleep", title: "취침·기상 시각 기록", desc: "어젯밤 취침·오늘 기상 체크", sub: "기상·수면" },
-      { id: "oq_lif_clean", title: "책상·방 10분 정돈", desc: "물건 제자리·쓰레기 비우기", sub: "공간정돈" },
-      { id: "oq_lif_diet", title: "식단 3끼 한 줄 기록", desc: "아침·점심·저녁 먹은 메뉴 적기", sub: "식단습관" },
-      { id: "oq_lif_plan", title: "내일 할 일 TOP 3 작성", desc: "중요도순 핵심 3개 미리 적기", sub: "시간관리" }
     ]
   };
 
   let obIsPreview = false;
   let obIsEdit = false;
   let obStep = 1;
-  let obSelectedStats = ["INT", "PHY", "SPI", "ECO", "CHA"];
+  let obSelectedStats = ["INT", "PHY", "SPI", "ECO", "CHA", "LIF"];
   let obSelectedSubs = {};
   let obSelectedQuests = [];
+  let obCustomQuests = {};
   const obMeta = {
-    1: { banner: "★ STEP 1 / 4 ★", title: "기본 정보", desc: "이름, 나이, 현재 직업을 입력해 주세요." },
-    2: { banner: "★ STEP 2 / 4 ★", title: "주 스탯 고르기", desc: "키우고 싶은 핵심 능력 3~6개를 골라 주세요!" },
-    3: { banner: "★ STEP 3 / 4 ★", title: "세부 스탯 고르기", desc: "고른 주 스탯별로 추적할 세부 항목을 체크하세요." },
-    4: { banner: "★ STEP 4 / 4 ★", title: "추천 퀘스트 선택", desc: "주 스탯별로 최대 2개씩 골라 시작하세요!" }
+    1: { banner: "★ STEP 1 / 4 ★", title: "기본 정보", desc: "이름, 생년월일, 직업, 올해 주 목적을 입력해 주세요." },
+    2: { banner: "★ STEP 2 / 4 ★", title: "영역 & 우선순위", desc: "키우고 싶은 영역 3~6개를 고르고 순위를 정하세요! (1순위 EXP ×1.2)" },
+    3: { banner: "★ STEP 3 / 4 ★", title: "세부 스탯 고르기", desc: "공통 키워드 중 내게 맞는 항목을 골라 주세요." },
+    4: { banner: "★ STEP 4 / 4 ★", title: "내 퀘스트 만들기", desc: "고른 세부 스탯마다 '무엇을 - 얼마나'로 직접 적으세요!" }
   };
   function syncObStep() {
     document.getElementById("obBanner").textContent = obMeta[obStep].banner;
@@ -3607,7 +4098,7 @@
     document.getElementById("obPrevBtn").style.display = obStep > 1 ? "inline-flex" : "none";
     document.getElementById("obStartBtn").textContent = obStep < 4
       ? "다음"
-      : (obIsPreview ? "미리보기 닫기 (미저장)" : "▶ 모험 시작하기");
+      : (obIsPreview ? "미리보기 닫기 (미저장)" : (obIsEdit ? "✓ 수정 완료" : "▶ 모험 시작하기"));
   }
   function openOnboardModal(isEdit, isPreview) {
     obIsEdit = Boolean(isEdit);
@@ -3618,25 +4109,78 @@
     obSelectedStats = getJSON("lrpg_main_stats", ["INT", "PHY", "SPI", "ECO", "CHA"]);
     obSelectedSubs = getJSON("lrpg_sub_stats", {});
     obSelectedQuests = getJSON("lrpg_chosen_quests", []);
+    obCustomQuests = getJSON("lrpg_custom_quests", {});
     MAIN_STAT_POOL.forEach(st => {
-      if (!Array.isArray(obSelectedSubs[st.key]) || obSelectedSubs[st.key].length === 0) {
-        obSelectedSubs[st.key] = st.subs.slice(0, 3);
-      }
+      const validSubSet = new Set(st.subs);
+      const savedList = Array.isArray(obSelectedSubs[st.key]) ? obSelectedSubs[st.key] : [];
+      const cleaned = savedList.filter(x => validSubSet.has(x));
+      obSelectedSubs[st.key] = cleaned.length > 0 ? cleaned : st.subs.slice(0, 3);
     });
     document.getElementById("obName").value = obIsPreview ? "" : getStr("lrpg_player_name", isEdit ? getPlayerName() : "");
-    document.getElementById("obAge").value = obIsPreview ? "" : getStr("lrpg_player_age", "25");
+    const obBirthEl = document.getElementById("obBirth");
+    const obAgePrev = document.getElementById("obAgePreview");
+    const updateBirthPreview = () => {
+      if (!obAgePrev) return;
+      const a = calcAgeFromBirth(obBirthEl.value);
+      obAgePrev.textContent = a ? `(만 ${a}세)` : "";
+    };
+    obBirthEl.max = TODAY;
+    obBirthEl.value = obIsPreview ? "" : getStr("lrpg_player_birth", "");
+    obBirthEl.oninput = updateBirthPreview;
+    obBirthEl.onchange = updateBirthPreview;
+    updateBirthPreview();
     document.getElementById("obJob").value = obIsPreview ? "취준생" : getStr("lrpg_player_job", "취준생");
+    const obGoalEl = document.getElementById("obYearGoal");
+    if (obGoalEl) obGoalEl.value = obIsPreview ? "" : getStr("lrpg_year_goal", "");
 
     const drawStep2 = () => {
       const sc = document.getElementById("obStatCount");
       if (sc) sc.textContent = `${obSelectedStats.length}/6`;
+      const primKey = obSelectedStats[0] || "INT";
+      const predCls = STAT_CLASS_MAP[primKey] || STAT_CLASS_MAP.INT;
+      const cp = document.getElementById("obClassPreview");
+      if (cp) cp.innerHTML = `▶ 1순위(<strong>${primKey}</strong>) 산정 직업: <strong style="color:var(--gold);">${predCls.name}</strong> <span style="opacity:0.78;">(${predCls.desc})</span>`;
       document.getElementById("obStatRow").innerHTML = MAIN_STAT_POOL.map(st => {
-        const on = obSelectedStats.includes(st.key);
+        const idx = obSelectedStats.indexOf(st.key);
+        const on = idx >= 0;
+        const badge = on ? `<span style="float:right;font-size:10px;padding:0 5px;background:#111;color:var(--gold);border:1px solid var(--gold);">${idx + 1}순위</span>` : "";
         return `<button type="button" class="btn-px ${on ? "btn-gold" : ""}" style="display:block;text-align:left;min-height:50px;padding:6px 8px;line-height:1.25;" data-obstat="${st.key}">
-          <div style="font-size:12px;font-weight:700;">${st.name}</div>
+          <div style="font-size:12px;font-weight:700;">${badge}${st.name}</div>
           <div style="font-size:10px;opacity:0.8;">${st.desc}</div>
         </button>`;
       }).join("");
+      const pl = document.getElementById("obPriorityList");
+      if (pl) {
+        pl.innerHTML = obSelectedStats.map((k, i) => {
+          const st = MAIN_STAT_POOL.find(x => x.key === k) || { name: k };
+          const clsInfo = STAT_CLASS_MAP[k] || STAT_CLASS_MAP.INT;
+          return `<div style="display:flex;align-items:center;justify-content:space-between;padding:4px 8px;background:var(--win-dark);border:1px solid ${i === 0 ? "var(--gold)" : "var(--border-dim)"};font-size:11px;">
+            <span><strong style="color:${i === 0 ? "var(--gold)" : "#fff"};">${i + 1}순위</strong> ${st.name} ${i === 0 ? `· <span style="color:var(--gold);">${clsInfo.name}</span>` : ""}</span>
+            <span style="display:flex;gap:4px;">
+              <button type="button" class="btn-px" style="min-height:24px;padding:0 7px;font-size:10px;" data-obup="${i}" ${i === 0 ? "disabled" : ""}>▲</button>
+              <button type="button" class="btn-px" style="min-height:24px;padding:0 7px;font-size:10px;" data-obdn="${i}" ${i === obSelectedStats.length - 1 ? "disabled" : ""}>▼</button>
+            </span>
+          </div>`;
+        }).join("");
+        pl.querySelectorAll("[data-obup]").forEach(b => b.addEventListener("click", () => {
+          const i = Number(b.dataset.obup);
+          if (i > 0) {
+            const arr = [...obSelectedStats];
+            [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
+            obSelectedStats = arr;
+            drawStep2();
+          }
+        }));
+        pl.querySelectorAll("[data-obdn]").forEach(b => b.addEventListener("click", () => {
+          const i = Number(b.dataset.obdn);
+          if (i < obSelectedStats.length - 1) {
+            const arr = [...obSelectedStats];
+            [arr[i], arr[i + 1]] = [arr[i + 1], arr[i]];
+            obSelectedStats = arr;
+            drawStep2();
+          }
+        }));
+      }
       document.querySelectorAll("[data-obstat]").forEach(b => b.addEventListener("click", () => {
         const k = b.dataset.obstat;
         if (obSelectedStats.includes(k)) {
@@ -3678,58 +4222,91 @@
     };
 
     const drawStep4 = () => {
-      const byStat = [];
-      const allRecs = [];
-      obSelectedStats.forEach(sk => {
-        const meta = MAIN_STAT_POOL.find(s => s.key === sk) || { key: sk, name: sk };
-        const list = OB_QUEST_BANK[sk] || [];
-        const pickedSubs = obSelectedSubs[sk] || [];
-        let matched = list.filter(q => pickedSubs.includes(q.sub));
-        if (matched.length === 0) matched = list.slice(0, 2);
-        const items = matched.map(q => ({ ...q, sk }));
-        byStat.push({ meta, items });
-        allRecs.push(...items);
-      });
-      const validIds = new Set(allRecs.map(r => r.id));
-      obSelectedQuests = obSelectedQuests.filter(id => validIds.has(id));
-      if (obSelectedQuests.length === 0) {
-        // Auto-pick 1 default quest per main stat (up to 4)
-        const auto = [];
-        byStat.forEach(g => { if (g.items[0] && auto.length < 4) auto.push(g.items[0].id); });
-        obSelectedQuests = auto.length ? auto : allRecs.slice(0, 4).map(r => r.id);
-      }
-      const maxTotal = obSelectedStats.length * 2;
+      const area = document.getElementById("obQuestArea");
       const qc = document.getElementById("obQuestCount");
-      if (qc) qc.textContent = `${obSelectedQuests.length}/${maxTotal}`;
-      document.getElementById("obQuestArea").innerHTML = byStat.map(g => {
-        const pickedCnt = g.items.filter(q => obSelectedQuests.includes(q.id)).length;
+      if (!area) return;
+      const examples = {
+        "직무·자격증": ["자격증 기출 공부", "30분"],
+        "외국어": ["OPIc·영어 말하기", "15분"],
+        "독서": ["책 읽기", "10페이지"],
+        "사고력·분석": ["인적성 문제", "1세트"],
+        "근력": ["헬스장 운동", "3종목"],
+        "유산소": ["복싱·러닝", "30분"],
+        "유연성": ["스트레칭", "10분"],
+        "식단": ["식단 기록", "3끼"],
+        "수면": ["자정 전 취침", "7시간↑"],
+        "저축·가계부": ["가계부 기록", "전 건"],
+        "투자": ["종목 분석 메모", "1종목"],
+        "수익": ["부가수입 활동", "1건"],
+        "경제 공부": ["경제 기사·책 읽기", "15분"],
+        "외모 관리": ["피부·헤어 루틴", "1회"],
+        "스타일": ["내일 코디 준비", "1벌"],
+        "화술": ["1분 말하기 연습", "1회"],
+        "관계": ["가족·지인 안부 톡", "1명"],
+        "기상·루틴": ["규칙 기상 체크", "1회"],
+        "정리정돈": ["책상·방 정리", "10분"],
+        "시간 관리": ["내일 할 일 TOP 3", "작성"],
+        "디지털 절제": ["취침 전 폰 내려놓기", "30분"],
+        "말씀": ["성경 읽기", "4장"],
+        "기도": ["집중 기도", "30분"],
+        "예배·공동체": ["예배·모임 참석", "주 1회"],
+        "절제·감사": ["감사 기록", "3줄"],
+        "집중": ["딥워크 몰입", "30분"],
+        "감정 관리": ["감정 일기", "3줄"],
+        "휴식·회복": ["산책·휴식", "20분"],
+        "기록·회고": ["하루 마감 회고", "3줄"],
+        "글쓰기": ["글쓰기·메모", "15분"],
+        "제작·디자인": ["작업 진행", "30분"],
+        "아이디어": ["아이디어 수집", "1개"],
+        "완성·발행": ["결과물 정리", "1조각"]
+      };
+      let totalCnt = 0;
+      const blocks = obSelectedStats.map(sk => {
+        const meta = MAIN_STAT_POOL.find(s => s.key === sk) || { key: sk, name: sk };
+        const pickedSubs = (obSelectedSubs[sk] || []).slice(0, 4);
+        if (!Array.isArray(obCustomQuests[sk])) obCustomQuests[sk] = [];
+        // Keep one row per selected sub-stat (up to 4)
+        const rows = pickedSubs.map((sub, i) => {
+          let row = obCustomQuests[sk].find(x => x && x.sub === sub);
+          if (!row) {
+            row = { id: `cq_${sk}_${i}_${sub}`, sub, what: "", amount: "" };
+            obCustomQuests[sk].push(row);
+          }
+          if (row.what && row.what.trim()) totalCnt++;
+          const ex = examples[sub] || ["실천 내용", "얼마나"];
+          return `<div style="padding:6px 7px;background:rgba(255,255,255,0.03);border:1px solid var(--border-dim);">
+            <div style="font-size:10px;color:var(--gold);font-weight:700;margin-bottom:4px;">${sub}</div>
+            <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:5px;">
+              <input class="field-input" style="font-size:11px;padding:5px 7px;min-height:32px;" data-cqwhat="${sk}:${sub}" value="${(row.what || "").replace(/"/g, "&quot;")}" placeholder="무엇을 (${ex[0]})" />
+              <input class="field-input" style="font-size:11px;padding:5px 7px;min-height:32px;" data-cqamt="${sk}:${sub}" value="${(row.amount || "").replace(/"/g, "&quot;")}" placeholder="얼마나 (${ex[1]})" />
+            </div>
+          </div>`;
+        }).join("");
         return `<div style="padding:8px;background:var(--win-dark);border:1px solid var(--border-dim);display:flex;flex-direction:column;gap:6px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--gold);padding-bottom:4px;border-bottom:1px dashed rgba(255,255,255,0.16);">
-            <span>${g.meta.name}</span>
-            <span style="font-size:10px;color:${pickedCnt > 0 ? "var(--gold)" : "var(--text-muted)"};">${pickedCnt}/2 선택</span>
-          </div>
-          ${g.items.map(q => {
-            const on = obSelectedQuests.includes(q.id);
-            return `<button type="button" class="btn-px ${on ? "btn-gold" : ""}" style="display:block;text-align:left;padding:7px 9px;line-height:1.3;" data-obq="${q.id}" data-obqstat="${g.meta.key}">
-              <div style="font-size:12px;font-weight:700;">${on ? "✔ " : ""}${q.title} <span style="font-size:10px;opacity:0.75;">(${q.sub})</span></div>
-              <div style="font-size:10px;opacity:0.82;">${q.desc}</div>
-            </button>`;
-          }).join("")}
+          <div style="font-size:12px;font-weight:700;color:var(--gold);padding-bottom:3px;border-bottom:1px dashed rgba(255,255,255,0.16);">${meta.name}</div>
+          ${rows}
         </div>`;
-      }).join("");
-      document.querySelectorAll("[data-obq]").forEach(b => b.addEventListener("click", () => {
-        const id = b.dataset.obq;
-        const sk = b.dataset.obqstat;
-        if (obSelectedQuests.includes(id)) {
-          if (obSelectedQuests.length <= 1) { showToast("최소 1개는 선택해 주세요!"); return; }
-          obSelectedQuests = obSelectedQuests.filter(x => x !== id);
-        } else {
-          const statGroup = byStat.find(g => g.meta.key === sk);
-          const statPicked = statGroup ? statGroup.items.filter(q => obSelectedQuests.includes(q.id)).length : 0;
-          if (statPicked >= 2) { showToast("이 주 스탯은 최대 2개까지 고를 수 있어요!"); return; }
-          obSelectedQuests = [...obSelectedQuests, id];
-        }
-        drawStep4();
+      });
+      if (qc) qc.textContent = `${totalCnt}개 입력됨`;
+      area.innerHTML = blocks.join("");
+      const syncCount = () => {
+        let c = 0;
+        obSelectedStats.forEach(sk => {
+          const subs = (obSelectedSubs[sk] || []).slice(0, 4);
+          (obCustomQuests[sk] || []).forEach(r => { if (r && subs.includes(r.sub) && r.what && r.what.trim()) c++; });
+        });
+        if (qc) qc.textContent = `${c}개 입력됨`;
+      };
+      area.querySelectorAll("[data-cqwhat]").forEach(inp => inp.addEventListener("input", () => {
+        const [sk, sub] = inp.dataset.cqwhat.split(":");
+        const row = (obCustomQuests[sk] || []).find(r => r && r.sub === sub);
+        if (row) row.what = inp.value;
+        syncCount();
+      }));
+      area.querySelectorAll("[data-cqamt]").forEach(inp => inp.addEventListener("input", () => {
+        const [sk, sub] = inp.dataset.cqamt.split(":");
+        const row = (obCustomQuests[sk] || []).find(r => r && r.sub === sub);
+        if (row) row.amount = inp.value;
       }));
     };
 
@@ -3782,18 +4359,34 @@
         return;
       }
       const nm = document.getElementById("obName").value.trim() || "모험가";
-      const age = document.getElementById("obAge").value.trim() || "";
+      const birth = document.getElementById("obBirth").value.trim() || "";
+      const age = birth ? calcAgeFromBirth(birth) : "";
       const job = document.getElementById("obJob").value || "기타";
+      const yearGoal = (document.getElementById("obYearGoal") ? document.getElementById("obYearGoal").value.trim() : "");
+      const prevClassId = getAssignedClass().id;
       localStorage.setItem("lrpg_player_name", nm);
-      localStorage.setItem("lrpg_player_age", age);
+      if (birth) localStorage.setItem("lrpg_player_birth", birth);
+      else localStorage.removeItem("lrpg_player_birth");
+      if (age) localStorage.setItem("lrpg_player_age", age);
+      else localStorage.removeItem("lrpg_player_age");
       localStorage.setItem("lrpg_player_job", job);
+      localStorage.setItem("lrpg_year_goal", yearGoal);
       localStorage.setItem("lrpg_main_stats", JSON.stringify(obSelectedStats));
+      const newClsInfo = STAT_CLASS_MAP[obSelectedStats[0] || "INT"] || STAT_CLASS_MAP.INT;
+      localStorage.setItem("lrpg_job_class", newClsInfo.id);
+      localStorage.setItem("lrpg_avatar_class", newClsInfo.id);
       localStorage.setItem("lrpg_sub_stats", JSON.stringify(obSelectedSubs));
+      const cleanCustom = {};
+      obSelectedStats.forEach(sk => {
+        const subs = (obSelectedSubs[sk] || []).slice(0, 4);
+        cleanCustom[sk] = (obCustomQuests[sk] || []).filter(r => r && subs.includes(r.sub) && r.what && r.what.trim());
+      });
+      localStorage.setItem("lrpg_custom_quests", JSON.stringify(cleanCustom));
       localStorage.setItem("lrpg_chosen_quests", JSON.stringify(obSelectedQuests));
       localStorage.setItem("lrpg_onboarded", "1");
       document.getElementById("onboardModal").classList.remove("open");
       renderAll();
-      showToast(`환영합니다, ${nm}님! (퀘스트 ${obSelectedQuests.length}개 설정)`);
+      showToast(obIsEdit ? "프로필 수정 완료!" : `환영합니다, ${nm}님!`);
     });
   }
   const editProfBtn = document.getElementById("btnEditProfile");
@@ -3802,9 +4395,10 @@
   const ssSum = document.getElementById("subStatFoldSummary");
   if (ssFold && ssSum) {
     ssFold.addEventListener("toggle", () => {
+      const cnt = getGroupStats().groups.reduce((s, g) => s + g.subs.length, 0);
       ssSum.innerHTML = ssFold.open
-        ? `<span>▾ 세부 능력치 접기 (19종)</span><span style="font-size:10px;color:var(--text-muted);font-weight:400;">탭해서 접기</span>`
-        : `<span>▸ 세부 능력치 보기 (19종)</span><span style="font-size:10px;color:var(--text-muted);font-weight:400;">탭해서 펼치기</span>`;
+        ? `<span>▾ 세부 능력치 접기 (${cnt}종)</span><span style="font-size:10px;color:var(--text-muted);font-weight:400;">탭해서 접기</span>`
+        : `<span>▸ 세부 능력치 보기 (${cnt}종)</span><span style="font-size:10px;color:var(--text-muted);font-weight:400;">탭해서 펼치기</span>`;
     });
   }
 
@@ -3812,13 +4406,6 @@
   const hasExisting = getStr("lrpg_onboarded", "") === "1" || getStr("lrpg_skin", "") !== "" || getStr("lrpg_theme", "") !== "" || getTotalExp() > 0;
   if (!hasExisting) openOnboardModal(false, false);
 })();
-</script>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch(() => {});
-  });
-}
 </script>
 </body>
 </html>
