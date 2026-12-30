@@ -8,10 +8,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="LIFE RPG" />
-<link rel="manifest" href="manifest.json?v=28" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=28" />
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=28" />
-<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=28" />
+<link rel="manifest" href="manifest.json?v=29" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=29" />
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=29" />
+<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=29" />
 <style>
   /*
    * 3가지 물성 후보:
@@ -1719,20 +1719,13 @@
       </div>
     </div>
 
-    <div class="win">
-      <div class="sec-head">
-        <h2 class="sec-title">▣ 정산·구매 로그</h2>
-        <span class="sec-sub">중복 방지 ID</span>
-      </div>
-      <div id="logList"></div>
-    </div>
   </section>
 
   <!-- TAB 6: SETTINGS ONLY -->
   <section class="panel" id="panel-logs">
     <div class="win">
       <div class="sec-head">
-        <h2 class="sec-title">▣ UI 스타일 & 배경 테마</h2>
+        <h2 class="sec-title">▣ UI 스타일</h2>
         <span class="sec-sub">자동 저장</span>
       </div>
       <div class="field-label" style="margin-top:2px;">UI 스타일 스킨</div>
@@ -3033,16 +3026,11 @@
     document.getElementById("dailyReportBox").innerHTML =
       `· 완료 퀘스트: <strong style="color:var(--text)">${todayLogs.length}건</strong><br>` +
       `· 활동 시간: <strong style="color:var(--text)">${todayMins}분</strong><br>` +
-      `· 획득 EXP: <strong style="color:var(--exp)">+${todayExp} EXP</strong><br>` +
-      `· 획득 골드: <strong style="color:var(--gold)">+${todayGold} G</strong>`;
+      `· 획득 EXP: <strong style="color:var(--exp)">+${todayExp} EXP</strong>`;
     document.getElementById("totalMinutesText").textContent = `${logs.reduce((s,l)=>s+(l.mins||0),0)}분`;
     document.getElementById("totalQuestsText").textContent = `${logs.filter(l=>l.type==="quest").length}건`;
-    document.getElementById("logList").innerHTML = logs.length === 0
-      ? `<div class="sec-sub">아직 정산 기록이 없습니다.</div>`
-      : logs.slice(0, 40).map(l => `<div class="log-row">
-          <div><strong style="color:var(--text)">${l.title}</strong><div class="shop-sub">${l.date}${l.mins ? ` · ${l.mins}분` : ""}</div></div>
-          <div class="log-gain">${l.exp ? `+${l.exp} EXP` : ""}${l.exp && l.gold ? " " : ""}${l.gold ? `${l.gold>0?"+":""}${l.gold} G` : ""}</div>
-        </div>`).join("");
+    const _ll = document.getElementById("logList");
+    if (_ll) _ll.innerHTML = "";
   }
 
   let pendingQuest = null;
