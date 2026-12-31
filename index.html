@@ -4,14 +4,6 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>LIFE RPG</title>
-<meta name="theme-color" content="#050507" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="LIFE RPG" />
-<link rel="manifest" href="manifest.json?v=36" />
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=36" />
-<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=36" />
-<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png?v=36" />
 <style>
   /*
    * 3가지 물성 후보:
@@ -203,6 +195,7 @@
   }
   body.panel-open .app {
     justify-content: flex-start;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
   }
 
   /* Retro Double-Border RPG Window */
@@ -1049,12 +1042,12 @@
   .hm-cell.lv3 { background: var(--gold); border-color: var(--border); color: #050507; font-weight: 700; }
   .hm-cell.today { outline: 2px solid var(--gold); outline-offset: 1px; }
 
-  /* Smooth Roll-up Hub Collapse Animation */
+  /* Smooth Roll-down Hub Collapse Animation */
   .hub-wrap {
     max-height: 460px;
     opacity: 1;
     overflow: hidden;
-    transform-origin: top center;
+    transform-origin: bottom center;
     transform: translateY(0) scale(1);
     transition:
       max-height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
@@ -1067,7 +1060,7 @@
   .hub-wrap.collapsed {
     max-height: 0 !important;
     opacity: 0 !important;
-    transform: translateY(-36px) scale(0.84) !important;
+    transform: translateY(42px) scale(0.84) !important;
     margin-bottom: 0 !important;
     padding-top: 0 !important;
     padding-bottom: 0 !important;
@@ -1075,13 +1068,19 @@
     pointer-events: none;
   }
   @keyframes panelSlideIn {
-    from { opacity: 0; transform: translateY(16px); }
+    from { opacity: 0; transform: translateY(-14px); }
     to { opacity: 1; transform: translateY(0); }
   }
   .panel.active {
     animation: panelSlideIn 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .mini-hub-bar {
+    position: fixed;
+    left: 50%;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    width: calc(100% - 24px);
+    max-width: 936px;
+    z-index: 40;
     display: flex;
     max-height: 0;
     opacity: 0;
@@ -1095,7 +1094,7 @@
     border-style: solid;
     border-color: var(--border);
     box-shadow: 3px 3px 0 0 var(--border-shadow);
-    transform: translateY(-10px);
+    transform: translate(-50%, 18px);
     transition:
       max-height 0.32s cubic-bezier(0.22, 1, 0.36, 1),
       opacity 0.25s ease,
@@ -1109,9 +1108,9 @@
     max-height: 64px;
     opacity: 1;
     padding: 7px 8px;
-    margin-bottom: 10px;
+    margin-bottom: 0;
     border-width: 2px;
-    transform: translateY(0);
+    transform: translate(-50%, 0);
     pointer-events: auto;
   }
   .mini-back {
@@ -1407,6 +1406,13 @@
     font-weight: 800;
   }
 </style>
+<meta name="theme-color" content="#050507" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="LIFE RPG" />
+<link rel="manifest" href="manifest.json?v=37" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=37" />
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png?v=37" />
 </head>
 <body>
 <!-- Retro Boot Splash Loader -->
